@@ -1,6 +1,7 @@
 import { animate, inView, scroll, type AnimationPlaybackControls } from 'motion'
 import { createEffect, onCleanup } from 'solid-js'
 import { usePreferences } from './preferences'
+import { toucanLids } from './toucan'
 
 export const easeOut = [0.16, 1, 0.3, 1] as const
 
@@ -26,31 +27,25 @@ export function useForestMotion(getSvg: () => SVGSVGElement, reader: boolean) {
     loops.push(animate(find('.clouds'), { x: [0, 50] }, wave(22)),
       animate(find('.distant-birds'), { x: [0, -64], y: [0, -16, 1] }, wave(12)))
     if (!reader) {
-      const head = find('.bird-head')
-      const pupil = find('.pupil')
-      // The fruit arcs into the open bill. All three tracks share the same clock.
-      const catchFruit = { duration: 10, repeat: Infinity, times: [0,.22,.45,.51,.545,.572,.607,.63,.7,.76,1], ease: 'easeInOut' as const }
+      const eye = find('.toucan .eye')
+      const pupil = find('.toucan .pupil')
+      const lids = find('#toucan-lids path')
+      const { open, closed } = toucanLids
+      // Close the aperture over the moving pupil without flattening the eye.
       loops.push(
-        animate(find('.eye'), { scaleY: [1, 1, .06, 1, 1, .1, 1, 1] },
-          { duration: 6.8, times: [0,.4,.413,.43,.48,.495,.51,1], repeat: Infinity }),
-        animate(find('.wing'), { rotate: [0, 4] }, wave(2.1)),
-        animate(find('.tail'), { rotate: [0, -7] }, wave(3.6)),
-        animate(head, { rotate: [0,-1,0,4,1,-2,-2,3,0,-2,0] }, catchFruit),
-        animate(find('.lower-bill'), { rotate: [0,-2,0,-3,-9,-10,5,5,0,-3,0] }, catchFruit),
-        animate(find('.berry'), {
-          x: [0,2,0,18,51,96,151,155,0,0,0],
-          y: [0,9,1,-27,-9,25,37,37,-26,0,0],
-          scale: [1,1,1,1,.89,.74,0,0,0,1,1],
-          rotate: [0,7,-6,18,32,83,109,120,-10,4,0],
-        }, catchFruit),
+        animate(lids, { d: [open, closed, open, open, closed, open] },
+          { duration: 4.6, times: [0, .022, .055, .945, .967, 1], delay: 2.3, repeatDelay: 3.5, repeat: Infinity }),
+        animate(find('.toucan .wing'), { rotate: [0, -5, .7, 0] },
+          { duration: 2.6, times: [0, .39, .83, 1], ease: 'easeInOut', repeatDelay: 2.3, repeat: Infinity }),
+        animate(find('.toucan .tail'), { rotate: [0, -7] }, wave(3.6, .45)),
       )
       const frame = svg.closest('header')!
       function lookAt(x: number, y: number) {
-        const rect = head.getBoundingClientRect()
-        const dx = x - (rect.left + rect.width * .72)
-        const dy = y - (rect.top + rect.height * .4)
+        const rect = eye.getBoundingClientRect()
+        const dx = x - (rect.left + rect.width / 2)
+        const dy = y - (rect.top + rect.height / 2)
         const distance = Math.max(54, Math.hypot(dx, dy))
-        pupil.style.transform = `translate(${4 + dx / distance * 5}px,${dy / distance * 6}px)`
+        pupil.style.transform = `translate(${5 + dx / distance * 6}px,${dy / distance * 6}px)`
         svg.style.setProperty('--drift', `${(x / innerWidth - .5) * 16}px`)
       }
       function watch(e: PointerEvent) {

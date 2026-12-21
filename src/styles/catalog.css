@@ -37,13 +37,10 @@
 .treeline { fill: var(--paper); }
 :is(.catalog-masthead,.chapter-sky) .landscape { bottom: -1px; }
 .foreground { fill: #101538; }
-/* SVG rotations hinge on the branch, jaw or shoulder, in the original viewBox. */
-.canopy :is(.frond,.wing,.tail,.lower-bill,.bird-head) { transform-box: view-box !important; transform-origin: var(--hinge, 0 0) !important; }
-.eye, .berry { transform-box: fill-box; transform-origin: center; }
-.wing { --hinge: 1060px 274px; }
-.tail { --hinge: 1110px 349px; }
-.bird-head { --hinge: 1040px 214px; }
-.lower-bill { --hinge: 978px 234px; }
+/* Keep the hinges fixed in the landscape, independent of the feather outlines. */
+.canopy :is(.frond,.toucan .wing,.toucan .tail) { transform-box: view-box !important; transform-origin: var(--hinge, 0 0) !important; }
+.toucan .wing { --hinge: 1088px 275px; }
+.toucan .tail { --hinge: 1134px 350px; }
 .understory, .pupil { transition: transform .56s var(--ease-out); }
 .understory { transform: translateX(var(--drift,0)); }
 .catalog-intro { position: relative; width: min(43%, 500px); margin-left: 2.5%; }

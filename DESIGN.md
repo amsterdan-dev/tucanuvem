@@ -256,7 +256,7 @@ A busca, o botão Categorias e as ações sobre a paisagem têm pontas redondas.
 
 No cabeçalho, a marca à esquerda volta à biblioteca. Os botões circulares à direita abrem o guia de teclado, controlam o movimento e alternam o tema. O [guia](src/components/keyboard-guide.tsx) mostra os comandos da página atual. A preferência de usar a barra para buscar fica neste navegador.
 
-A [cena em Motion](src/components/scene-motion.ts) articula asa, cauda, cabeça e bico em torno dos próprios pontos de apoio. A ave segue o mouse com o olhar. Cabeça, bico e fruto compartilham um ciclo de 10 s. As animações contínuas param quando a mata sai de vista.
+Na abertura da biblioteca, o [tucano](src/components/toucan.tsx) mantém o bico fechado, a cabeça, o peito e os pés num único bloco imóvel. Na [cena em Motion](src/components/scene-motion.ts), a asa se ergue de leve e se acomoda enquanto a cauda oscila atrás do corpo. O olho acompanha o ponteiro e o foco do teclado. As pálpebras se fecham sobre a pupila, preservando o anel turquesa. O gesto de apanhar a fruta fica reservado à capa do Circula. As animações contínuas param quando a mata sai de vista.
 
 ### Busca e filtros
 
