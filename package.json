@@ -1,0 +1,46 @@
+{
+  "name": "margem-biblioteca",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env.local node_modules/vite/bin/vite.js dev",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env.local scripts/start.mjs",
+    "typecheck": "tsc --noEmit",
+    "check:site": "npm run typecheck && node --test tests/entrega.test.mjs tests/metodologia.test.mjs tests/voyage.test.mjs",
+    "test:auth": "npm run build && node --test tests/auth.test.mjs",
+    "check": "npm run typecheck && npm run build && node --test --test-concurrency=1 tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@kobalte/core": "^0.13.15",
+    "@mdit/plugin-katex": "^1.2.1",
+    "@tanstack/solid-router": "^1.170.44",
+    "@tanstack/solid-start": "^1.170.1",
+    "aws4fetch": "1.0.20",
+    "highlight.js": "^11.12.0",
+    "katex": "^0.19.1",
+    "lucide-solid": "^1.90.0",
+    "markdown-it": "^15.0.3",
+    "markdown-it-footnote": "^4.0.0",
+    "motion": "^15.0.3",
+    "nitro": "^3.0.261211-rc",
+    "solid-js": "^1.9.20",
+    "unstorage": "^2.0.0-beta.0"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/markdown-it-footnote": "^3.0.4",
+    "@types/node": "^26.6.12",
+    "parse5": "^7.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-solid": "^2.11.17"
+  }
+}

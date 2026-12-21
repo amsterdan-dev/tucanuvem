@@ -1,0 +1,889 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T18:28:59.001Z",
+  "title": "Design System: Tucanuvem",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel de dia e à noite",
+        "canonical": "light-dark(#f7faf7, #10112c)",
+        "tonalRamp": [
+          "oklch(15% 0.012 278.6)",
+          "oklch(26% 0.026 278.6)",
+          "oklch(38% 0.039 278.6)",
+          "oklch(49% 0.05 278.6)",
+          "oklch(61% 0.053 278.6)",
+          "oklch(72% 0.041 278.6)",
+          "oklch(84% 0.026 278.6)",
+          "oklch(95% 0.007 278.6)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Superfície dos controles",
+        "canonical": "light-dark(#fff, #1d1e42)",
+        "tonalRamp": [
+          "oklch(15% 0.015 279.4)",
+          "oklch(26% 0.032 279.4)",
+          "oklch(38% 0.049 279.4)",
+          "oklch(49% 0.063 279.4)",
+          "oklch(61% 0.066 279.4)",
+          "oklch(72% 0.051 279.4)",
+          "oklch(84% 0.033 279.4)",
+          "oklch(95% 0.009 279.4)"
+        ]
+      },
+      "surface-subtle": {
+        "role": "neutral",
+        "displayName": "Superfície de agrupamento",
+        "canonical": "light-dark(#e7efee, #1b1e40)",
+        "tonalRamp": [
+          "oklch(15% 0.014 277)",
+          "oklch(26% 0.031 277)",
+          "oklch(38% 0.047 277)",
+          "oklch(49% 0.06 277)",
+          "oklch(61% 0.064 277)",
+          "oklch(72% 0.049 277)",
+          "oklch(84% 0.031 277)",
+          "oklch(95% 0.009 277)"
+        ]
+      },
+      "surface-hover": {
+        "role": "neutral",
+        "displayName": "Realce ao passar o ponteiro",
+        "canonical": "light-dark(#dce9ea, #2c2d58)",
+        "tonalRamp": [
+          "oklch(15% 0.017 280.2)",
+          "oklch(26% 0.036 280.2)",
+          "oklch(38% 0.056 280.2)",
+          "oklch(49% 0.071 280.2)",
+          "oklch(61% 0.075 280.2)",
+          "oklch(72% 0.058 280.2)",
+          "oklch(84% 0.037 280.2)",
+          "oklch(95% 0.011 280.2)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta do texto",
+        "canonical": "light-dark(#1a1940, #faf9ff)",
+        "tonalRamp": [
+          "oklch(15% 0.016 280.6)",
+          "oklch(26% 0.035 280.6)",
+          "oklch(38% 0.053 280.6)",
+          "oklch(49% 0.068 280.6)",
+          "oklch(61% 0.072 280.6)",
+          "oklch(72% 0.056 280.6)",
+          "oklch(84% 0.035 280.6)",
+          "oklch(95% 0.01 280.6)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Tinta secundária",
+        "canonical": "light-dark(#565674, #b6b8da)",
+        "tonalRamp": [
+          "oklch(15% 0.011 284.4)",
+          "oklch(26% 0.023 284.4)",
+          "oklch(38% 0.036 284.4)",
+          "oklch(49% 0.045 284.4)",
+          "oklch(61% 0.048 284.4)",
+          "oklch(72% 0.037 284.4)",
+          "oklch(84% 0.024 284.4)",
+          "oklch(95% 0.007 284.4)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Filete",
+        "canonical": "light-dark(#d5e1e3, #33365b)",
+        "tonalRamp": [
+          "oklch(15% 0.014 279)",
+          "oklch(26% 0.031 279)",
+          "oklch(38% 0.048 279)",
+          "oklch(49% 0.06 279)",
+          "oklch(61% 0.064 279)",
+          "oklch(72% 0.05 279)",
+          "oklch(84% 0.032 279)",
+          "oklch(95% 0.009 279)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Contorno forte",
+        "canonical": "light-dark(#7a7796, #676b95)",
+        "tonalRamp": [
+          "oklch(15% 0.014 279.7)",
+          "oklch(26% 0.032 279.7)",
+          "oklch(38% 0.049 279.7)",
+          "oklch(49% 0.062 279.7)",
+          "oklch(61% 0.066 279.7)",
+          "oklch(72% 0.051 279.7)",
+          "oklch(84% 0.032 279.7)",
+          "oklch(95% 0.009 279.7)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Violeta da estante",
+        "canonical": "light-dark(#5649b4, #9f9aff)",
+        "tonalRamp": [
+          "oklch(15% 0.036 283.9)",
+          "oklch(26% 0.078 283.9)",
+          "oklch(38% 0.121 283.9)",
+          "oklch(49% 0.153 283.9)",
+          "oklch(61% 0.163 283.9)",
+          "oklch(72% 0.126 283.9)",
+          "oklch(84% 0.08 283.9)",
+          "oklch(95% 0.023 283.9)"
+        ]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Violeta de texto",
+        "canonical": "light-dark(#4e3db3, #beb8ff)",
+        "tonalRamp": [
+          "oklch(15% 0.039 283.2)",
+          "oklch(26% 0.086 283.2)",
+          "oklch(38% 0.132 283.2)",
+          "oklch(49% 0.168 283.2)",
+          "oklch(61% 0.178 283.2)",
+          "oklch(72% 0.137 283.2)",
+          "oklch(84% 0.087 283.2)",
+          "oklch(95% 0.025 283.2)"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Violeta de seleção",
+        "canonical": "light-dark(#e8e5ff, #393267)",
+        "tonalRamp": [
+          "oklch(15% 0.02 286.9)",
+          "oklch(26% 0.043 286.9)",
+          "oklch(38% 0.066 286.9)",
+          "oklch(49% 0.084 286.9)",
+          "oklch(61% 0.09 286.9)",
+          "oklch(72% 0.069 286.9)",
+          "oklch(84% 0.044 286.9)",
+          "oklch(95% 0.013 286.9)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Foco de teclado",
+        "canonical": "light-dark(#4531a7, #64f4db)",
+        "tonalRamp": [
+          "oklch(15% 0.039 283.1)",
+          "oklch(26% 0.086 283.1)",
+          "oklch(38% 0.132 283.1)",
+          "oklch(49% 0.168 283.1)",
+          "oklch(61% 0.179 283.1)",
+          "oklch(72% 0.138 283.1)",
+          "oklch(84% 0.088 283.1)",
+          "oklch(95% 0.025 283.1)"
+        ]
+      },
+      "selection": {
+        "role": "neutral",
+        "displayName": "Seleção de texto",
+        "canonical": "light-dark(#d9cdff, #534792)",
+        "tonalRamp": [
+          "oklch(15% 0.026 288)",
+          "oklch(26% 0.057 288)",
+          "oklch(38% 0.088 288)",
+          "oklch(49% 0.112 288)",
+          "oklch(61% 0.119 288)",
+          "oklch(72% 0.092 288)",
+          "oklch(84% 0.058 288)",
+          "oklch(95% 0.017 288)"
+        ]
+      },
+      "sky-ink": {
+        "role": "neutral",
+        "displayName": "Tinta sobre o céu",
+        "canonical": "light-dark(#101d47, #fff)",
+        "tonalRamp": [
+          "oklch(15% 0.018 267.3)",
+          "oklch(26% 0.039 267.3)",
+          "oklch(38% 0.06 267.3)",
+          "oklch(49% 0.076 267.3)",
+          "oklch(61% 0.081 267.3)",
+          "oklch(72% 0.062 267.3)",
+          "oklch(84% 0.04 267.3)",
+          "oklch(95% 0.011 267.3)"
+        ]
+      },
+      "sky-link-active": {
+        "role": "secondary",
+        "displayName": "Página atual",
+        "canonical": "light-dark(#094957, #62f0d6)",
+        "tonalRamp": [
+          "oklch(15% 0.028 179)",
+          "oklch(26% 0.062 179)",
+          "oklch(38% 0.095 179)",
+          "oklch(49% 0.121 179)",
+          "oklch(61% 0.128 179)",
+          "oklch(72% 0.099 179)",
+          "oklch(84% 0.063 179)",
+          "oklch(95% 0.018 179)"
+        ]
+      },
+      "spark": {
+        "role": "secondary",
+        "displayName": "Brilho da biblioteca",
+        "canonical": "light-dark(#ed6326, #ffd458)",
+        "tonalRamp": [
+          "oklch(15% 0.041 41.3)",
+          "oklch(26% 0.089 41.3)",
+          "oklch(38% 0.137 41.3)",
+          "oklch(49% 0.173 41.3)",
+          "oklch(61% 0.184 41.3)",
+          "oklch(72% 0.142 41.3)",
+          "oklch(84% 0.09 41.3)",
+          "oklch(95% 0.026 41.3)"
+        ]
+      },
+      "volume-default": {
+        "role": "neutral",
+        "displayName": "Livro sem cor cadastrada",
+        "canonical": "#7976f4",
+        "tonalRamp": [
+          "oklch(15% 0.04 280.8)",
+          "oklch(26% 0.088 280.8)",
+          "oklch(38% 0.136 280.8)",
+          "oklch(49% 0.172 280.8)",
+          "oklch(61% 0.183 280.8)",
+          "oklch(72% 0.141 280.8)",
+          "oklch(84% 0.09 280.8)",
+          "oklch(95% 0.026 280.8)"
+        ]
+      },
+      "search-field": {
+        "role": "neutral",
+        "displayName": "Fundo da busca",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "search-ink": {
+        "role": "secondary",
+        "displayName": "Tinta da busca",
+        "canonical": "#252449",
+        "tonalRamp": [
+          "oklch(15% 0.015 282.5)",
+          "oklch(26% 0.032 282.5)",
+          "oklch(38% 0.049 282.5)",
+          "oklch(49% 0.063 282.5)",
+          "oklch(61% 0.067 282.5)",
+          "oklch(72% 0.051 282.5)",
+          "oklch(84% 0.033 282.5)",
+          "oklch(95% 0.009 282.5)"
+        ]
+      },
+      "start": {
+        "role": "primary",
+        "displayName": "Botão de leitura",
+        "canonical": "light-dark(#171941, #fff)",
+        "tonalRamp": [
+          "oklch(15% 0.016 277)",
+          "oklch(26% 0.036 277)",
+          "oklch(38% 0.055 277)",
+          "oklch(49% 0.07 277)",
+          "oklch(61% 0.075 277)",
+          "oklch(72% 0.057 277)",
+          "oklch(84% 0.037 277)",
+          "oklch(95% 0.01 277)"
+        ]
+      },
+      "start-ink": {
+        "role": "primary",
+        "displayName": "Tinta do botão de leitura",
+        "canonical": "light-dark(#fff, #1d1644)",
+        "tonalRamp": [
+          "oklch(15% 0.018 285.2)",
+          "oklch(26% 0.04 285.2)",
+          "oklch(38% 0.061 285.2)",
+          "oklch(49% 0.078 285.2)",
+          "oklch(61% 0.083 285.2)",
+          "oklch(72% 0.064 285.2)",
+          "oklch(84% 0.041 285.2)",
+          "oklch(95% 0.012 285.2)"
+        ]
+      },
+      "start-hover": {
+        "role": "primary",
+        "displayName": "Realce do botão de leitura",
+        "canonical": "light-dark(#413479, #dcd8ff)",
+        "tonalRamp": [
+          "oklch(15% 0.025 288.4)",
+          "oklch(26% 0.054 288.4)",
+          "oklch(38% 0.084 288.4)",
+          "oklch(49% 0.106 288.4)",
+          "oklch(61% 0.113 288.4)",
+          "oklch(72% 0.087 288.4)",
+          "oklch(84% 0.055 288.4)",
+          "oklch(95% 0.016 288.4)"
+        ]
+      },
+      "map": {
+        "role": "secondary",
+        "displayName": "Fundo do botão do mapa",
+        "canonical": "light-dark(#e6fffaed, #1a1948be)",
+        "tonalRamp": [
+          "oklch(15% 0.019 279.1)",
+          "oklch(26% 0.041 279.1)",
+          "oklch(38% 0.063 279.1)",
+          "oklch(49% 0.08 279.1)",
+          "oklch(61% 0.085 279.1)",
+          "oklch(72% 0.066 279.1)",
+          "oklch(84% 0.042 279.1)",
+          "oklch(95% 0.012 279.1)"
+        ]
+      },
+      "map-ink": {
+        "role": "secondary",
+        "displayName": "Tinta do botão do mapa",
+        "canonical": "light-dark(#16183f, #fff)",
+        "tonalRamp": [
+          "oklch(15% 0.016 276.9)",
+          "oklch(26% 0.035 276.9)",
+          "oklch(38% 0.054 276.9)",
+          "oklch(49% 0.069 276.9)",
+          "oklch(61% 0.073 276.9)",
+          "oklch(72% 0.056 276.9)",
+          "oklch(84% 0.036 276.9)",
+          "oklch(95% 0.01 276.9)"
+        ]
+      },
+      "map-hover": {
+        "role": "secondary",
+        "displayName": "Realce do botão do mapa",
+        "canonical": "light-dark(#fff, #36336e)",
+        "tonalRamp": [
+          "oklch(15% 0.022 282.4)",
+          "oklch(26% 0.048 282.4)",
+          "oklch(38% 0.073 282.4)",
+          "oklch(49% 0.093 282.4)",
+          "oklch(61% 0.099 282.4)",
+          "oklch(72% 0.076 282.4)",
+          "oklch(84% 0.049 282.4)",
+          "oklch(95% 0.014 282.4)"
+        ]
+      },
+      "saved": {
+        "role": "secondary",
+        "displayName": "Marcador salvo",
+        "canonical": "#ffe26e",
+        "tonalRamp": [
+          "oklch(15% 0.031 95.5)",
+          "oklch(26% 0.067 95.5)",
+          "oklch(38% 0.103 95.5)",
+          "oklch(49% 0.13 95.5)",
+          "oklch(61% 0.139 95.5)",
+          "oklch(72% 0.107 95.5)",
+          "oklch(84% 0.068 95.5)",
+          "oklch(95% 0.019 95.5)"
+        ]
+      },
+      "saved-ink": {
+        "role": "secondary",
+        "displayName": "Tinta do marcador",
+        "canonical": "#131432",
+        "tonalRamp": [
+          "oklch(15% 0.013 278.7)",
+          "oklch(26% 0.028 278.7)",
+          "oklch(38% 0.043 278.7)",
+          "oklch(49% 0.055 278.7)",
+          "oklch(61% 0.058 278.7)",
+          "oklch(72% 0.045 278.7)",
+          "oklch(84% 0.028 278.7)",
+          "oklch(95% 0.008 278.7)"
+        ]
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Cópia concluída",
+        "canonical": "light-dark(#21613e, #9de0b4)",
+        "tonalRamp": [
+          "oklch(15% 0.02 155.2)",
+          "oklch(26% 0.044 155.2)",
+          "oklch(38% 0.068 155.2)",
+          "oklch(49% 0.086 155.2)",
+          "oklch(61% 0.091 155.2)",
+          "oklch(72% 0.07 155.2)",
+          "oklch(84% 0.045 155.2)",
+          "oklch(95% 0.013 155.2)"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Falha na cópia",
+        "canonical": "light-dark(#a73143, #ffaab3)",
+        "tonalRamp": [
+          "oklch(15% 0.034 16.1)",
+          "oklch(26% 0.074 16.1)",
+          "oklch(38% 0.113 16.1)",
+          "oklch(49% 0.144 16.1)",
+          "oklch(61% 0.153 16.1)",
+          "oklch(72% 0.118 16.1)",
+          "oklch(84% 0.075 16.1)",
+          "oklch(95% 0.021 16.1)"
+        ]
+      },
+      "code-surface": {
+        "role": "neutral",
+        "displayName": "Fundo do código",
+        "canonical": "light-dark(#eeeefa, #171931)",
+        "tonalRamp": [
+          "oklch(15% 0.01 278.4)",
+          "oklch(26% 0.022 278.4)",
+          "oklch(38% 0.034 278.4)",
+          "oklch(49% 0.044 278.4)",
+          "oklch(61% 0.046 278.4)",
+          "oklch(72% 0.036 278.4)",
+          "oklch(84% 0.023 278.4)",
+          "oklch(95% 0.007 278.4)"
+        ]
+      },
+      "code-ink": {
+        "role": "secondary",
+        "displayName": "Tinta do código",
+        "canonical": "light-dark(#252247, #ebecff)",
+        "tonalRamp": [
+          "oklch(15% 0.015 284.8)",
+          "oklch(26% 0.032 284.8)",
+          "oklch(38% 0.049 284.8)",
+          "oklch(49% 0.063 284.8)",
+          "oklch(61% 0.067 284.8)",
+          "oklch(72% 0.051 284.8)",
+          "oklch(84% 0.033 284.8)",
+          "oklch(95% 0.009 284.8)"
+        ]
+      },
+      "syntax-keyword": {
+        "role": "secondary",
+        "displayName": "Palavras-chave",
+        "canonical": "light-dark(#663584, #d2a9f0)",
+        "tonalRamp": [
+          "oklch(15% 0.029 310.6)",
+          "oklch(26% 0.064 310.6)",
+          "oklch(38% 0.098 310.6)",
+          "oklch(49% 0.125 310.6)",
+          "oklch(61% 0.133 310.6)",
+          "oklch(72% 0.102 310.6)",
+          "oklch(84% 0.065 310.6)",
+          "oklch(95% 0.019 310.6)"
+        ]
+      },
+      "syntax-literal": {
+        "role": "secondary",
+        "displayName": "Literais",
+        "canonical": "light-dark(#914018, #ffc18e)",
+        "tonalRamp": [
+          "oklch(15% 0.027 43.8)",
+          "oklch(26% 0.058 43.8)",
+          "oklch(38% 0.09 43.8)",
+          "oklch(49% 0.114 43.8)",
+          "oklch(61% 0.121 43.8)",
+          "oklch(72% 0.093 43.8)",
+          "oklch(84% 0.059 43.8)",
+          "oklch(95% 0.017 43.8)"
+        ]
+      },
+      "syntax-string": {
+        "role": "secondary",
+        "displayName": "Strings",
+        "canonical": "light-dark(#206342, #a5deb5)",
+        "tonalRamp": [
+          "oklch(15% 0.019 158.2)",
+          "oklch(26% 0.042 158.2)",
+          "oklch(38% 0.064 158.2)",
+          "oklch(49% 0.082 158.2)",
+          "oklch(61% 0.087 158.2)",
+          "oklch(72% 0.067 158.2)",
+          "oklch(84% 0.043 158.2)",
+          "oklch(95% 0.012 158.2)"
+        ]
+      },
+      "syntax-comment": {
+        "role": "secondary",
+        "displayName": "Comentários",
+        "canonical": "light-dark(#575e65, #aab0bd)",
+        "tonalRamp": [
+          "oklch(15% 0.004 265.9)",
+          "oklch(26% 0.009 265.9)",
+          "oklch(38% 0.015 265.9)",
+          "oklch(49% 0.019 265.9)",
+          "oklch(61% 0.02 265.9)",
+          "oklch(72% 0.015 265.9)",
+          "oklch(84% 0.01 265.9)",
+          "oklch(95% 0.003 265.9)"
+        ]
+      },
+      "syntax-type": {
+        "role": "secondary",
+        "displayName": "Tipos",
+        "canonical": "light-dark(#204e9e, #a5c4ff)",
+        "tonalRamp": [
+          "oklch(15% 0.031 260.6)",
+          "oklch(26% 0.067 260.6)",
+          "oklch(38% 0.103 260.6)",
+          "oklch(49% 0.131 260.6)",
+          "oklch(61% 0.14 260.6)",
+          "oklch(72% 0.108 260.6)",
+          "oklch(84% 0.069 260.6)",
+          "oklch(95% 0.02 260.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "catalog-title": {
+        "displayName": "Biblioteca",
+        "purpose": "Abre a estante ao lado do tucano."
+      },
+      "shelf-title": {
+        "displayName": "Título da estante",
+        "purpose": "Apresenta a seleção de livros antes do contador."
+      },
+      "book-title": {
+        "displayName": "Título do livro",
+        "purpose": "Nomeia a obra abaixo da capa ou ao lado dela."
+      },
+      "chapter-title": {
+        "displayName": "Título do capítulo",
+        "purpose": "Abre o sumário ou o capítulo sobre a mata."
+      },
+      "chapter-section": {
+        "displayName": "Seção",
+        "purpose": "Apresenta uma seção sob o traço e a estrela."
+      },
+      "reading": {
+        "displayName": "Texto corrido",
+        "purpose": "Sustenta parágrafos longos na coluna central."
+      },
+      "interface": {
+        "displayName": "Interface",
+        "purpose": "Organiza controles e metadados."
+      },
+      "action": {
+        "displayName": "Ação de leitura",
+        "purpose": "Identifica ações sobre a paisagem."
+      },
+      "section-link": {
+        "displayName": "Seção no índice",
+        "purpose": "Permite percorrer as seções da página pela margem esquerda."
+      },
+      "inline-code": {
+        "displayName": "Código em linha",
+        "purpose": "Distingue nomes e expressões técnicas no texto."
+      }
+    },
+    "shadows": [
+      {
+        "name": "search-light",
+        "value": "0 7px 16px #0e425c24",
+        "purpose": "Separa a busca do céu diurno."
+      },
+      {
+        "name": "search-dark",
+        "value": "0 8px 26px #10043838",
+        "purpose": "Separa a busca da mata ao anoitecer."
+      },
+      {
+        "name": "cover",
+        "value": "0 9px 20px -7px var(--shadow-cover)",
+        "purpose": "Apoia as capas da grade."
+      },
+      {
+        "name": "cover-active",
+        "value": "0 16px 26px -9px var(--shadow-cover), 0 10px 36px -12px color-mix(in srgb, var(--volume) 48%, transparent)",
+        "purpose": "A sombra se alarga e ganha a cor da obra quando o livro se entreabre."
+      },
+      {
+        "name": "summary-cover",
+        "value": "-10px 16px 30px -9px var(--shadow-cover)",
+        "purpose": "Dá profundidade à capa na abertura do livro."
+      },
+      {
+        "name": "map-panel",
+        "value": "0 28px 90px #06062780",
+        "purpose": "Eleva o mapa sobre a página."
+      },
+      {
+        "name": "map-cover",
+        "value": "-3px 6px 12px -2px var(--shadow-cover)",
+        "purpose": "Acompanha a capa no cabeçalho do mapa."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.22, 1, .36, 1)",
+        "purpose": "Suaviza interações e ornamentos em CSS."
+      },
+      {
+        "name": "motion-ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Orienta as entradas com Motion."
+      },
+      {
+        "name": "fruit",
+        "value": "10s",
+        "purpose": "Sincroniza cabeça, bico e fruto."
+      },
+      {
+        "name": "clouds",
+        "value": "22s",
+        "purpose": "Desloca as nuvens de um extremo a outro."
+      },
+      {
+        "name": "cover-entry",
+        "value": "700ms",
+        "purpose": "Apresenta a capa ao entrar na tela."
+      },
+      {
+        "name": "cover-open",
+        "value": "480ms",
+        "purpose": "Abre a capa em 46° pela lombada e revela duas folhas. Entre elas surge uma miniatura do animal da capa, com um gesto exclusivo por projeto."
+      },
+      {
+        "name": "cover-rest",
+        "value": "480ms",
+        "purpose": "Recolhe os recortes e fecha as folhas antes da capa ao perder o foco ou o ponteiro."
+      },
+      {
+        "name": "sky-tint",
+        "value": "550ms",
+        "purpose": "Acompanha a cor de cada livro no céu e nos morros do leitor."
+      },
+      {
+        "name": "map-panel",
+        "value": "480ms",
+        "purpose": "Abre o mapa do livro."
+      },
+      {
+        "name": "waypoint",
+        "value": "420ms",
+        "purpose": "Revela cada ponto do percurso."
+      },
+      {
+        "name": "trail",
+        "value": "900ms",
+        "purpose": "Estende o traço de seção."
+      },
+      {
+        "name": "flare",
+        "value": "1250ms",
+        "purpose": "Gira a estrela sobre o título."
+      },
+      {
+        "name": "ink",
+        "value": "720ms",
+        "purpose": "Revela os três pontos na barra de código."
+      },
+      {
+        "name": "daylight",
+        "value": "650ms",
+        "purpose": "Expande um círculo a partir do alto à direita na troca de tema."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "canopy-max",
+        "value": "1750px"
+      },
+      {
+        "name": "back-top",
+        "value": "1160px"
+      },
+      {
+        "name": "shelf-four",
+        "value": "1100px"
+      },
+      {
+        "name": "chapter-cover",
+        "value": "960px"
+      },
+      {
+        "name": "search-shortcut",
+        "value": "950px"
+      },
+      {
+        "name": "gutter",
+        "value": "900px"
+      },
+      {
+        "name": "map-label",
+        "value": "880px"
+      },
+      {
+        "name": "shelf-three",
+        "value": "790px"
+      },
+      {
+        "name": "reader-outline",
+        "value": "760px"
+      },
+      {
+        "name": "shelf-two",
+        "value": "680px"
+      },
+      {
+        "name": "header-icons",
+        "value": "640px"
+      },
+      {
+        "name": "canopy-compact",
+        "value": "490px"
+      },
+      {
+        "name": "reader-language",
+        "value": "400px"
+      },
+      {
+        "name": "chapter-compact",
+        "value": "380px"
+      },
+      {
+        "name": "map-icon",
+        "value": "374px"
+      },
+      {
+        "name": "catalog-compact",
+        "value": "365px"
+      }
+    ],
+    "focus": [
+      {
+        "name": "control",
+        "value": "2px solid var(--focus)",
+        "purpose": "Contorno externo com 4 px de afastamento."
+      },
+      {
+        "name": "search-light",
+        "value": "3px solid #3216ab",
+        "purpose": "Envolve o campo na paisagem diurna."
+      },
+      {
+        "name": "search-dark",
+        "value": "0 0 0 3px #66f7dc, 0 8px 28px #0c083c6e",
+        "purpose": "Destaca o campo sobre o céu escuro."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Busca",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Foco pelo teclado ou pela tecla de barra.",
+      "html": "<label class=\"ds-search\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m17 17 5 5\"/></svg><input type=\"search\" aria-label=\"Buscar por título, projeto, animal ou autor\" placeholder=\"Buscar livro, projeto ou animal\" maxlength=\"120\"><kbd aria-hidden=\"true\">/</kbd></label>",
+      "css": ".ds-search { box-sizing: border-box; display: flex; align-items: center; gap: 13px; padding: 0 17px 0 22px; min-height: 58px; border-radius: 100px; background: #fff; color: #252449; box-shadow: 0 7px 16px light-dark(#0e425c24, transparent), 0 8px 26px light-dark(transparent, #10043838); cursor: text; }\n.ds-search svg { flex-shrink: 0; }\n.ds-search input { flex: 1; min-width: 0; font: 475 1rem/1.5 var(--sans, 'Figtree Variable', system-ui, sans-serif); color: inherit; height: 54px; padding: 0; border: 0; background: transparent; }\n.ds-search input::placeholder { color: #62627e; }\n.ds-search input:focus-visible { outline: none; }\n.ds-search:is(:focus-within, :active) { outline: 3px solid light-dark(#3216ab, #66f7dc); }\n.ds-search kbd { min-width: 27px; border-radius: 7px; background: #f5f5fb; color: #545575; text-align: center; font: 600 .93rem/26px var(--sans, 'Figtree Variable', system-ui, sans-serif); border: 1px solid #dcdaea; }\n.ds-search:hover input { cursor: text; }\n@media (prefers-reduced-motion: no-preference) { .ds-search { transition: transform .32s var(--ease-out, cubic-bezier(.22, 1, .36, 1)); } .ds-search:focus-within { transform: translateY(-2px); } }"
+    },
+    {
+      "name": "Começar a ler",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal no sumário.",
+      "html": "<button class=\"ds-start\" type=\"button\">Começar a ler<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14m-7-7 7 7-7 7\"/></svg></button>",
+      "css": ".ds-start { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; gap: 9px; min-height: 45px; font: 660 .95rem/1.3 var(--sans, 'Figtree Variable', system-ui, sans-serif); border-radius: 50px; padding: 11px 20px; background: light-dark(#171941, #fff); color: light-dark(#fff, #1d1644); border: 1px solid light-dark(#171941, #ffffff75); }\n.ds-start:is(:hover, :active) { background: light-dark(#413479, #dcd8ff); }\n.ds-start:focus-visible { outline: 2px solid light-dark(#3216ab, #8effe7); outline-offset: 4px; }\n@media (prefers-reduced-motion: no-preference) { .ds-start svg { transition: transform .32s var(--ease-out, cubic-bezier(.22, 1, .36, 1)); } .ds-start:hover svg { transform: translateX(4px); } }"
+    },
+    {
+      "name": "Mapa do livro",
+      "kind": "button",
+      "refersTo": "button-map",
+      "description": "Abre o percurso entre os capítulos.",
+      "html": "<button class=\"ds-map\" type=\"button\" aria-haspopup=\"dialog\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 5 6-3 6 3 6-3v17l-6 3-6-3-6 3V5Zm6-3v17m6-14v17\"/></svg>Mapa do livro</button>",
+      "css": ".ds-map { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; gap: 9px; min-height: 45px; font: 660 .95rem/1.3 var(--sans, 'Figtree Variable', system-ui, sans-serif); padding: 10px 18px; background: light-dark(#e6fffaed, #1a1948be); color: light-dark(#16183f, #fff); border: 1px solid light-dark(#415066, #ffffff75); border-radius: 45px; }\n.ds-map:is(:hover, :active) { background: light-dark(#fff, #36336e); }\n.ds-map:focus-visible { outline: 2px solid light-dark(#3216ab, #8effe7); outline-offset: 4px; }"
+    },
+    {
+      "name": "Limpar filtros",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Recupera a lista após uma busca sem resultados.",
+      "html": "<button class=\"ds-outline\" type=\"button\">Limpar filtros</button>",
+      "css": ".ds-outline { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; min-height: 42px; padding: 7px 12px; border: 1px solid var(--line, light-dark(#d5e1e3, #33365b)); border-radius: var(--radius, 12px); background: var(--surface, light-dark(#fff, #1d1e42)); color: var(--ink, light-dark(#1a1940, #faf9ff)); font: 590 .84rem/1.5 var(--sans, 'Figtree Variable', system-ui, sans-serif); }\n.ds-outline:is(:hover, :active) { border-color: var(--line-strong, light-dark(#7a7796, #676b95)); color: var(--accent-ink, light-dark(#4e3db3, #beb8ff)); background: var(--surface-hover, light-dark(#dce9ea, #2c2d58)); }\n.ds-outline:focus-visible { outline: 2px solid var(--focus, light-dark(#4531a7, #64f4db)); outline-offset: 4px; }"
+    },
+    {
+      "name": "Livro salvo",
+      "kind": "button",
+      "refersTo": "button-saved",
+      "description": "Mostra o estado salvo sobre a capa e permite desfazer a escolha.",
+      "html": "<button type=\"button\" class=\"ds-saved\" aria-label=\"Remover dos salvos\" aria-pressed=\"true\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5Z\"/></svg></button>",
+      "css": ".ds-saved { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; min-width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; background: #101332bf; color: #fff; }\n.ds-saved:is([aria-pressed=true], :hover, :active) { color: #131432; background: #ffe26e; }\n.ds-saved:focus-visible { outline: 2px solid var(--focus, light-dark(#4531a7, #64f4db)); outline-offset: 4px; }"
+    },
+    {
+      "name": "Categoria ativa",
+      "kind": "chip",
+      "refersTo": "filter-selected",
+      "description": "Marca a única opção selecionada na barra da estante, seja Todas, Salvos ou uma categoria.",
+      "html": "<button type=\"button\" class=\"ds-filter\" aria-pressed=\"true\">C# e .NET</button>",
+      "css": ".ds-filter { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 9px 16px; min-height: 41px; border: 1px solid var(--line, light-dark(#d5e1e3, #33365b)); border-radius: 12px; background: var(--surface, light-dark(#fff, #1d1e42)); color: var(--muted, light-dark(#565674, #b6b8da)); font: 650 .94rem/1.3 var(--sans, 'Figtree Variable', system-ui, sans-serif); }\n.ds-filter:hover { color: var(--ink, light-dark(#1a1940, #faf9ff)); border-color: var(--line-strong, light-dark(#7a7796, #676b95)); }\n.ds-filter:is([aria-pressed=true], :active) { background: var(--accent-soft, light-dark(#e8e5ff, #393267)); color: var(--accent-ink, light-dark(#4e3db3, #beb8ff)); border-color: var(--accent, light-dark(#5649b4, #9f9aff)); }\n.ds-filter:focus-visible { outline: 2px solid var(--focus, light-dark(#4531a7, #64f4db)); outline-offset: 4px; }"
+    },
+    {
+      "name": "Livro sem imagem",
+      "kind": "card",
+      "refersTo": "book-cover-field",
+      "description": "Quando a capa falta, preserve o espaço do livro com o ícone de livro aberto.",
+      "html": "<a class=\"ds-book\" href=\"#sumario\"><span class=\"ds-art\"><svg width=\"42\" height=\"42\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7C8 4 6 4 2 4v15c4 0 6 0 10 2 4-2 6-2 10-2V4c-4 0-6 0-10 3Zm0 0v14\"/></svg></span><h3>Sumário</h3></a>",
+      "css": ".ds-book { display: block; width: min(100%, 175px); text-decoration: none; color: var(--ink, light-dark(#1a1940, #faf9ff)); border-radius: 14px; }\n.ds-art { display: grid; place-items: center; aspect-ratio: 2/3; border-radius: 13px; background: var(--surface-subtle, light-dark(#e7efee, #1b1e40)); box-shadow: 0 9px 20px -7px var(--shadow-cover, light-dark(#2d24672b, #030522ab)); }\n.ds-book h3 { font: 720 clamp(1.09rem, 1.36vw, 1.27rem)/1.18 var(--display, 'Bricolage Grotesque Variable', var(--sans, 'Figtree Variable', system-ui, sans-serif)); letter-spacing: -.019em; margin: 17px 0 0; overflow-wrap: anywhere; }\n.ds-book:is(:hover, :focus-visible, :active) h3 { color: var(--accent-ink, light-dark(#4e3db3, #beb8ff)); }\n.ds-book:focus-visible { outline: 2px solid var(--focus, light-dark(#4531a7, #64f4db)); outline-offset: 4px; }"
+    },
+    {
+      "name": "Capítulo atual",
+      "kind": "nav",
+      "refersTo": "waypoint-current",
+      "description": "Mostra a posição do leitor no mapa.",
+      "html": "<nav aria-label=\"Mapa do livro\"><a href=\"#capitulo-1\" aria-current=\"page\" class=\"ds-stop\"><span>01</span>A porta e o armário</a></nav>",
+      "css": ".ds-stop { display: flex; align-items: center; flex-direction: column; gap: 10px; text-align: center; color: var(--ink, light-dark(#1a1940, #faf9ff)); text-decoration: none; font: 790 1rem/1.25 var(--sans, 'Figtree Variable', system-ui, sans-serif); border-radius: 12px; }\n.ds-stop span { box-sizing: border-box; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid color-mix(in srgb, #ad67e7 57%, var(--ink, light-dark(#1a1940, #faf9ff))); color: var(--paper, light-dark(#f7faf7, #10112c)); background: var(--ink, light-dark(#1a1940, #faf9ff)); box-shadow: 0 0 0 6px color-mix(in srgb, #ad67e7 14%, var(--paper, light-dark(#f7faf7, #10112c))); font: 760 1.14rem var(--display, 'Bricolage Grotesque Variable', var(--sans, 'Figtree Variable', system-ui, sans-serif)); }\n.ds-stop:is(:hover, :active) { text-decoration: underline; text-underline-offset: 3px; }\n.ds-stop:focus-visible { outline: 2px solid var(--focus, light-dark(#4531a7, #64f4db)); outline-offset: 4px; }\n@media (prefers-reduced-motion: no-preference) { .ds-stop span { transition: translate .4s var(--ease-out, cubic-bezier(.22, 1, .36, 1)); } .ds-stop:hover span { translate: 0 -4px; } }"
+    },
+    {
+      "name": "Exemplo de código",
+      "kind": "custom",
+      "refersTo": "code-block",
+      "description": "O código acompanha o tema e oferece cópia na barra superior.",
+      "html": "<div class=\"ds-code\"><div class=\"ds-tools\"><button type=\"button\">Copiar</button></div><pre><code>dotnet run</code></pre></div>",
+      "css": ".ds-code { color: var(--code-ink, light-dark(#252247, #ebecff)); background: var(--code-surface, light-dark(#eeeefa, #171931)); font-size: 1.21rem; border: 1px solid var(--line, light-dark(#d5e1e3, #33365b)); border-radius: 15px; overflow: clip; }\n.ds-tools { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px 6px 17px; background: color-mix(in srgb, #ad67e7 6%, var(--code-surface, light-dark(#eeeefa, #171931))); border-bottom: 1px solid var(--line, light-dark(#d5e1e3, #33365b)); }\n.ds-tools::before { content: ''; width: 42px; height: 10px; background: radial-gradient(circle at 5px, #ff7785 4px, transparent 5px), radial-gradient(circle at 21px, #ffc84c 4px, transparent 5px), radial-gradient(circle at 37px, #4adab4 4px, transparent 5px); }\n.ds-tools button { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; min-width: 70px; min-height: 34px; padding: 4px 9px; color: var(--ink, light-dark(#1a1940, #faf9ff)); border: 1px solid var(--line-strong, light-dark(#7a7796, #676b95)); border-radius: 5px; background: var(--surface, light-dark(#fff, #1d1e42)); font: 580 .77rem/1.25 var(--sans, 'Figtree Variable', system-ui, sans-serif); }\n.ds-tools button:is(:hover, :active) { background: var(--surface-hover, light-dark(#dce9ea, #2c2d58)); color: var(--accent-ink, light-dark(#4e3db3, #beb8ff)); }\n.ds-tools button:focus-visible { outline: 2px solid var(--focus, light-dark(#4531a7, #64f4db)); outline-offset: 4px; }\n.ds-code pre { margin: 0; font-size: inherit; overflow-x: auto; padding: 14px 16px 16px; line-height: 1.55; }\n.ds-code code { font: .78em/1.5 ui-monospace, 'Cascadia Code', Consolas, monospace; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A mata das capas",
+    "overview": "O tucano da capa de Circula pousa ao lado da busca. O leitor pode digitar “tucano” ou reconhecer a ave entre as capas da estante. O bico amarelo e laranja, a asa azul e o anel turquesa do olho tornam a ave reconhecível de dia e ao anoitecer.\n\nAo abrir um livro, a capa ocupa o lugar do tucano. Sua cor passa para o céu, os morros, o mapa e os pequenos sinais que abrem cada seção. Abaixo da linha das árvores, a paisagem encolhe até caber sobre o índice. O centro da página fica livre para parágrafos, figuras e exemplos.",
+    "keyCharacteristics": [
+      "Mata em camadas de SVG, com luz própria em cada tema.",
+      "Capas inteiras na proporção 2:3 e uma cor por projeto.",
+      "Títulos largos em Bricolage Grotesque, controles em Figtree e leitura em Source Serif 4.",
+      "Um caminho pontilhado entre capítulos e uma estrela de quatro pontas no início de cada seção."
+    ],
+    "rules": [
+      {
+        "name": "The Book Color Rule",
+        "body": "No leitor, misture 57% de `--volume` à tinta para obter o traço dos indicadores e 16% à superfície para o fundo da seleção. Use `--accent-ink` local nos links sublinhados. Preserve `--ink` nos parágrafos.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reading Margin Rule",
+        "body": "Durante a rolagem, mova a paisagem e os ornamentos. Mantenha parágrafos e exemplos estáveis, disponíveis para leitura e seleção mesmo antes de a animação terminar.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do Confira a busca, o animal e a primeira fileira de capas juntos nos dois temas, inclusive no celular.",
+      "Do Preserve a proporção 2:3 das capas e a largura máxima de 46 rem para a leitura.",
+      "Do Teste a navegação por teclado com a animação pausada e com `prefers-reduced-motion: reduce`."
+    ],
+    "donts": [
+      "Don't Aplique a cor pura do animal aos parágrafos ou aos links do capítulo.",
+      "Don't Oculte os controles de salvar e navegar até que o ponteiro passe sobre eles em telas de toque.",
+      "Don't Condicione a leitura à entrada animada de um título ou de um bloco de código."
+    ]
+  }
+}

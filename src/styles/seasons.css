@@ -1,0 +1,39 @@
+/* The same landscape in daylight. Keep the cover itself in its original colors. */
+:root[data-theme='light'] {
+  --paper: #f7faf7;
+  --surface-subtle: #e7efee;
+  --surface-hover: #dce9ea;
+  --line: #d5e1e3;
+}
+[data-theme=light] :is(.site-header, .catalog-masthead, .chapter-sky) {
+  color: #101d47;
+  --focus: #3216ab;
+}
+[data-theme=light] .theme-toggle, [data-theme=light] .scene-control:is(:hover,:focus-visible) { background: #ffffff87; }
+[data-theme=light] .theme-toggle:is(:hover,:focus-visible) svg { color: #153259; }
+[data-theme=light] .catalog-masthead .landscape {
+  background: radial-gradient(ellipse 54% 87% at 75% 68%, #ffeb96 0%, #91fcee 52%, transparent 94%),
+    linear-gradient(130deg,#9beae9 5%,#affff3 48%, #49cbfc);
+}
+[data-theme=light] .catalog-masthead .landscape::before { background: linear-gradient(90deg,#bff9eeaa, transparent 65%); }
+[data-theme=light] :is(.catalog-intro p, .document-edition) { color: #25355a; font-weight: 530; }
+[data-theme=light] .start-reading { background: #171941; color: white; border-color: #171941; }
+[data-theme=light] .start-reading:is(:hover,:focus-visible) { background: #413479; }
+[data-theme=light] .reader-actions .save-book { color: #16183f; background: #e6fffaed; border-color: #415066; }
+[data-theme=light] .reader-actions .save-book:is([aria-pressed=true], [data-reader-saved] *) { background: #ffdc6e; }
+[data-theme=light] .clouds use { fill: white; opacity: .76; }
+[data-theme=light] .stars circle { fill: #217c91; opacity: .32; }
+[data-theme=light] .stars use { fill: white; }
+[data-theme=light] .catalog-masthead .distant-birds { fill: #25628b; }
+[data-theme=light] .moon circle:nth-child(1) { fill: #ffef74; opacity: .26; }
+[data-theme=light] .moon circle:nth-child(2) { fill: #ffffa5; opacity: .35; }
+[data-theme=light] .moon circle:nth-child(3) { fill: #fff8bd; }
+[data-theme=light] .catalog-masthead .hills > path:nth-child(1) { fill: #67e1c4; }
+[data-theme=light] .catalog-masthead .hills > path:nth-child(2) { fill: #38cbb6; }
+[data-theme=light] .catalog-masthead .hills > g:nth-child(3) { fill: #26b899; }
+[data-theme=light] .catalog-masthead .hills > g:nth-child(4) { fill: #129984; }
+[data-theme=light] .catalog-masthead .hills > path:nth-child(5) { fill: #0a6b74; }
+[data-theme=light] .catalog-masthead .foreground { fill: #074760; }
+[data-theme=light] .spark path { fill: #ed6326; }
+[data-theme=light] .catalog-search { box-shadow: 0 7px 16px #0e425c24; }
+[data-theme=light] .catalog-search:focus-within { outline: 3px solid var(--focus); }

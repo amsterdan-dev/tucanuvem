@@ -1,0 +1,162 @@
+import { Link, useLocation, useNavigate, useRouter, type HistoryState } from '@tanstack/solid-router'
+import { ArrowLeft, ArrowRight, ArrowUp, Languages } from 'lucide-solid'
+import { createSignal, For, onCleanup, onMount, Show } from 'solid-js'
+
+import { languages, readerParams, readerRoute, type ReaderData } from '../library/model'
+import { ChapterMap } from './chapter-map'
+import { ChapterContent } from './chapter-content'
+import { ChapterOutline } from './chapter-outline'
+import { fauna } from './fauna'
+import { Forest } from './forest'
+import { focusLink, plainKey } from './keyboard'
+import { SaveBook } from './book-card'
+import { usePreferences } from './preferences'
+import { ReadingDay } from './reading-day'
+import { useReadingMotion } from './reading-motion'
+
+function useShelfOrigin() {
+  const router = useRouter()
+  const shelf = useLocation({select: location => location.state.shelf})
+  const [restored, setRestored] = createSignal<HistoryState['shelf']>()
+  onMount(() => {
+    // SSR cannot see the per-tab history state on a reload.
+    setRestored(window.history.state?.shelf ?? shelf())
+    function preserveOrigin() {
+      // Native #section links create a history entry without the reader's state.
+      const origin = shelf() ?? restored()
+      if (origin && !window.history.state?.shelf) {
+        router.history.replace(location.pathname + location.search + location.hash, { shelf: origin })
+      }
+    }
+    window.addEventListener('hashchange', preserveOrigin)
+    onCleanup(() => window.removeEventListener('hashchange', preserveOrigin))
+  })
+  return restored
+}
+
+export function Reader(props: { data: ReaderData }) {
+  const navigate = useNavigate()
+  const origin = useShelfOrigin()
+  const prefs = usePreferences()
+  const data = () => props.data
+  const book = () => data().book
+  const locale = () => data().language === 'pt-br' ? 'pt-BR' : 'en'
+  const summary = () => data().chapter.id === 'sumario'
+  const chapterCount = () => {
+    const total = book().editions.find(e => e.language === data().language)?.sections ?? 0
+    return total === 1 ? '1 capítulo' : `${total} capítulos`
+  }
+  const canReturnCover = () => prefs.moving() && !!book().cover && !!origin()
+    && (!origin()?.search.salvos || prefs.saved(book().id))
+  // The rendered Markdown contains native anchors rather than router links.
+  function followChapter(event: MouseEvent) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const link = event.target instanceof Element && event.target.closest('a')
+    if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return
+    if (link.pathname === location.pathname || !link.pathname.startsWith('/livros/' + book().id + '/')) return
+    const [, , , language, chapter, extra] = link.pathname.split('/')
+    if (!chapter || extra || (language !== 'pt-br' && language !== 'en')) return
+    event.preventDefault()
+    void navigate({href: link.pathname + link.search + link.hash, state: true})
+  }
+
+  const [chapterBody, setChapterBody] = createSignal<HTMLDivElement>()
+  let reader!: HTMLElement
+  const showTop = useReadingMotion(() => reader, data, chapterBody)
+  function readingKeys(event: KeyboardEvent) {
+    if (!plainKey(event) || !(event.target instanceof HTMLElement)) return
+    if (event.key === 'Escape' && event.target.closest('.reading-pane, .chapter-heading h1')) {
+      const toggle = reader.querySelector<HTMLElement>('.outline-toggle')
+      const target = toggle?.offsetWidth ? toggle : reader.querySelector<HTMLElement>('#chapter-sections a[tabindex="0"]')
+      event.preventDefault()
+      focusLink(target ?? reader.querySelector<HTMLElement>('.map-button')!)
+    } else if (event.target.matches('.pagination-link') && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      const target = reader.querySelector<HTMLElement>(event.key === 'ArrowRight' ? '.pagination-link.next' : '.pagination-link:not(.next)')
+      event.preventDefault()
+      if (target) focusLink(target)
+    }
+  }
+  return (
+    <main tabIndex={-1} id="conteudo" class="reader" classList={{'is-summary': summary()}} ref={reader} onKeyDown={readingKeys}
+      data-reader-ready={prefs.ready() ? '' : undefined}
+      style={{'--volume': fauna(book().project).color}}>
+      <div class="reading-progress" aria-hidden="true"><div /></div>
+      <header class="chapter-sky">
+        <Forest reader />
+        <div class="chapter-heading page-width">
+          <div class="chapter-intro">
+            <Link to="/" class="reader-return" search={origin()?.search ?? {}}
+              state={{ shelfKey: origin()?.key, returningBook: origin() ? book().id : undefined }} replace
+              viewTransition={canReturnCover() && { types: ['shelf-return'] }}>
+              <ArrowLeft size={17} aria-hidden="true" /> Voltar
+            </Link>
+            <h1 tabIndex={-1} lang={locale()}>{data().chapter.title}</h1>
+            <p class="document-edition">
+              <Show when={!summary()}>{book().title} · </Show>
+              <Show when={summary() && book().project}>Projeto {book().project} · </Show>
+              <Show when={summary() && book().authors}>{book().authors} · </Show>
+              {book().edition} · {book().publication.slice(0, 4)}
+              <Show when={summary()}> · {chapterCount()}</Show>
+            </p>
+            <div class="reader-actions">
+              <Show when={summary() && data().next}>{chapter =>
+                <Link to={readerRoute} state={true} params={readerParams(book().id, data().language, chapter().id)} class="start-reading" viewTransition>
+                  Começar a ler <ArrowRight size={18} aria-hidden="true" />
+                </Link>}
+              </Show>
+              <ChapterMap data={data()} />
+              <SaveBook book={book()} label />
+            </div>
+          </div>
+          <Show when={book().cover}>{cover =>
+            <div class="summary-cover" style={{'view-transition-name': 'cover-' + book().id}}>
+              <img src={cover()} alt="" width="1024" height="1536" decoding="async" draggable="false" />
+            </div>}
+          </Show>
+        </div>
+      </header>
+
+      <div class="reader-width">
+        <div class="reader-languages" role="group" aria-label="Idioma da edição">
+          <Languages size={16} aria-hidden="true" />
+          <span>{languages[data().language]}</span>
+          <For each={data().otherEditions}>{edition => (
+            <Link to={readerRoute} state={true} params={readerParams(book().id, edition.language, edition.chapter)}>{languages[edition.language]}</Link>
+          )}</For>
+        </div>
+        <div class="reader-layout">
+          <aside class="outline-sidebar" aria-label="Índice do capítulo" aria-hidden={data().outline.length < 2 || undefined}>
+            <ReadingDay />
+            <Show when={data().outline.length > 1}>
+              <ChapterOutline headings={data().outline} body={chapterBody()} />
+            </Show>
+          </aside>
+          <div class="reading-pane">
+            <article lang={locale()} class="book-document" aria-label="Texto do capítulo" tabIndex={-1} onClick={followChapter}>
+              <ChapterContent html={data().html} bodyRef={setChapterBody} />
+            </article>
+            <nav class="chapter-pagination" id="navegacao" aria-label="Capítulo anterior ou próximo">
+              <Show when={data().previous}>{chapter => (
+                <Link to={readerRoute} state={true} params={readerParams(book().id, data().language, chapter().id)} class="pagination-link" viewTransition>
+                  <span><ArrowLeft size={16} /> Anterior</span>
+                  <strong>{chapter().title}</strong>
+                </Link>
+              )}</Show>
+              <Show when={data().next}>{chapter => (
+                <Link to={readerRoute} state={true} params={readerParams(book().id, data().language, chapter().id)} class="pagination-link next" viewTransition>
+                  <span>Próximo <ArrowRight size={16} /></span>
+                  <strong>{chapter().title}</strong>
+                </Link>
+              )}</Show>
+            </nav>
+          </div>
+        </div>
+      </div>
+      <button type="button" aria-label="Voltar ao início do capítulo" class="back-top" hidden={!showTop()}
+        onClick={() => {
+          reader.querySelector('h1')?.focus({preventScroll: true})
+          window.scrollTo({top: 0})
+        }}><ArrowUp size={20}/></button>
+    </main>
+  )
+}

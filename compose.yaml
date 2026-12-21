@@ -1,0 +1,28 @@
+services:
+  leitor:
+    image: ${TUCANUVEM_IMAGE:-tucanuvem:local}
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    pids_limit: 128
+    mem_limit: 1g
+    environment:
+      NODE_OPTIONS: --max-old-space-size=640
+    expose: ["3000"]
+    secrets:
+      - r2_leitura
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
+secrets:
+  r2_leitura:
+    file: ${TUCANUVEM_R2_FILE:?Informe o caminho do arquivo de leitura do R2}

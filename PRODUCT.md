@@ -1,0 +1,27 @@
+# Tucanuvem
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Pessoas que aprendem engenharia de software no computador ou celular, sem cadastro. As capas, os títulos e os nomes dos projetos ajudam a reencontrar cada livro.
+
+## Product Purpose
+
+Encontrar um livro pelo animal da capa, título, projeto, autor, categoria ou coleção. Abrir a edição pela capa e estudar em sessões longas, com acesso imediato aos exemplos.
+
+## Capabilities and Constraints
+
+- A leitura é pública. Só entram obras autorizadas pela Tucanuvem, com seus capítulos, imagens e anexos. Os projetos de referência continuam no Git privado.
+- A estante oferece busca, grade, lista, ordenação e escolha de idioma. O botão Categorias abre a Órbita. O leitor pode explorar os animais das capas ou buscar uma categoria pelo nome no Índice. A escolha é única e inclui Salvos. Os livros salvos ficam no navegador. O botão Voltar recupera a estante com a seleção de origem. No sumário e nos capítulos, a paisagem assume a cor da capa.
+- Cada capítulo ocupa uma página contínua. O mapa leva a outros capítulos e o índice à esquerda permite saltar para uma seção do texto. O leitor também oferece troca de idioma e cópia de código.
+- Preservar os originais no repositório privado `margem-library`, as rotas, o acesso sem senha e a stack TanStack Start com SolidJS.
+- Os temas claro e escuro trazem a mesma mata de dia e ao anoitecer. Texto e código ficam em superfícies calmas e de alto contraste nos dois temas. A escolha de tema e a pausa das animações ficam no navegador. A preferência do sistema por movimento reduzido tem prioridade.
+
+## Evidence on Hand
+
+Capas, títulos, autores e edições vêm de `margem-library/books/`. Em produção, o servidor lê o catálogo e os objetos do Cloudflare R2 privado. O catálogo e o leitor exibem esse conteúdo pelas rotas públicas de leitura. Veja o [manual da Tucanuvem](docs/README.md).
