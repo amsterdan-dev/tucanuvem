@@ -83,7 +83,7 @@ Use o [guia do W3C sobre teclado](https://www.w3.org/WAI/ARIA/apg/practices/keyb
 3. Abra uma obra com `Enter`, avance para um capítulo e abra o mapa. Confira se `Tab` e `Shift+Tab` ficam na janela. Teste as setas em linhas pares e ímpares. Compare fechar pelo `Esc` com confirmar pelo `Enter`. Confira a seção escolhida no índice e o retorno ao índice pelo `Esc`. Em tela estreita, teste também a abertura por `↓` e o recolhimento por `Esc`.
 4. Percorra o texto e copie um exemplo. As setas devem rolar um exemplo largo quando ele recebe foco. Siga **Próximo** e volte pelo histórico. Use **Voltar** depois de mudar de capítulo e veja se o foco reaparece no mesmo livro. Compare o foco com o ponteiro nas capas, paisagens e controles. Repita com animações pausadas e movimento reduzido.
 
-Na validação inicial em Chrome, as grades de 1366, 960, 745 e 390 px mostraram cinco, quatro, três e duas colunas. A lista de 320 px manteve o livro focado acima das dicas. Em 1366 × 768 px, a capa abriu e o rio se moveu com o teclado. Em 390 × 844 px com movimento reduzido, o mapa e o índice preservaram a posição do foco sem transições.
+Confira o primeiro e o último livro com mouse e teclado em 1280 × 720 px e em 320 px de largura. O livro deve crescer ao abrir, sem cobrir o título, os controles ou as linhas vizinhas. O animal e o rio acompanham o gesto. Com as animações pausadas, o livro permanece fechado. Em 390 × 844 px com movimento reduzido, confira se o mapa e o índice preservam a posição do foco sem transições.
 
 ### Endereços e arquivos
 

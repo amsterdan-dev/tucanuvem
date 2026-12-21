@@ -653,7 +653,7 @@
       {
         "name": "cover-open",
         "value": "480ms",
-        "purpose": "Abre a capa em 46° pela lombada e revela duas folhas. Entre elas surge uma miniatura do animal da capa, com um gesto exclusivo por projeto."
+        "purpose": "Amplia o livro em 28% ou em 20% até 680 px de largura. Abre a capa em 46° pela lombada e revela duas folhas. Entre elas surge uma miniatura do animal da capa, com um gesto exclusivo por projeto."
       },
       {
         "name": "cover-rest",

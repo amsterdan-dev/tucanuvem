@@ -3,15 +3,17 @@
 .book-card-art {
   container-type: inline-size;
   --perspective: 1100cqw;
+  --open-size: 1.28;
 }
 @media (max-width: 680px) {
-  .book-card-art { --perspective: 1600cqw; }
+  .book-card-art { --perspective: 1600cqw; --open-size: 1.2; }
 }
 .binding {
   --turn: .4s cubic-bezier(.35, .08, .21, 1);
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  transform-origin: 68% center;
   background: color-mix(in srgb, var(--volume) 60%, #1d1244);
   box-shadow: 0 9px 20px -7px var(--shadow-cover);
   transition: transform var(--turn), box-shadow var(--turn);
@@ -91,14 +93,16 @@
 @container style(--book-open: 1) {
   .binding {
     --turn: .48s cubic-bezier(.24, .64, .29, 1);
-    transform: translate(-2%, -1%) rotate(-1.3deg) scale(.99);
+    /* Lift the whole book first, keeping the pop-up clear of the title. */
+    transform: translateX(-2%) rotate(-1.3deg) scale(var(--open-size));
+    transition: transform .46s var(--ease-out), box-shadow var(--turn);
     box-shadow: 0 16px 26px -9px var(--shadow-cover), 0 10px 36px -12px color-mix(in srgb, var(--volume) 48%, transparent);
   }
   .sheets { visibility: visible; transition-delay: 0s; }
   .sheets::before, .sheets::after, .jacket { transform: perspective(var(--perspective)) rotateY(var(--angle)); }
-  .sheets::before { transition-delay: 95ms; }
-  .sheets::after { transition-delay: 50ms; }
-  .jacket { transition-delay: 0s; }
+  .jacket { transition-delay: 65ms; }
+  .sheets::after { transition-delay: 115ms; }
+  .sheets::before { transition-delay: 160ms; }
   .jacket::after { opacity: 1; }
   .paper-scene > * {
     opacity: 1;

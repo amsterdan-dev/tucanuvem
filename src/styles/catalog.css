@@ -185,7 +185,8 @@ select option { color: var(--ink); background: var(--surface); }
   display: flex;
   align-items: center;
   gap: 22px;
-  padding-block: 12px;
+  /* Reserve room for the opened cover without shifting adjacent rows. */
+  padding-block: calc(var(--cover-width) * .22);
   padding-right: 64px;
   border-radius: 14px;
   scroll-margin-block: 16px 82px;
