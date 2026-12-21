@@ -10,7 +10,7 @@ function Privacy() {
   return <InfoPage title="Privacidade">
     <p>Você pode ler sem criar uma conta. Os livros salvos ficam no navegador em que você marcou as capas. Em outro aparelho, a estante de salvos começa vazia.</p>
     <h2>O que fica neste navegador</h2>
-    <p>A Tucanuvem usa o armazenamento local para lembrar o tema, a preferência de animações, o atalho de busca e os identificadores dos livros salvos. Essas escolhas podem continuar disponíveis depois que você fecha a aba.</p>
+    <p>A Tucanuvem usa o armazenamento local para lembrar o tema, as preferências de som e animações, o atalho de busca e os identificadores dos livros salvos. Essas escolhas podem continuar disponíveis depois que você fecha a aba.</p>
     <p>Para remover um livro, desmarque o marcador da capa. Para apagar todas as preferências e os salvos, limpe os dados deste site nas configurações de privacidade do navegador e recarregue a página. Se o aparelho for compartilhado, outra pessoa que use o mesmo perfil poderá ver seus salvos.</p>
     <h2>Ao mudar de endereço</h2>
     <p>Cada endereço tem seu próprio armazenamento. Os salvos do endereço anterior continuam naquele navegador. Se você receber um link de transferência, pode confirmar ou recusar a importação. Os identificadores ficam temporariamente no trecho após #. Evite compartilhar esse link.</p>

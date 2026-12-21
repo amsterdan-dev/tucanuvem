@@ -1,4 +1,5 @@
-import { createContext, createSignal, onCleanup, onMount, useContext, type ParentProps } from 'solid-js'
+import { createContext, createEffect, createSignal, onCleanup, onMount, useContext, type ParentProps } from 'solid-js'
+import { createForestAudio, type ForestState } from './forest-audio'
 
 const storage = {
   get(key: string) {
@@ -13,6 +14,7 @@ export const restorePreferencesScript = `
   try {
     if (localStorage.getItem('margem-theme') === 'light') document.documentElement.dataset.theme = 'light';
     if (localStorage.getItem('margem-motion') === 'off') document.documentElement.dataset.paused = '';
+    if (localStorage.getItem('margem-sound') === 'off') document.documentElement.dataset.muted = '';
     const [, route, book] = location.pathname.split('/');
     if (route === 'livros' && book) {
       const saved = JSON.parse(localStorage.getItem('margem-shelf') || '[]');
@@ -24,11 +26,17 @@ export const restorePreferencesScript = `
 function preferences() {
   const [light, setLight] = createSignal(false)
   const [moving, setMoving] = createSignal(false)
+  const [sound, setSound] = createSignal(true)
+  const [soundState, setSoundState] = createSignal<ForestState>('off')
   const [reduced, setReduced] = createSignal(false)
   const [shelf, setShelf] = createSignal<string[]>([])
   const [searchShortcut, setSearchShortcut] = createSignal(true)
   const [ready, setReady] = createSignal(false)
 
+  function applySound(enabled: boolean) {
+    document.documentElement.toggleAttribute('data-muted', !enabled)
+    setSound(enabled)
+  }
   function restoreBooks() {
     try {
       const ids: unknown = JSON.parse(storage.get('shelf') ?? '[]')
@@ -44,25 +52,36 @@ function preferences() {
       setReduced(media.matches)
       setMoving(!media.matches && !document.documentElement.hasAttribute('data-paused'))
     }
-    function syncShelf(event: StorageEvent) {
+    function syncStorage(event: StorageEvent) {
       if (event.key === 'margem-shelf' || !event.key) restoreBooks()
+      if (event.key === 'margem-sound' || !event.key) applySound(storage.get('sound') !== 'off')
     }
     setLight(document.documentElement.dataset.theme === 'light')
+    applySound(storage.get('sound') !== 'off')
+    const forest = createForestAudio(setSoundState)
+    createEffect(() => forest.set(sound(), light()))
     setSearchShortcut(storage.get('search-shortcut') !== 'off')
     restoreBooks()
     // The reactive bookmark takes over from the initial local preference.
     delete document.documentElement.dataset.readerSaved
     sync()
     media.addEventListener('change', sync)
-    window.addEventListener('storage', syncShelf)
+    window.addEventListener('storage', syncStorage)
     onCleanup(() => {
+      forest.dispose()
       media.removeEventListener('change', sync)
-      window.removeEventListener('storage', syncShelf)
+      window.removeEventListener('storage', syncStorage)
     })
     setReady(true)
   })
   return {
-    light, moving, reduced, ready, searchShortcut,
+    light, moving, reduced, ready, searchShortcut, sound, soundState,
+    soundLabel: () => sound() ? 'Desligar sons da mata' : 'Ligar sons da mata',
+    toggleSound() {
+      const enabled = !sound()
+      applySound(enabled)
+      storage.set('sound', enabled ? 'on' : 'off')
+    },
     toggleSearchShortcut() {
       storage.set('search-shortcut', setSearchShortcut(value => !value) ? 'on' : 'off')
     },

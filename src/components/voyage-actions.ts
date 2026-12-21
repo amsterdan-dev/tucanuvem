@@ -1,6 +1,6 @@
 import { useLocation, useMatch, useNavigate } from '@tanstack/solid-router'
 import {
-  ArrowLeft, ArrowRight, Bookmark, BookOpen, Home, Map, Moon, Pause, Play, Search, Sun,
+  ArrowLeft, ArrowRight, Bookmark, BookOpen, Home, Map, Moon, Pause, Play, Search, Sun, Volume2, VolumeX,
 } from 'lucide-solid'
 import { readerParams, readerRoute, type Chapter, type ReaderData, type SearchHit } from '../library/model'
 import type { CatalogSearch } from './catalog-filters'
@@ -69,6 +69,7 @@ export function useVoyageActions(close: () => void, resume: () => void) {
       {title: 'Abrir livros salvos', detail: 'Biblioteca', icon: Bookmark, run: () => library({salvos: true})},
       {title: prefs.light() ? 'Usar tema escuro' : 'Usar tema claro', detail: 'Aparência',
         icon: prefs.light() ? Moon : Sun, run: prefs.toggleTheme},
+      {title: prefs.soundLabel(), detail: 'Som ambiente', icon: prefs.sound() ? VolumeX : Volume2, run: prefs.toggleSound},
       {title: 'Voltar à pesquisa', detail: 'Busca', icon: Search, run: resume},
     )
     if (reading) {

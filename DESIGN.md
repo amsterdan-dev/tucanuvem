@@ -370,7 +370,11 @@ O sol percorre a [paisagem sobre o índice](src/components/reading-day.tsx) conf
 
 Três pontos coloridos abrem a barra de código. “Copiar” à direita informa “Copiado” em verde ou “Falha ao copiar” em vermelho, com anúncio de estado. Exemplos, tabelas e fórmulas largas recebem foco para rolagem horizontal quando ultrapassam a coluna.
 
-O foco geral usa contorno de 2 px com afastamento de 4 px. No índice rolável, o contorno fica para dentro. As [preferências](src/components/preferences.tsx) guardam tema, pausa e livros salvos no navegador. Se o sistema pedir movimento reduzido, a pausa prevalece e o botão de animações sai do cabeçalho.
+O foco geral usa contorno de 2 px com afastamento de 4 px. No índice rolável, o contorno fica para dentro. As [preferências](src/components/preferences.tsx) guardam tema, som, pausa e livros salvos no navegador. Se o sistema pedir movimento reduzido, a pausa prevalece e o botão de animações sai do cabeçalho.
+
+Os [sons da mata](src/components/forest-audio.ts) acompanham o leitor da estante aos capítulos. O tema claro traz tucanos e bem-te-vi ao amanhecer. No escuro, a coruja canta sobre o fundo de grilos e sapos. Vento e folhas ficam baixos nas duas trilhas. Ao trocar o tema, uma paisagem entra enquanto a outra se afasta em 1,5 s. Ocultar a aba pausa o áudio.
+
+O som começa ligado assim que o navegador permitir. O botão de alto-falante e o comando `>som` na Travessia funcionam mesmo com animações pausadas. Desligar o som vale também para as próximas visitas e evita o carregamento das faixas.
 
 O foco visível deve reproduzir os gestos do ponteiro em todos os controles. Na busca, o tucano acompanha o foco com os olhos. Nos links, as setas se deslocam. Com movimento reduzido, preserve o contorno e o estado final sem animar. Na [troca de páginas](src/components/page-navigation.tsx), preserve a rolagem do histórico e devolva o foco ao link de origem. Uma nova leitura começa pelo título ou pela seção de destino. A primeira visita não deve capturar o foco.
 

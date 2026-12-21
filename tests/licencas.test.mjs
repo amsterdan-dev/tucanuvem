@@ -40,7 +40,23 @@ test('créditos, uso e privacidade são legíveis sem scripts, conta ou cookies'
     assert.ok(html.includes(title) && html.includes(marker), path)
     const rodape = html.match(/<footer[^>]*class="site-footer[^>]*>([\s\S]*?)<\/footer>/)?.[1]
     for (const route of ['/creditos','/termos','/privacidade']) assert.ok(rodape?.includes('href="' + route + '"'))
-    if (path === '/creditos') assert.match(html, /href="\/licencas\.txt"/)
+    assert.match(html, /Alternar sons da mata/)
+    if (path === '/creditos') {
+      assert.match(html, /href="\/licencas\.txt"/)
+      for (const source of ['408048', '777702', '479588', '751473', '607888', '607887'])
+        assert.ok(html.includes('/sounds/' + source + '/'))
+      assert.ok(html.includes('José de Mattos Neto') && html.includes('creativecommons.org/licenses/by/3.0/'))
+    }
+  }
+})
+
+test('as duas paisagens sonoras são servidas localmente pelo leitor', async t => {
+  const base = await start(t)
+  for (const file of ['amanhecer', 'noite-da-mata']) {
+    const response = await get(base, '/sons/' + file + '.mp3')
+    assert.equal(response.status, 200)
+    assert.match(response.headers.get('content-type'), /^audio\/mpeg/)
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), readFileSync('public/sons/' + file + '.mp3'))
   }
 })
 

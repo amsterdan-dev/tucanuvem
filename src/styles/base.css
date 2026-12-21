@@ -73,7 +73,14 @@ body:not(:has(.pagination-link)) .skip-link[href="#navegacao"] { display: none; 
 .scene-control:is(:hover,:focus-visible) { background: #e8def229; }
 /* The preference script runs in the head, before Solid attaches handlers. */
 :root:not([data-paused]) .play-icon, :root[data-paused] .pause-icon,
+:root:not([data-muted]) .sound-off-icon, :root[data-muted] .sound-on-icon,
 :root:not([data-theme=light]) .moon-icon, :root[data-theme=light] .sun-icon { display: none; }
+.sound-toggle.playing .sound-on-icon path:not(:first-child) { animation: forest-wave 2.8s ease-in-out infinite; }
+.sound-toggle.playing .sound-on-icon path:last-child { animation-delay: .32s; }
+@keyframes forest-wave {
+  0%, 65%, 100% { opacity: 1; }
+  32% { opacity: .42; }
+}
 @media (prefers-reduced-motion: reduce) {
   .motion-toggle { display: none; }
 }
@@ -137,6 +144,14 @@ body:has(.message-page) .site-header { background: #181847; }
   .wordmark { font-size: clamp(1.3rem, 5.42vw, 1.55rem); gap: 6px; }
   .book-logo { width: clamp(26px, 8vw, 32px); }
   .scene-control { min-height: 36px; min-width: 36px; }
+}
+@media (max-width: 410px) {
+  .preferences { gap: 1px; }
+  .wordmark { font-size: clamp(1rem, 5vw, 1.28rem); gap: 4px; }
+}
+@media (max-width: 350px) {
+  .header-inner { width: calc(100% - 20px); }
+  .scene-control { min-width: 33px; }
 }
 :root[data-paused] *, :root[data-paused] *::before, :root[data-paused] *::after {
   transition: none !important;

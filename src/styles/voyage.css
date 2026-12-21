@@ -275,8 +275,6 @@ html:has(#voyage[open]) { overflow: hidden; }
   #voyage.command-mode .voyage-keys button { background: #0b1037c9; }
 }
 @media (max-width: 380px) {
-  .preferences { gap: 1px; }
-  .wordmark { font-size: clamp(1.08rem, 5.56vw, 1.32rem); gap: 4px; }
   .voyage-logo { font-size: 1.23rem; }
   .voyage-field input { font-size: 1.05rem; }
 }

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/solid-router'
-import { Moon, Pause, Play, Sun } from 'lucide-solid'
+import { Moon, Pause, Play, Sun, Volume2, VolumeX } from 'lucide-solid'
 import { Show } from 'solid-js'
 import { KeyboardGuide } from './keyboard-guide'
 import { Voyage } from './voyage'
@@ -22,6 +22,11 @@ export function SiteHeader() {
   const prefs = usePreferences()
   const themeLabel = () => prefs.light() ? 'Usar tema escuro' : 'Usar tema claro'
   const motionLabel = () => prefs.moving() ? 'Pausar animações' : 'Ativar animações'
+  const soundTitle = () => {
+    if (prefs.soundState() === 'unavailable') return 'Áudio indisponível · Desligar sons da mata'
+    if (prefs.soundState() !== 'playing') return prefs.soundLabel()
+    return prefs.soundLabel() + (prefs.light() ? ' · Amanhecer' : ' · Noite na mata')
+  }
   return (
     <header class="site-header">
       <div class="header-inner">
@@ -29,6 +34,12 @@ export function SiteHeader() {
         <div class="preferences">
           <Voyage><BookMark />Tucanuvem</Voyage>
           <KeyboardGuide/>
+          <button class="scene-control sound-toggle" type="button" onClick={prefs.toggleSound}
+            aria-label={prefs.ready() ? prefs.soundLabel() : 'Alternar sons da mata'}
+            title={prefs.ready() ? soundTitle() : undefined} classList={{ playing: prefs.soundState() === 'playing' }}>
+            <Volume2 class="sound-on-icon" size={20} aria-hidden="true"/>
+            <VolumeX class="sound-off-icon" size={20} aria-hidden="true"/>
+          </button>
           <Show when={!prefs.reduced()}>
             <button class="scene-control motion-toggle" type="button" onClick={prefs.toggleMotion}
               aria-label={prefs.ready() ? motionLabel() : 'Alternar animações'} title={prefs.ready() ? motionLabel() : undefined}>

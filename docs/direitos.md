@@ -24,7 +24,8 @@ O [rodapé e a área de contato](../src/components/expediente.tsx) ligam as trê
 
 ## Dados e conferência operacional
 
-- **Navegador.** `margem-theme`, `margem-motion`, `margem-search-shortcut` e `margem-shelf` guardam preferências e livros salvos. Confira a [implementação](../src/components/preferences.tsx). Recarregar a página deve manter os salvos na mesma origem. Limpar dados do site remove as escolhas.
+- **Navegador.** `margem-theme`, `margem-motion`, `margem-sound`, `margem-search-shortcut` e `margem-shelf` guardam preferências e livros salvos. Confira a [implementação](../src/components/preferences.tsx). Recarregar a página deve manter os salvos na mesma origem. Limpar dados do site remove as escolhas.
+- **Sons da mata.** As [mixagens](../public/sons/) são servidas pelo próprio site. Preserve os autores, links, licenças e a descrição das adaptações nos [créditos](../src/routes/creditos.tsx) ao trocar qualquer gravação.
 - **Busca.** O endereço da estante pode revelar consultas e filtros. A busca de passagens envia a consulta ao servidor. A política `no-referrer` reduz o compartilhamento do endereço em navegações. O histórico do navegador e os registros de quem processa a requisição continuam sendo considerações distintas.
 - **Infraestrutura.** O servidor acessa o Cloudflare R2. Antes de publicar em outra hospedagem, confira localização, finalidade dos registros, acesso, retenção e exclusão. Atualize a página pública conforme o serviço efetivo.
 - **Atendimento.** Registrar apenas o necessário para localizar o livro ou a operação. Distinguir correção editorial, dúvida de autoria e exercício de direitos de dados. Responder em canal privado. Rever a necessidade de conservar os registros após resolver o pedido.
