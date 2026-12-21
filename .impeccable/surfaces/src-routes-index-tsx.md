@@ -17,7 +17,7 @@ Experience na estante e Read nos capítulos. As pessoas reconhecem o livro pela 
 
 **STORY** — Buscar pelo animal, filtrar por assunto, escolher pela capa, guardar um livro e ler. Voltar recupera a estante de origem. A paisagem do leitor assume a cor da capa. O mapa do livro desenha o caminho entre os capítulos. Cada capítulo ocupa uma página contínua e o índice leva às seções do texto. O olho acompanha o ponteiro. O progresso da leitura passa pela paisagem e as margens florescem a cada seção. Pausa e escolha de tema disponíveis em todo o site.
 
-**FIRST VIEWPORT** — A busca sob o grande título à esquerda divide a mata com o tucano em primeiro plano à direita. A primeira fileira de capas emerge logo depois. No telefone, o tucano acompanha o título acima da busca e entram duas capas por vez.
+**FIRST VIEWPORT** — O título e a apresentação ficam à esquerda do tucano. Logo abaixo da mata, a busca preenche o espaço entre Categorias e a ordenação. No telefone, mantenha os três controles juntos na linha abaixo da contagem. A estante exibe um livro por linha em qualquer largura.
 
 **FORM** — seed: none (pinned). “Entrar no mundo dos animais das capas, com a estante e a busca já à vista”. “Também ao percorrer as seções, com efeitos mais presentes durante a rolagem”.
 

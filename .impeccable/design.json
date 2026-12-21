@@ -591,12 +591,12 @@
       {
         "name": "search-light",
         "value": "0 7px 16px #0e425c24",
-        "purpose": "Separa a busca do céu diurno."
+        "purpose": "Destaca a busca na estante de dia."
       },
       {
         "name": "search-dark",
         "value": "0 8px 26px #10043838",
-        "purpose": "Separa a busca da mata ao anoitecer."
+        "purpose": "Destaca a busca na estante ao anoitecer."
       },
       {
         "name": "cover",
@@ -785,9 +785,9 @@
       "name": "Busca",
       "kind": "input",
       "refersTo": "input-search",
-      "description": "Foco pelo teclado ou pela tecla de barra.",
-      "html": "<label class=\"ds-search\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m17 17 5 5\"/></svg><input type=\"search\" aria-label=\"Buscar por título, projeto, animal ou autor\" placeholder=\"Buscar livro, projeto ou animal\" maxlength=\"120\"><kbd aria-hidden=\"true\">/</kbd></label>",
-      "css": ".ds-search { box-sizing: border-box; display: flex; align-items: center; gap: 13px; padding: 0 17px 0 22px; min-height: 58px; border-radius: 100px; background: #fff; color: #252449; box-shadow: 0 7px 16px light-dark(#0e425c24, transparent), 0 8px 26px light-dark(transparent, #10043838); cursor: text; }\n.ds-search svg { flex-shrink: 0; }\n.ds-search input { flex: 1; min-width: 0; font: 475 1rem/1.5 var(--sans, 'Figtree Variable', system-ui, sans-serif); color: inherit; height: 54px; padding: 0; border: 0; background: transparent; }\n.ds-search input::placeholder { color: #62627e; }\n.ds-search input:focus-visible { outline: none; }\n.ds-search:is(:focus-within, :active) { outline: 3px solid light-dark(#3216ab, #66f7dc); }\n.ds-search kbd { min-width: 27px; border-radius: 7px; background: #f5f5fb; color: #545575; text-align: center; font: 600 .93rem/26px var(--sans, 'Figtree Variable', system-ui, sans-serif); border: 1px solid #dcdaea; }\n.ds-search:hover input { cursor: text; }\n@media (prefers-reduced-motion: no-preference) { .ds-search { transition: transform .32s var(--ease-out, cubic-bezier(.22, 1, .36, 1)); } .ds-search:focus-within { transform: translateY(-2px); } }"
+      "description": "Ocupa a largura disponível entre Categorias e a ordenação. A tecla de barra leva o foco ao campo.",
+      "html": "<label class=\"ds-search\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m17 17 5 5\"/></svg><input type=\"search\" aria-label=\"Buscar por título, projeto, animal ou autor\" placeholder=\"Buscar livro, projeto ou animal\" maxlength=\"120\"><kbd aria-hidden=\"true\">/</kbd></label>",
+      "css": ".ds-search { box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; min-height: 44px; flex: 1; min-width: 0; border-radius: 100px; background: #fff; color: #252449; box-shadow: 0 7px 16px light-dark(#0e425c24, transparent), 0 8px 26px light-dark(transparent, #10043838); cursor: text; }\n.ds-search svg { flex-shrink: 0; }\n.ds-search input { flex: 1; min-width: 0; font: 475 1rem/1.5 var(--sans, 'Figtree Variable', system-ui, sans-serif); color: inherit; height: 44px; padding: 0; border: 0; background: transparent; }\n.ds-search input::placeholder { color: #62627e; }\n.ds-search input:focus-visible { outline: none; }\n.ds-search:is(:focus-within, :active) { outline: 3px solid light-dark(#3216ab, #66f7dc); }\n.ds-search kbd { min-width: 27px; border-radius: 7px; background: #f5f5fb; color: #545575; text-align: center; font: 600 .93rem/26px var(--sans, 'Figtree Variable', system-ui, sans-serif); border: 1px solid #dcdaea; }\n.ds-search:hover input { cursor: text; }\n@media (prefers-reduced-motion: no-preference) { .ds-search { transition: transform .32s var(--ease-out, cubic-bezier(.22, 1, .36, 1)); } .ds-search:focus-within { transform: translateY(-2px); } }"
     },
     {
       "name": "Começar a ler",
@@ -856,7 +856,7 @@
   ],
   "narrative": {
     "northStar": "A mata das capas",
-    "overview": "O tucano da capa de Circula pousa ao lado da busca. O leitor pode digitar “tucano” ou reconhecer a ave entre as capas da estante. O bico amarelo e laranja, a asa azul e o anel turquesa do olho tornam a ave reconhecível de dia e ao anoitecer.\n\nAo abrir um livro, a capa ocupa o lugar do tucano. Sua cor passa para o céu, os morros, o mapa e os pequenos sinais que abrem cada seção. Abaixo da linha das árvores, a paisagem encolhe até caber sobre o índice. O centro da página fica livre para parágrafos, figuras e exemplos.",
+    "overview": "O tucano da capa de Circula pousa ao lado do título da biblioteca. O leitor pode digitar “tucano” ou reconhecer a ave entre as capas da estante. O bico amarelo e laranja, a asa azul e o anel turquesa do olho tornam a ave reconhecível de dia e ao anoitecer.\n\nAo abrir um livro, a capa ocupa o lugar do tucano. Sua cor passa para o céu, os morros, o mapa e os pequenos sinais que abrem cada seção. Abaixo da linha das árvores, a paisagem encolhe até caber sobre o índice. O centro da página fica livre para parágrafos, figuras e exemplos.",
     "keyCharacteristics": [
       "Mata em camadas de SVG, com luz própria em cada tema.",
       "Capas inteiras na proporção 2:3 e uma cor por projeto.",

@@ -251,7 +251,12 @@ test('uma coleção e um idioma ainda oferecem categorias, com livros em vários
     const links = [...elements(header)].filter(node => node.tagName === 'a')
     assert.deepEqual(links.map(node => attr(node, 'href')), ['/'])
     assert(hasClass(links[0], 'wordmark'))
-    const trigger = nodes.find(node => hasClass(node, 'category-trigger'))
+    const heading = nodes.find(node => hasClass(node, 'shelf-heading'))
+    const order = ['category-trigger', 'catalog-search', 'sorting']
+    const controls = [...elements(heading)].filter(node => order.some(name => hasClass(node, name)))
+    assert.equal(controls.length, order.length)
+    order.forEach((name, i) => assert(hasClass(controls[i], name), name))
+    const [trigger, search] = controls
     assert.equal(attr(trigger, 'aria-haspopup'), 'dialog')
     assert.equal(attr(trigger, 'aria-expanded'), 'false')
     const dialog = nodes.find(node => attr(node, 'id') === attr(trigger, 'aria-controls'))
@@ -278,7 +283,10 @@ test('uma coleção e um idioma ainda oferecem categorias, com livros em vários
     assert.equal(attr(list[0], 'aria-describedby'), 'shelf-help')
     assert(!nodes.some(node => ['Ver em grade', 'Ver em lista'].includes(attr(node, 'aria-label'))))
     assert(nodes.some(node => hasClass(node, 'skip-link') && attr(node, 'href') === '#acervo'))
-    assert(nodes.some(node => attr(node, 'type') === 'search' && attr(node, 'aria-label') === attr(node, 'placeholder')))
+    const fields = nodes.filter(node => attr(node, 'type') === 'search')
+    assert.equal(fields.length, 1)
+    assert([...elements(search)].includes(fields[0]))
+    assert.equal(attr(fields[0], 'aria-label'), 'Buscar livro, projeto ou animal')
     const cards = nodes.filter(node => hasClass(node, 'volume'))
     assert.equal(new Set(cards.map(card => attr(card, 'data-book'))).size, cards.length)
     return cards.map(card => {

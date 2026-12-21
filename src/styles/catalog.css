@@ -9,7 +9,7 @@
   display: grid;
   align-items: center;
   min-height: clamp(415px, 33.4vw, 575px);
-  padding-block: 88px 64px;
+  padding-block: 88px 96px;
 }
 .landscape {
   position: absolute;
@@ -45,17 +45,13 @@
 .understory { transform: translateX(var(--drift,0)); }
 .catalog-intro { position: relative; width: min(43%, 500px); margin-left: 2.5%; }
 /* The opening belongs to the first render, even when hydration is late. */
-.catalog-intro > *, .volume {
+.catalog-intro > *, .catalog-search, .volume {
   --entry: .7s cubic-bezier(.16, 1, .3, 1) var(--entry-delay, 0ms);
   transition: opacity var(--entry), translate var(--entry);
 }
 .catalog-intro p { --entry-delay: 85ms; }
-.catalog-intro .catalog-search {
-  --entry-delay: 170ms;
-  transition: opacity var(--entry), translate var(--entry), box-shadow .3s, transform .32s var(--ease-out);
-}
 @starting-style {
-  .catalog-intro > * { opacity: .1; translate: 0 22px; }
+  .catalog-intro > *, .catalog-search:not(:focus-within) { opacity: .1; translate: 0 22px; }
   .book-list:not([data-filtered]) .volume { opacity: .08; translate: 0 32px; }
 }
 .volume[data-waiting]:not(:focus-within) .book-card-art {
@@ -64,7 +60,7 @@
   transition: none;
 }
 /* Capture the shelf at rest so the shared cover lands in its final slot. */
-:root:active-view-transition-type(shelf-return) .catalog :is(.catalog-intro > *, .volume, .book-card-art) {
+:root:active-view-transition-type(shelf-return) .catalog :is(.catalog-intro > *, .catalog-search, .volume, .book-card-art) {
   transition: none;
   translate: none;
   opacity: 1;
@@ -90,33 +86,51 @@
   line-height: 1.46;
   text-wrap: pretty;
   max-width: 22.3em;
-  margin: 14px 0 26px;
+  margin: 14px 0 0;
 }
 .catalog-search {
-  position: relative;
-  display: flex;
+  --entry-delay: 170ms;
+  transition: opacity var(--entry), translate var(--entry), box-shadow .3s, transform .32s var(--ease-out);
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 13px;
-  padding: 0 17px 0 22px;
-  min-height: 58px;
+  gap: 10px;
+  padding: 0 10px 0 16px;
+  min-height: 44px;
   border-radius: 100px;
   background: #fff;
   color: #252449;
   box-shadow: 0 8px 26px #10043838;
 }
 .catalog-search:focus-within { box-shadow: 0 0 0 3px #66f7dc, 0 8px 28px #0c083c6e; transform: translateY(-2px); }
-.catalog-search input { font-size: 1rem; background: transparent; color: inherit; height: 54px; flex: 1; min-width: 0; padding: 0; outline: 0; border: 0; }
+.catalog-search input, .compact-search-hint { grid-area: 1 / 2; }
+.catalog-search input { font-size: 1rem; background: transparent; color: inherit; height: 44px; min-width: 0; padding: 0; outline: 0; border: 0; }
 .catalog-search input::placeholder { color: #62627e; }
 .catalog-search input::-webkit-search-cancel-button { display: none; }
+.compact-search-hint { display: none; color: #62627e; }
+@container (max-width: 18.5rem) {
+  .catalog-search kbd { display: none; }
+}
+@container (max-width: 16.5rem) {
+  .catalog-search input::placeholder { color: transparent; }
+  .catalog-search input:placeholder-shown + .compact-search-hint { display: block; }
+}
+@container (max-width: 11rem) {
+  .catalog-search:has(input:not(:placeholder-shown)) > svg { display: none; }
+  .catalog-search input:not(:placeholder-shown) { grid-column: 1 / 3; }
+}
 .catalog-search kbd { color: #545575; border: 1px solid #dcdaea; background: #f5f5fb; border-radius: 7px; min-width: 27px; font: 600 .93rem/26px var(--sans); text-align: center; }
 .clear-query { background: #f2f1f8; border: 0; border-radius: 50%; width: 34px; height: 34px; --focus: #4531a7; }
 .clear-query:is(:hover,:focus-visible) { background: #e3e1f9; }
 .catalog-results { min-height: 100svh; padding-block: clamp(22px, 2vw, 40px) 80px; }
-.shelf-heading, .shelf-title, .shelf-controls, .sorting {
+.shelf-heading, .shelf-title, .sorting {
   display: flex;
   align-items: center;
 }
-.shelf-heading { flex-wrap: wrap; gap: 12px 22px; margin-bottom: 25px; }
+.shelf-heading { gap: 12px clamp(12px, 1.6vw, 22px); margin-bottom: 25px; }
 .shelf-title { gap: 12px; font-size: clamp(1.65rem, 2.4vw, 2.13rem); }
 .shelf-title h2 { margin: 0; font: 760 1em/1.15 var(--display); letter-spacing: -.036em; }
 /* Keep both the returning orbit and the search caret still as the title changes. */
@@ -124,7 +138,6 @@
   .shelf-title { min-width: calc(7.5em + 12px + 2.5rem); }
 }
 .shelf-title > span { font-variant-numeric: tabular-nums; min-width: calc(2ch + 20px); text-align: center; font-weight: 680; font-size: .94rem; color: var(--muted); padding: 2px 10px; background: var(--surface-hover); border-radius: 20px; }
-.shelf-controls { gap: 22px; margin-left: auto; }
 .sorting { position: relative; }
 .sorting svg { position: absolute; pointer-events: none; }
 .sorting svg:last-child { right: 0; }
@@ -317,9 +330,11 @@ select option { color: var(--ink); background: var(--surface); }
 @media (max-width: 1100px) {
   .catalog-masthead { min-height: 385px; }
   .catalog-intro { width: 46%; margin-left: 1%; }
-  .catalog-search { min-height: 52px; padding: 0 15px 0 17px; gap: 8px; }
-  .catalog-search input { height: 48px; }
-  .catalog-intro p { margin: 12px 0 21px; }
+  .catalog-intro p { margin-top: 12px; }
+}
+@media (width < 69rem) {
+  .shelf-heading { flex-wrap: wrap; }
+  .shelf-title { flex-basis: 100%; }
 }
 @media (max-width: 950px) {
   .list-landscape { mask-image: linear-gradient(to right, transparent, #0003 60%, #000 80%); }
@@ -327,17 +342,16 @@ select option { color: var(--ink); background: var(--surface); }
   .catalog-masthead h1 { font-size: clamp(3.25rem, 7.4vw, 4.3rem); }
   .catalog-intro { margin-left: 2%; }
   .catalog-intro p { font-size: 1.025rem; }
-  .catalog-search kbd { display: none; }
 }
 @media (max-width: 790px) {
   .catalog-masthead { min-height: 348px; }
-  .catalog-search input { font-size: .93rem; }
+  .catalog-search kbd { display: none; }
 }
 @media (max-width: 680px) {
-  .catalog-masthead { padding-block: 64px 74px; min-height: 380px; }
+  .catalog-masthead { padding-block: 64px 74px; min-height: 338px; }
   .canopy { width: 139vw; height: 285px; right: -21vw; }
-  .catalog-masthead .perch { transform: translate(6px, -78px); }
-  .catalog-masthead .moon { translate: 10px -74px; }
+  .catalog-masthead .perch { transform: translate(6px, -28px); }
+  .catalog-masthead .moon { translate: 10px -24px; }
   .catalog-masthead .landscape::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #151448c4, transparent 56%); mask-image: linear-gradient(#000 60%,transparent 82%); }
   .catalog-masthead .stars { opacity: .65; }
   .catalog-masthead .clouds { opacity: .22; }
@@ -345,17 +359,15 @@ select option { color: var(--ink); background: var(--surface); }
   .catalog-masthead .catalog-intro { padding-top: 18px; }
   .catalog-intro { margin-left: 0; width: 100%; }
   .catalog-masthead h1 { font-size: clamp(2.36rem, 8.8vw, 3.5rem); }
-  .catalog-intro p { width: 49%; max-width: 260px; font-size: .95rem; margin: 13px 0 26px; }
-  .catalog-search { max-width: 480px; }
-  .catalog-search input { font-size: 1rem; }
+  .catalog-intro p { width: 49%; max-width: 260px; font-size: .95rem; margin-top: 13px; }
+  .catalog-search { gap: 7px; padding: 0 6px 0 12px; }
   .catalog-masthead .landscape { background: radial-gradient(ellipse 100% 90% at 94% 76%,#fd8c87 4%,#6333b2 49%,#21205d 80%,#141346); }
-  .shelf-heading { gap: 12px 6px; margin-bottom: 16px; }
-  .shelf-title { min-width: 0; flex-basis: 100%; gap: 7px; }
+  .shelf-heading { gap: 12px 9px; margin-bottom: 16px; }
+  .shelf-title { min-width: 0; gap: 7px; }
   .shelf-title h2 { text-wrap: balance; }
   .shelf-title > span { font-size: .8rem; padding: 1px 7px; }
-  .shelf-controls { gap: 8px; }
-  .sorting select { width: 42px; padding: 0; height: 40px; color: transparent; }
-  .sorting svg { left: 10px; }
+  .sorting select { width: 44px; padding: 0; height: 44px; color: transparent; }
+  .sorting svg { left: 13px; }
   .sorting svg:last-child { display: none; }
   .book-card h3 { font-size: 1.06rem; }
   .book-card p { font-size: .85rem; }
@@ -371,25 +383,22 @@ select option { color: var(--ink); background: var(--surface); }
 }
 @media (max-width: 490px) {
   .canopy { height: 211px; bottom: 15px; }
-  .catalog-masthead .perch { transform: translate(6px, -149px); }
-  .catalog-masthead .moon { translate: 10px -115px; }
+  .catalog-masthead .perch { transform: translate(6px, -22px); }
+  .catalog-masthead .moon { translate: 10px; }
   .catalog-masthead .stars { translate: 0 -94px; }
   .catalog-masthead .hills { translate: 0 -6px; }
   .catalog-masthead .catalog-intro { padding-top: 5px; }
-  .catalog-masthead { min-height: 344px; padding: 77px 0 53px; }
-  .catalog-intro p { font-size: .9rem; width: 48%; margin-bottom: 30px; }
+  .catalog-masthead { min-height: 300px; padding: 77px 0 53px; }
+  .catalog-intro p { font-size: .9rem; width: 48%; }
   .catalog-masthead .stars { mask-image: linear-gradient(90deg, transparent 47%, #000 59%); }
   .catalog-masthead .landscape::after { content: '';position: absolute; inset: auto 0 0; height: 16px; background: var(--paper); }
   .shelf-title h2 { font-size: clamp(1.28rem, 5.7vw, 1.6rem); }
 }
 @media (max-width: 365px) {
-  .shelf-controls { gap: 1px; }
   .catalog-intro p { width: 49%; font-size: .84rem; }
-  .catalog-search input { font-size: .93rem; }
   .canopy { height: 182px; bottom: 20px; }
   .shelf-title h2 { font-size: 1.11rem; }
-  .catalog-search { padding-inline: 11px; }
   .catalog-masthead h1 { font-size: 10.6vw; }
-  .catalog-masthead .perch { transform: translateY(-201px); }
+  .catalog-masthead .perch { transform: translateY(-42px); }
   .catalog-masthead .landscape::after { height: 21px; }
 }

@@ -116,8 +116,8 @@ components:
     backgroundColor: "{colors.search-field}"
     textColor: "{colors.search-ink}"
     rounded: "{rounded.search}"
-    padding: "0 17px 0 22px"
-    height: "58px"
+    padding: "0 10px 0 16px"
+    height: "44px"
   button-primary:
     backgroundColor: "{colors.start}"
     textColor: "{colors.start-ink}"
@@ -172,7 +172,7 @@ components:
 
 **Creative North Star: "A mata das capas"**
 
-O tucano da capa de Circula pousa ao lado da busca. O leitor pode digitar “tucano” ou reconhecer a ave entre as capas da estante. O bico amarelo e laranja, a asa azul e o anel turquesa do olho tornam a ave reconhecível de dia e ao anoitecer.
+O tucano da capa de Circula pousa ao lado do título da biblioteca. O leitor pode digitar “tucano” ou reconhecer a ave entre as capas da estante. O bico amarelo e laranja, a asa azul e o anel turquesa do olho tornam a ave reconhecível de dia e ao anoitecer.
 
 Ao abrir um livro, a capa ocupa o lugar do tucano. Sua cor passa para o céu, os morros, o mapa e os pequenos sinais que abrem cada seção. Abaixo da linha das árvores, a paisagem encolhe até caber sobre o índice. O centro da página fica livre para parágrafos, figuras e exemplos.
 
@@ -218,7 +218,7 @@ Bricolage Grotesque dá largura aos títulos e destaca os capítulos. Figtree ma
 
 ## Layout
 
-A [estante](src/styles/catalog.css) e o cabeçalho compartilham uma largura máxima de 1320 px. As margens usam `clamp(22px, 7.2vw, 125px)` em telas largas e `5vw` até 900 px. Em tela larga, título, apresentação e busca ocupam até 500 px à esquerda. Até 680 px, o tucano continua ao lado do título e a busca usa a largura disponível abaixo dos dois.
+A [estante](src/styles/catalog.css) e o cabeçalho compartilham uma largura máxima de 1320 px. As margens usam `clamp(22px, 7.2vw, 125px)` em telas largas e `5vw` até 900 px. Em tela larga, título e apresentação ocupam até 500 px à esquerda do tucano. Logo abaixo da mata, a busca ocupa todo o espaço entre Categorias e a ordenação. Em telas menores que 69 rem, o título da estante e a contagem ficam acima dos três controles.
 
 Cada livro ocupa uma linha, com 14 px entre as fichas. A capa mede de 68 a 100 px de largura e mantém a proporção 2:3. Uma [paisagem de rio](src/components/paper/river.tsx) compartilhada preenche toda a largura e a altura do item, com as cores do céu e dos morros da página de leitura. A cena perde opacidade da direita para a esquerda até ficar transparente junto à capa. Em telas estreitas, preserve o contraste da ficha e mantenha o sol à vista.
 
@@ -253,7 +253,7 @@ Na abertura da biblioteca, o [tucano](src/components/toucan.tsx) mantém o bico 
 
 ### Busca e filtros
 
-A busca permanece branca nos dois temas. Por padrão, a tecla `/` leva ao campo. Ao digitar, o atalho dá lugar a “Limpar busca”, que devolve o foco ao campo. O foco envolve a busca com um anel de 3 px. A altura mínima passa de 58 a 52 px até 1100 px.
+A busca permanece branca nos dois temas e tem a mesma altura de 44 px do botão Categorias. Por padrão, a tecla `/` leva ao campo. Ao digitar, o atalho dá lugar a “Limpar busca”, que devolve o foco ao campo. O foco envolve a busca com um anel de 3 px. Quando falta espaço, o campo mostra apenas “Buscar” e preserva o nome completo para leitores de tela. Até 360 px, o botão Categorias exibe só o ícone da Órbita.
 
 O botão **Categorias** mostra a [Órbita](src/components/category-picker.tsx) em miniatura, sem seta. Ao abrir, o círculo central vira a paisagem e os círculos ao redor se transformam nos retratos. O conjunto descreve um arco curto até o centro da tela. Os retratos permanecem na vertical e os nomes aparecem quando já há espaço para lê-los. Ao fechar, o conjunto refaz o trajeto até o ícone, inclusive se o leitor interromper a abertura.
 

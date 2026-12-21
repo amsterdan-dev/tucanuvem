@@ -57,7 +57,6 @@ export function Catalog(props: { books: BookSummary[]; search: CatalogSearch; up
               <path fill="#ffd458" d="M20 15Q22 39 40 41Q22 44 20 67Q17 44 0 41Q17 38 20 15M45 0Q47 14 57 16Q47 18 45 31Q43 18 33 16Q43 14 45 0"/>
             </svg></h1>
             <p>Livros de engenharia de software em português, com projetos práticos e acesso livre.</p>
-            <CatalogSearchField value={props.search} change={props.update} enterResults={keyboard.enter} />
           </div>
         </div>
       </header>
@@ -71,18 +70,17 @@ export function Catalog(props: { books: BookSummary[]; search: CatalogSearch; up
             </span>
           </div>
           <CategoryPicker options={options()} selected={selected()} choose={choose} />
-          <div class="shelf-controls">
-            <label class="sorting">
-              <ArrowDownAZ size={18} aria-hidden="true" />
-              <select aria-label="Ordenar livros"
-                onChange={event => props.update({ordem: (event.currentTarget.value || undefined) as CatalogSearch['ordem']})}>
-                <option value="" selected={!props.search.ordem}>Ordem alfabética</option>
-                <option value="recentes" selected={props.search.ordem === 'recentes'}>Mais recentes</option>
-                <option value="projeto" selected={props.search.ordem === 'projeto'}>Por projeto</option>
-              </select>
-              <ChevronDown size={16} aria-hidden="true" />
-            </label>
-          </div>
+          <CatalogSearchField value={props.search} change={props.update} enterResults={keyboard.enter} />
+          <label class="sorting">
+            <ArrowDownAZ size={18} aria-hidden="true" />
+            <select aria-label="Ordenar livros"
+              onChange={event => props.update({ordem: (event.currentTarget.value || undefined) as CatalogSearch['ordem']})}>
+              <option value="" selected={!props.search.ordem}>Ordem alfabética</option>
+              <option value="recentes" selected={props.search.ordem === 'recentes'}>Mais recentes</option>
+              <option value="projeto" selected={props.search.ordem === 'projeto'}>Por projeto</option>
+            </select>
+            <ChevronDown size={16} aria-hidden="true" />
+          </label>
         </div>
         <LanguageFilter idiomas={idiomas()} value={props.search} change={props.update} />
         <PaperShapes />

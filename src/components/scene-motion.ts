@@ -40,6 +40,7 @@ export function useForestMotion(getSvg: () => SVGSVGElement, reader: boolean) {
         animate(find('.toucan .tail'), { rotate: [0, -7] }, wave(3.6, .45)),
       )
       const frame = svg.closest('header')!
+      const search = frame.parentElement?.querySelector<HTMLElement>('.catalog-search')
       function lookAt(x: number, y: number) {
         const rect = eye.getBoundingClientRect()
         const dx = x - (rect.left + rect.width / 2)
@@ -58,9 +59,13 @@ export function useForestMotion(getSvg: () => SVGSVGElement, reader: boolean) {
       }
       frame.addEventListener('pointermove', watch)
       frame.addEventListener('focusin', followFocus)
+      search?.addEventListener('pointermove', watch)
+      search?.addEventListener('focusin', followFocus)
       onCleanup(() => {
         frame.removeEventListener('pointermove', watch)
         frame.removeEventListener('focusin', followFocus)
+        search?.removeEventListener('pointermove', watch)
+        search?.removeEventListener('focusin', followFocus)
         pupil.style.removeProperty('transform')
         svg.style.removeProperty('--drift')
       })

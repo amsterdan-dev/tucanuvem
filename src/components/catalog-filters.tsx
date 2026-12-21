@@ -38,7 +38,7 @@ export function CatalogSearchField(props: FilterProps & { enterResults: () => vo
   })
   return (
     <TextField class="catalog-search" value={props.value.q ?? ''} onChange={(q) => props.change({ q: q || undefined })}>
-      <Search size={22} aria-hidden="true" />
+      <Search size={19} aria-hidden="true" />
       <TextField.Input ref={input} type="search" autocomplete="off" placeholder="Buscar livro, projeto ou animal"
         aria-keyshortcuts={prefs.searchShortcut() ? '/' : undefined} maxLength={120}
         aria-label="Buscar livro, projeto ou animal" aria-describedby="search-help" onKeyDown={event => {
@@ -47,6 +47,7 @@ export function CatalogSearchField(props: FilterProps & { enterResults: () => vo
             props.enterResults()
           }
         }}/>
+      <span class="compact-search-hint" aria-hidden="true">Buscar</span>
       <span id="search-help" hidden>Também aceita autor e categoria. Seta para baixo ou Enter leva aos resultados.</span>
       <Show when={props.value.q} fallback={<Show when={prefs.searchShortcut()}><kbd aria-hidden="true">/</kbd></Show>}>
         <Button class="clear-query" aria-label="Limpar busca" onClick={() => {
