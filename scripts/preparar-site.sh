@@ -39,7 +39,10 @@ if docker run --rm --network none "$TUCANUVEM_IMAGE" >/dev/null 2>"$LAB_DIR/erro
   echo 'A imagem iniciou sem o segredo de leitura.' >&2
   exit 1
 fi
-grep -q '/run/secrets/r2_leitura' "$LAB_DIR/erro"
+if ! grep -q '/run/secrets/r2_leitura' "$LAB_DIR/erro"; then
+  echo 'A imagem falhou antes de validar a configuração de leitura. Confira se o usuário node consegue ler os scripts.' >&2
+  exit 1
+fi
 lab up -d --wait --wait-timeout 150
 lab exec -T leitor node --input-type=module <<'JS'
 import assert from 'node:assert/strict'

@@ -12,8 +12,9 @@ RUN --network=none npm run build
 FROM ${NODE_IMAGE} AS leitor
 WORKDIR /app
 ENV NODE_ENV=production NITRO_HOST=0.0.0.0 NITRO_PORT=3000
-COPY --from=build /build/.output/ .output/
-COPY scripts/start.mjs scripts/health.mjs scripts/
+# O usuário node precisa ler a aplicação mesmo se a cópia local usar umask 077.
+COPY --from=build --chmod=u=rwX,go=rX /build/.output/ .output/
+COPY --chmod=0644 scripts/start.mjs scripts/health.mjs scripts/
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=6s --start-period=10s --retries=3 \
