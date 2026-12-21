@@ -14,8 +14,9 @@ WORKDIR /app
 ENV NODE_ENV=production NITRO_HOST=0.0.0.0 NITRO_PORT=3000
 # O usuário node precisa ler a aplicação mesmo se a cópia local usar umask 077.
 COPY --from=build --chmod=u=rwX,go=rX /build/.output/ .output/
-COPY --chmod=0644 scripts/start.mjs scripts/health.mjs scripts/
+COPY --chmod=u=rwX,go=rX scripts/start.mjs scripts/health.mjs scripts/
 USER node
+RUN --network=none test -r scripts/start.mjs && test -r scripts/health.mjs && test -r .output/server/index.mjs
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=6s --start-period=10s --retries=3 \
   CMD ["node", "scripts/health.mjs"]
