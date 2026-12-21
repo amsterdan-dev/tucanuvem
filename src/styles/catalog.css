@@ -120,9 +120,13 @@
   align-items: center;
 }
 .shelf-heading { flex-wrap: wrap; gap: 12px 22px; margin-bottom: 25px; }
-.shelf-title { gap: 12px; }
-.shelf-title h2 { margin: 0; font: 760 clamp(1.65rem, 2.4vw, 2.13rem)/1.15 var(--display); letter-spacing: -.036em; }
-.shelf-title > span { font-variant-numeric: tabular-nums; font-weight: 680; font-size: .94rem; color: var(--muted); padding: 2px 10px; background: var(--surface-hover); border-radius: 20px; }
+.shelf-title { gap: 12px; font-size: clamp(1.65rem, 2.4vw, 2.13rem); }
+.shelf-title h2 { margin: 0; font: 760 1em/1.15 var(--display); letter-spacing: -.036em; }
+/* Keep both the returning orbit and the search caret still as the title changes. */
+@media (min-width: 69rem) {
+  .shelf-title { min-width: calc(7.5em + 12px + 2.5rem); }
+}
+.shelf-title > span { font-variant-numeric: tabular-nums; min-width: calc(2ch + 20px); text-align: center; font-weight: 680; font-size: .94rem; color: var(--muted); padding: 2px 10px; background: var(--surface-hover); border-radius: 20px; }
 .shelf-controls { gap: 22px; margin-left: auto; }
 .sorting { position: relative; }
 .sorting svg { position: absolute; pointer-events: none; }

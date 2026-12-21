@@ -56,7 +56,11 @@ A [Órbita e o Índice](../src/components/category-picker.tsx) usam as [mesmas o
 2. Pressione `/` para abrir o Índice. Digite parte de um nome e use as setas para cima e para baixo. Teste uma busca sem resultados e volte à Órbita pelo botão de retorno. Confira que `Tab` e `Shift+Tab` permanecem na janela e que `Esc` devolve o foco a **Categorias** sem aplicar alterações.
 3. Reabra a janela e confirme uma opção com `Enter`. Confira o foco no botão, o título e a contagem na estante. Repita com a busca de livros preenchida e verifique se **Todas** preserva o texto.
 
-Na validação inicial no Chrome, os retratos saíram do botão e pararam em círculo. Com a pausa ou o movimento reduzido, abriram já no lugar. Em 320 × 568 e 568 × 320 px, os oito alvos couberam sem sobreposição. Em 1366 × 768 px, o anel acompanhou o foco em Arquitetura enquanto o marcador permaneceu em APIs. Confira essas situações ao mudar os nomes ou o tamanho dos retratos.
+Confira o [movimento da Órbita](../src/components/orbit-motion.ts) com a página parcialmente rolada. O centro do ícone deve permanecer no mesmo ponto ao abrir e fechar. Pressione `Esc` durante a abertura e confira se a animação inverte a partir daquele quadro. Repita pelo botão de fechar, por um clique no fundo e pela escolha de uma categoria. O Índice deve se recolher sem mostrar a Órbita de novo. Com pausa ou movimento reduzido, a mudança é imediata.
+
+Em 320 × 568 e 568 × 320 px, confira se os oito alvos cabem sem sobreposição. Em 1366 × 768 px, selecione APIs e depois mova o foco para Arquitetura. O anel deve acompanhar o foco enquanto a marca de seleção permanece em APIs.
+
+Na conferência local em 1280 × 720 px, com a página parcialmente rolada, o centro do ícone permaneceu em (424, 360) ao alternar entre APIs, Banco de Dados e Todas pelo teclado. Em 320 × 568 e 568 × 320 px, os oito retratos couberam no tema claro. Com as animações pausadas, o menu abriu já na posição final. Ao redimensionar a janela para 390 × 844 px no tema escuro, o fechamento usou a nova posição do ícone.
 
 Para **Salvos**, a URL guarda `salvos=true` e o navegador guarda os identificadores dos livros. Salve uma obra e alterne entre **Salvos** e **C# e .NET**. Confira que a URL contém apenas `salvos=true` ou `categoria=csharp` e que a busca permanece ao trocar de opção. Em endereços antigos com os dois filtros, a categoria ou coleção válida tem prioridade sobre **Salvos**.
 

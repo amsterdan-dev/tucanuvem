@@ -16,14 +16,15 @@
   min-height: 44px;
   padding: 8px 17px;
 }
-.category-trigger svg:first-child, .category-dialog h2 svg { color: var(--accent-ink); }
+.orbit-glyph { color: var(--accent-ink); }
 .category-trigger:is(:hover,:focus-visible,[aria-expanded=true]), .category-dialog :is(.open-index,.category-icon):is(:hover,:focus-visible) {
   background: var(--accent-soft);
   border-color: var(--accent);
   color: var(--accent-ink);
 }
-.category-trigger[aria-expanded=true] svg:last-child { rotate: 180deg; }
+.category-trigger[aria-expanded=true] .orbit-glyph { opacity: 0; }
 html:has(.category-dialog[open]) { overflow: hidden; }
+body:has(.category-dialog[open]) { padding-inline-end: var(--category-scrollbar); }
 .category-dialog {
   position: fixed;
   inset: 0;
@@ -38,7 +39,10 @@ html:has(.category-dialog[open]) { overflow: hidden; }
   background: none;
   overscroll-behavior: contain;
 }
-.category-dialog::backdrop { background: light-dark(#24205375,#060721a6); backdrop-filter: blur(6px); }
+.category-dialog::backdrop { background: transparent; }
+.category-dialog.show-index::backdrop { background: light-dark(#24205375,#060721a6); backdrop-filter: blur(6px); }
+.category-dialog.show-index[data-orbit-motion=closing]::backdrop { opacity: 0; transition: opacity .3s; }
+.category-dialog[data-orbit-motion=closing] > * { pointer-events: none; }
 .category-dialog header { display: flex; align-items: center; gap: 14px; }
 .category-dialog h2 {
   display: flex;
@@ -78,7 +82,19 @@ html:has(.category-dialog[open]) { overflow: hidden; }
   min-height: max(100%, 540px);
   overflow: clip;
   padding: 96px 0 82px;
+}
+.orbit-scenery {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  overflow: clip;
+  clip-path: var(--orbit-sky, none);
+  backdrop-filter: blur(6px);
   background: radial-gradient(ellipse 52% 86%, light-dark(#f1edffa8,#302561bd), light-dark(#f4fbfff5,#10112ce6) 72%, light-dark(#f4fbffdd,#0d0e28c4));
+  background-color: light-dark(#24205375,#060721a6);
 }
 .category-orbit header { position: absolute; inset: clamp(18px,4vh,48px) 5vw auto; }
 .category-orbit .category-hints, .orbit-pages { position: absolute; bottom: 3vh; }
@@ -103,6 +119,34 @@ html:has(.category-dialog[open]) { overflow: hidden; }
   pointer-events: none;
 }
 .orbit-path::after { inset: -13%; border-style: dotted; }
+/* The glyph's 18-unit orbit spans the whole path in its 24-unit viewBox. */
+.orbit-path > .orbit-glyph { display: none; }
+[data-orbit-motion] .orbit-path {
+  transform: var(--orbit-flight) rotate(var(--orbit-turn));
+}
+[data-orbit-motion] .orbit-path > .orbit-glyph {
+  display: block;
+  position: absolute;
+  inset: -16.6667%;
+  width: 133.3333%;
+  height: 133.3333%;
+  pointer-events: none;
+  stroke-width: calc(1.7 - 1.3 * var(--orbit-portraits));
+  opacity: calc(1 - var(--orbit-portraits));
+}
+[data-orbit-motion] :is(.orbit-choice,.orbit-globe) {
+  rotate: calc(-1 * var(--orbit-turn));
+  opacity: var(--orbit-portraits);
+}
+[data-orbit-motion] .orbit-choice { transform-origin: 50% calc(.5 * var(--disc)); }
+[data-orbit-motion] :is(.orbit-name,.orbit-caption,.category-check) {
+  opacity: var(--orbit-labels);
+  translate: 0 calc((1 - var(--orbit-labels)) * 9px);
+}
+[data-orbit-motion] .category-orbit :is(header,.category-hints,.orbit-pages) {
+  opacity: clamp(0, calc(var(--orbit-labels) * 2 - 1), 1);
+}
+[data-orbit-motion=opening] .category-orbit :is(header,.orbit-pages):focus-within { opacity: 1; }
 .orbit-globe {
   position: absolute;
   inset: 22%;
@@ -248,11 +292,15 @@ html:has(.category-dialog[open]) { overflow: hidden; }
   .category-count { margin-left: auto; margin-right: 0; font-size: .75rem; }
   #category-list .category-check { width: 18px; height: 18px; }
 }
+@media (max-width: 490px) {
+  .category-trigger { padding-inline: 10px; }
+}
 @media (max-width: 360px) {
   .orbit-path { width: 68vw; }
   .orbit-globe { inset: 24%; }
   .orbit-caption strong { font-size: 17px; }
-  .category-trigger { padding-inline: 8px; }
+  .category-trigger { width: 44px; padding: 0; }
+  .category-trigger span { display: none; }
   .category-index { padding: 10px; }
   #category-list strong { font-size: .875rem; }
 }

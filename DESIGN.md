@@ -262,7 +262,9 @@ A [cena em Motion](src/components/scene-motion.ts) articula asa, cauda, cabeça 
 
 A busca permanece branca nos dois temas. Por padrão, a tecla `/` leva ao campo. Ao digitar, o atalho dá lugar a “Limpar busca”, que devolve o foco ao campo. O foco envolve a busca com um anel de 3 px. A altura mínima passa de 58 a 52 px até 1100 px.
 
-O botão **Categorias** abre a [Órbita](src/components/category-picker.tsx). A paisagem e os retratos partem do botão e se distribuem em círculo. Cada página tem até oito opções com nome visível. Use uma capa reconhecível para cada assunto e mantenha o mesmo animal quando a busca mudar. O centro assume a cor do retrato em foco ou sob o ponteiro e mostra quantos livros apareceriam com aquela escolha.
+O botão **Categorias** mostra a [Órbita](src/components/category-picker.tsx) em miniatura, sem seta. Ao abrir, o círculo central vira a paisagem e os círculos ao redor se transformam nos retratos. O conjunto descreve um arco curto até o centro da tela. Os retratos permanecem na vertical e os nomes aparecem quando já há espaço para lê-los. Ao fechar, o conjunto refaz o trajeto até o ícone, inclusive se o leitor interromper a abertura.
+
+Cada página tem até oito opções com nome visível. Use uma capa reconhecível para cada assunto e mantenha o mesmo animal quando a busca mudar. O centro assume a cor do retrato em foco ou sob o ponteiro e mostra quantos livros apareceriam com aquela escolha.
 
 As setas percorrem a Órbita sem mudar a estante. O anel de foco acompanha o leitor e a marca de seleção permanece no filtro aplicado. A lupa ou a tecla `/` abre o Índice com todas as opções. Digitar ali procura uma categoria e preserva a busca de livros. Ao confirmar ou cancelar, devolva o foco ao botão Categorias. Com movimento reduzido ou pausado, apresente as opções já em posição.
 

@@ -50,6 +50,12 @@ export function categoryOptions(books: BookSummary[], search: CatalogSearch, sav
 
 export const pageSize = 8
 
+// Unit circle, clockwise from twelve o'clock, shared by the glyph and its portraits.
+export function orbitPoint(index: number, count: number) {
+  const angle = 2 * Math.PI * index / count
+  return { x: Math.sin(angle), y: -Math.cos(angle) }
+}
+
 export function nextPosition(key: string, current: number, total: number) {
   switch (key) {
     case 'ArrowLeft':

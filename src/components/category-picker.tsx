@@ -1,9 +1,9 @@
-import { ArrowLeft, Bookmark, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Library, Search, X } from 'lucide-solid'
-import { animate } from 'motion/mini'
-import { createMemo, createSignal, For, onMount, Show } from 'solid-js'
+import { ArrowLeft, Bookmark, BookOpen, Check, ChevronLeft, ChevronRight, Library, Search, X } from 'lucide-solid'
+import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js'
 import { searchKey } from '../library/model'
-import { nextPosition, pageSize, type CategoryOption, type Filter } from './category-options'
+import { nextPosition, orbitPoint, pageSize, type CategoryOption, type Filter } from './category-options'
 import { loopDialogTab } from './keyboard'
+import { createOrbitMotion } from './orbit-motion'
 import { OrbitForest, OrbitSky } from './orbit-scene'
 import { usePreferences } from './preferences'
 
@@ -17,12 +17,12 @@ function quantity(option: CategoryOption) {
   return option.books.length === 1 ? '1 livro' : option.books.length + ' livros'
 }
 
-function OrbitIcon() {
+function OrbitIcon(props: { count: number }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-      <circle cx="12" cy="12" r="3"/>
-      <For each={[[12,3],[12,21],[4,7.5],[20,7.5],[4,16.5],[20,16.5]]}>{([x,y]) =>
-        <circle cx={x} cy={y} r="2"/>
+    <svg class="orbit-glyph" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <circle cx="12" cy="12" r="3.3"/>
+      <For each={Array.from({length: props.count}, (_, i) => orbitPoint(i, props.count))}>{({x,y}) =>
+        <circle cx={12 + 9 * x} cy={12 + 9 * y} r="1.85"/>
       }</For>
     </svg>
   )
@@ -126,8 +126,20 @@ export function CategoryPicker(props: PickerProps) {
   const page = () => Math.floor(current() / pageSize)
   const pages = () => Math.ceil(props.options.length / pageSize)
   const ring = createMemo(() => props.options.slice(page() * pageSize, (page() + 1) * pageSize))
+  const motion = createOrbitMotion()
+  let closing = false
   let prefix = ''
   let lastKey = 0
+
+  createEffect(() => { if (!prefs.moving()) motion.finish() })
+  onMount(() => {
+    window.addEventListener('resize', motion.finish)
+    onCleanup(() => {
+      window.removeEventListener('resize', motion.finish)
+      document.body.style.removeProperty('--category-scrollbar')
+      motion.dispose()
+    })
+  })
 
   function focusPosition(n: number) {
     setHover(undefined)
@@ -135,41 +147,42 @@ export function CategoryPicker(props: PickerProps) {
     dialog.querySelector<HTMLButtonElement>('.orbit-choice[tabindex="0"]')?.focus()
   }
 
-  function unfold() {
-    if (!prefs.moving()) return
-    const origin = trigger.getBoundingClientRect()
-    const parts = dialog.querySelectorAll<HTMLElement>('.orbit-globe,.orbit-choice')
-    const boxes = Array.from(parts, el => el.getBoundingClientRect())
-    parts.forEach((el, i) => {
-      const rect = boxes[i]
-      const x = origin.left + origin.width/2 - rect.left - rect.width/2
-      const y = origin.top + origin.height/2 - rect.top - rect.height/2
-      animate(el, { transform: [`translate(${x}px,${y}px) scale(.14)`, 'none'], opacity: [0, 1] },
-        { duration: .54, delay: i * .022, ease: [.16,.82,.22,1] })
-    })
-  }
-
   function show() {
+    if (open()) return
+    // A root scrollbar-gutter would change the vw units used by the masthead.
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth
+    document.body.style.setProperty('--category-scrollbar', scrollbar + 'px')
     setOpen(true)
     dialog.showModal()
     focusPosition(current())
-    unfold()
+    if (prefs.moving()) motion.play(trigger, dialog)
   }
-  function close() {
-    dialog.close()
-    setOpen(false)
-    setIndex(false)
-    setPosition(undefined)
-    setHover(undefined)
-    prefix = ''
-    trigger.focus({preventScroll: true})
+  function showIndex() {
+    if (closing) return
+    motion.finish()
+    setIndex(true)
   }
-  function choose(key: Filter) {
-    close()
-    if (key !== props.selected) props.choose(key)
+  function dismiss(key?: Filter) {
+    if (closing || !open()) return
+    closing = true
+    function restore() {
+      dialog.close()
+      document.body.style.removeProperty('--category-scrollbar')
+      setOpen(false)
+      setIndex(false)
+      setPosition(undefined)
+      setHover(undefined)
+      prefix = ''
+      closing = false
+      trigger.focus({preventScroll: true})
+      if (key && key !== props.selected) props.choose(key)
+    }
+    if (prefs.moving()) motion.play(trigger, dialog, restore)
+    else restore()
   }
+  const close = () => dismiss()
   function navigate(event: KeyboardEvent) {
-    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
+    if (closing || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
     const next = nextPosition(event.key, current(), props.options.length)
     if (next !== undefined) {
       event.preventDefault()
@@ -185,17 +198,18 @@ export function CategoryPicker(props: PickerProps) {
     }
   }
   function dialogKeys(event: KeyboardEvent) {
+    if (closing) return event.preventDefault()
     if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
     if (event.key === '/' && !index() && prefs.searchShortcut()) {
       event.preventDefault()
-      setIndex(true)
+      showIndex()
     } else loopDialogTab(event, dialog)
   }
   return (
     <>
       <button ref={trigger} type="button" class="category-trigger" aria-haspopup="dialog" aria-expanded={open()}
-        aria-controls="category-dialog" aria-describedby="category-current" onClick={show}>
-        <OrbitIcon/>Categorias<ChevronDown size={16} aria-hidden="true"/>
+        aria-controls="category-dialog" aria-describedby="category-current" aria-label="Categorias" onClick={show}>
+        <OrbitIcon count={ring().length}/><span>Categorias</span>
       </button>
       <span id="category-current" hidden>{props.options[selected()]?.label}</span>
       <dialog ref={dialog} id="category-dialog" class="category-dialog" classList={{'show-index': index()}}
@@ -203,19 +217,20 @@ export function CategoryPicker(props: PickerProps) {
         on:cancel={event => { event.preventDefault(); close() }}
         onClick={event => { if (event.target === dialog) close() }}>
         <Show when={!index()} fallback={
-          <CategoryIndex options={props.options} selected={props.selected} choose={choose} close={close}
+          <CategoryIndex options={props.options} selected={props.selected} choose={dismiss} close={close}
             back={() => { setIndex(false); focusPosition(current()) }}/>
         }>
           <div class="category-orbit" onClick={event => { if (event.target === event.currentTarget) close() }}>
-            <Show when={open()}><OrbitForest/></Show>
+            <div class="orbit-scenery" aria-hidden="true"><Show when={open()}><OrbitForest/></Show></div>
             <header>
-              <h2 id="category-title"><OrbitIcon/>Categorias</h2>
-              <button type="button" class="open-index" aria-label="Buscar categoria" aria-keyshortcuts={prefs.searchShortcut() ? '/' : undefined} onClick={() => setIndex(true)}>
+              <h2 id="category-title"><OrbitIcon count={ring().length}/>Categorias</h2>
+              <button type="button" class="open-index" aria-label="Buscar categoria" aria-keyshortcuts={prefs.searchShortcut() ? '/' : undefined} onClick={showIndex}>
                 <Search size={18} aria-hidden="true"/><span>Buscar categoria</span>
               </button>
               <button type="button" class="category-icon" aria-label="Fechar categorias" onClick={close}><X aria-hidden="true"/></button>
             </header>
             <div class="orbit-path">
+              <OrbitIcon count={ring().length}/>
               <div class="orbit-globe" aria-hidden="true" style={{'--hue': preview().color}}>
                 <Show when={open()}><OrbitSky/></Show>
                 <div class="orbit-caption" classList={{long: preview().label.length > 9}}>
@@ -225,14 +240,14 @@ export function CategoryPicker(props: PickerProps) {
               <p class="visually-hidden" id="orbit-help">Use as setas para explorar e Enter para filtrar. {prefs.searchShortcut() && 'Barra para buscar. '}Escape fecha sem alterar.</p>
               <div role="toolbar" aria-label="Categorias" aria-describedby="orbit-help" onKeyDown={navigate}>
                 <For each={ring()}>{(option,i) => {
-                  const angle = () => 2 * Math.PI * i() / ring().length
+                  const point = () => orbitPoint(i(), ring().length)
                   const applied = () => option.key === props.selected
                   return (
                     <button type="button" class="orbit-choice" classList={{ 'saved-filter': option.key === 'salvos' }}
-                      style={{left: (50 + 50 * Math.sin(angle())) + '%', top: (50 - 50 * Math.cos(angle())) + '%'}}
+                      style={{left: (50 + 50 * point().x) + '%', top: (50 + 50 * point().y) + '%'}}
                       tabIndex={i() === current() % pageSize ? 0 : -1} aria-pressed={applied()}
-                      onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(option) }}
-                      onPointerLeave={() => setHover(undefined)} onClick={() => choose(option.key)}>
+                      onPointerMove={e => { if (!closing && e.pointerType === 'mouse') setHover(option) }}
+                      onPointerLeave={() => { if (!closing) setHover(undefined) }} onClick={() => dismiss(option.key)}>
                       <span class="orbit-face">
                         <Portrait option={option}/>
                         <Show when={applied()}><span class="category-check"><Check size={16} aria-hidden="true"/></span></Show>

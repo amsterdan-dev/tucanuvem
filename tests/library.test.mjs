@@ -7,6 +7,7 @@ import test from 'node:test'
 import { parse } from 'parse5'
 
 import { categoryOptions, nextPosition, pageSize } from '../src/components/category-options.ts'
+import { orbitFrame } from '../src/components/orbit-motion.ts'
 import { fauna } from '../src/components/fauna.ts'
 import { islandOffset, mapColumn, mapPosition, plainKey, shelfPosition } from '../src/components/keyboard.ts'
 import { decoded, markdownPassages, renderMarkdown, slug } from '../src/library/markdown.server.ts'
@@ -185,6 +186,22 @@ test('a órbita e o índice contam os resultados da busca em cada categoria, inc
   assert.equal(byProject({ categoria: 'go' }).find(o => o.key === 'go').books.length, 0)
 })
 
+test('a órbita se recolhe no centro e no diâmetro do ícone em telas largas e estreitas', () => {
+  for (const [left, top, size, iconX, iconY] of [[420, 148, 440, 406, 475], [45, 220, 230, 38, 180]]) {
+    const path = { left, top, width: size, height: size }
+    const icon = { left: iconX - 11, top: iconY - 11, width: 22, height: 22 }
+    const folded = orbitFrame(0, icon, path)
+    assert.equal(left + size / 2 + folded.x, iconX)
+    assert.equal(top + size / 2 + folded.y, iconY)
+    assert.equal(size * folded.scale, 22 * 18 / 24)
+    assert.equal(folded.sky, 0)
+    assert.equal(folded.portraits, 0)
+    const open = orbitFrame(1, icon, path)
+    assert(Math.abs(open.x) + Math.abs(open.y) + Math.abs(open.turn) < 1e-6)
+    assert.deepEqual([open.scale, open.portraits, open.labels, open.sky], [1, 1, 1, 1])
+  }
+})
+
 test('a navegação por setas é circular e a última página pode ter menos de oito categorias', () => {
   assert.equal(pageSize, 8)
   assert.equal(nextPosition('ArrowDown', 7, 10), 8)
@@ -236,6 +253,10 @@ test('uma coleção e um idioma ainda oferecem categorias, com livros em vários
     assert.equal(attr(group, 'aria-label'), 'Categorias')
     const choices = [...elements(group)].filter(node => node.tagName === 'button')
     assert.equal(choices.length, 5)
+    const icons = [...elements(trigger)].filter(node => node.tagName === 'svg')
+    assert.equal(icons.length, 1)
+    assert(hasClass(icons[0], 'orbit-glyph'))
+    assert.equal([...elements(icons[0])].filter(node => node.tagName === 'circle').length, choices.length + 1)
     assert.equal(choices.filter(node => attr(node, 'tabindex') === '0').length, 1)
     const active = [...elements(group)].filter(node => attr(node, 'aria-pressed') === 'true')
     assert.equal(active.length, new URLSearchParams(query).has('colecao') ? 0 : 1)
