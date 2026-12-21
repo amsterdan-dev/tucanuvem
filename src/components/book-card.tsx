@@ -92,7 +92,7 @@ export function BookCard(props: {
         </div>
         <span class="visually-hidden">Abrir edição em {edition().language === 'en' ? 'inglês' : 'português'}.</span>
         <ArrowUpRight class="open-volume" aria-hidden="true"/>
-        <Show when={props.search.lista}><ListLandscape/></Show>
+        <ListLandscape/>
       </Link>
       <SaveBook book={props.book} announce={props.announce} />
     </div>

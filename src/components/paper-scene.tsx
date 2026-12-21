@@ -1,5 +1,5 @@
 import { Dynamic } from 'solid-js/web'
-import { Show, type JSX } from 'solid-js'
+import type { JSX } from 'solid-js'
 import type { IllustratedProject } from './fauna'
 import { Toucan, Frog, Squirrel, Woodpecker, Sloth, Armadillo, Chameleon, RedPanda } from './paper/forest'
 import { Hummingbird, Butterfly, Flamingo, Bee, Ant, Swallow, Hare, Peacock, Elephant } from './paper/meadow'
@@ -9,11 +9,11 @@ import { Pelican, Gecko } from './paper/terminal'
 import { RiverShapes } from './paper/river'
 
 // One set of paper cutouts per shelf. The palms, flowers and stars come from Forest.
-export function PaperShapes(props: { list: boolean }) {
+export function PaperShapes() {
   return (
     <svg width="0" height="0" aria-hidden="true" style={{position: 'absolute'}}>
       <defs>
-        <Show when={props.list}><RiverShapes/></Show>
+        <RiverShapes/>
         <g id="forest-back">
           <use href="#stem" transform="translate(29 262) rotate(17) scale(.61)" fill="#07756e" color="#07756e"/>
           <use href="#split-leaf" transform="translate(31 270) rotate(36) scale(.56)" fill="#08b891"/>

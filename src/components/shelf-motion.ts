@@ -9,9 +9,9 @@ interface Position {
   opacity: number
 }
 
-function positions(grid: HTMLElement) {
+function positions(shelf: HTMLElement) {
   const layout = new Map<string, Position>()
-  for (const item of grid.querySelectorAll<HTMLElement>('[data-book]')) {
+  for (const item of shelf.querySelectorAll<HTMLElement>('[data-book]')) {
     layout.set(item.dataset.book!, {
       item, box: item.getBoundingClientRect(), opacity: Number(getComputedStyle(item).opacity),
     })
@@ -26,16 +26,12 @@ function visible(box: DOMRect) {
 const translate = (x: number, y: number) => `translate3d(${x}px, ${y}px, 0)`
 const rest = translate(0, 0)
 
-// Fan out from the shelf. The middle column uses the lower edge so it
-// never has to cross a whole row. Full-width list items alternate sides.
-function edge(box: DOMRect, index: number, list: boolean) {
-  const center = (box.left + box.width / 2) / window.innerWidth
-  if (!list && Math.abs(center - .5) < .07) return translate(0, window.innerHeight - box.top + 12)
-  const left = list ? index % 2 === 0 : center < .5
-  return translate(left ? -box.right - 12 : window.innerWidth - box.left + 12, list ? 0 : box.width * .22)
+// Alternate sides so successive rows never have to cross each other.
+function edge(box: DOMRect, index: number) {
+  return translate(index % 2 === 0 ? -box.right - 12 : window.innerWidth - box.left + 12, 0)
 }
 
-export function useShelfMotion(grid: Accessor<HTMLElement>, results: Accessor<BookSummary[]>, list: Accessor<boolean>) {
+export function useShelfMotion(getShelf: Accessor<HTMLElement>, results: Accessor<BookSummary[]>) {
   const { moving } = usePreferences()
   const [displayed, setDisplayed] = createSignal(results())
   const flights = new Map<HTMLElement, ReturnType<typeof animate>>()
@@ -56,7 +52,7 @@ export function useShelfMotion(grid: Accessor<HTMLElement>, results: Accessor<Bo
   onCleanup(stop)
   onMount(() => {
     // A quick keyboard jump can reach a book that is still off screen in transit.
-    const shelf = grid()
+    const shelf = getShelf()
     function land(event: FocusEvent) {
       const item = event.target instanceof Element && event.target.closest<HTMLElement>('[data-flight]')
       if (item && !item.inert && flights.has(item)) reset(item)
@@ -88,8 +84,8 @@ export function useShelfMotion(grid: Accessor<HTMLElement>, results: Accessor<Bo
 
   // Stage the next list so the first read still sees the painted positions,
   // including an unfinished move or a card returning halfway through its exit.
-  createEffect(on([results, list, moving], ([next, asList, enabled], previous) => {
-    if (!enabled || !previous?.[2] || previous[1] !== asList) {
+  createEffect(on([results, moving], ([next, enabled], previous) => {
+    if (!enabled || !previous?.[1]) {
       stop()
       setDisplayed(next)
       return
@@ -97,7 +93,7 @@ export function useShelfMotion(grid: Accessor<HTMLElement>, results: Accessor<Bo
     const old = previous[0]
     if (old.length === next.length && old.every((book, i) => book === next[i])) return
 
-    const shelf = grid()
+    const shelf = getShelf()
     const before = positions(shelf)
     first = before
     const origin = shelf.getBoundingClientRect()
@@ -112,13 +108,13 @@ export function useShelfMotion(grid: Accessor<HTMLElement>, results: Accessor<Bo
       }
       if (flights.has(item)) reset(item)
       if (keep.has(book.id) || !visible(box) || opacity === 0) return
-      // Take outgoing cards out of the grid and the tab order immediately.
+      // Take outgoing cards out of the list and the tab order immediately.
       exiting.push(book)
       item.inert = true
       item.style.left = box.left - origin.left + 'px'
       item.style.top = box.top - origin.top + 'px'
       item.style.width = box.width + 'px'
-      fly(item, 'exit', rest, edge(box, index, asList), opacity, 0)
+      fly(item, 'exit', rest, edge(box, index), opacity, 0)
     })
     setDisplayed([...next, ...exiting])
   }))
@@ -129,16 +125,15 @@ export function useShelfMotion(grid: Accessor<HTMLElement>, results: Accessor<Bo
     if (!first) return
     const before = first
     first = undefined
-    const after = positions(grid())
+    const after = positions(getShelf())
     const exiting = [...after.values()].some(({ item }) => item.inert)
     results().forEach((book, index) => {
       const { item, box } = after.get(book.id)!
       const start = before.get(book.id)
       if (!visible(box) && (!start || !visible(start.box))) return
       if (!start) {
-        // Let the inner books through first when two covers share an edge.
-        const stagger = list() ? .02 * (index % 4) : .2 * Math.abs((box.left + box.width / 2) / window.innerWidth - .5)
-        fly(item, 'enter', edge(box, index, list()), rest, 0, (exiting ? .14 : 0) + stagger)
+        const stagger = .02 * (index % 4)
+        fly(item, 'enter', edge(box, index), rest, 0, (exiting ? .14 : 0) + stagger)
         return
       }
       const dx = start.box.left - box.left

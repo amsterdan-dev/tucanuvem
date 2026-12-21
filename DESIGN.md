@@ -94,7 +94,7 @@ typography:
     lineHeight: 1.5
 rounded:
   radius: "12px"
-  cover: "13px"
+  cover: "7px"
   search: "100px"
   start: "50px"
   map-button: "45px"
@@ -106,7 +106,7 @@ rounded:
 spacing:
   gutter: "clamp(22px, 7.2vw, 125px)"
   shell-width: "1320px"
-  shelf-gap: "40px clamp(18px, 1.9vw, 32px)"
+  shelf-gap: "14px"
   outline-width: "clamp(11.5rem, 21vw, 15rem)"
   reader-width: "min(92%, 46rem + 2 * var(--margin-width))"
   reader-gap: "clamp(22px, 3.2vw, 51px)"
@@ -220,14 +220,7 @@ Bricolage Grotesque dá largura aos títulos e destaca os capítulos. Figtree ma
 
 A [estante](src/styles/catalog.css) e o cabeçalho compartilham uma largura máxima de 1320 px. As margens usam `clamp(22px, 7.2vw, 125px)` em telas largas e `5vw` até 900 px. Em tela larga, título, apresentação e busca ocupam até 500 px à esquerda. Até 680 px, o tucano continua ao lado do título e a busca usa a largura disponível abaixo dos dois.
 
-| Largura da janela | Capas por linha | Espaço entre as capas |
-| --- | --- | --- |
-| Acima de 1100 px | 5 | 40 px na vertical e 18 a 32 px na horizontal |
-| 791 a 1100 px | 4 | Mesmo espaçamento |
-| 681 a 790 px | 3 | Mesmo espaçamento |
-| Até 680 px | 2 | 28 px na vertical e 17 px na horizontal |
-
-Em lista, cada livro ocupa uma linha. Uma [paisagem de rio](src/components/paper/river.tsx) compartilhada preenche toda a largura e a altura do item, com as cores do céu e dos morros da página de leitura. A cena perde opacidade da direita para a esquerda até ficar transparente junto à capa. Em telas estreitas, preserve o contraste da ficha e mantenha o sol à vista.
+Cada livro ocupa uma linha, com 14 px entre as fichas. A capa mede de 68 a 100 px de largura e mantém a proporção 2:3. Uma [paisagem de rio](src/components/paper/river.tsx) compartilhada preenche toda a largura e a altura do item, com as cores do céu e dos morros da página de leitura. A cena perde opacidade da direita para a esquerda até ficar transparente junto à capa. Em telas estreitas, preserve o contraste da ficha e mantenha o sol à vista.
 
 O [leitor](src/styles/reader.css) reserva a margem esquerda para a paisagem e o índice “Neste capítulo”. A margem direita fica livre. A coluna de texto mede até 46 rem e fica centralizada quando há espaço para duas margens iguais. Até 760 px, o leitor ocupa 90% da janela e o índice se expande acima do texto, pelo botão ao lado da paisagem.
 
@@ -248,7 +241,7 @@ A linha ondulada das copas tem a cor do papel. Atrás dela, folhas, morros, nuve
 
 A [marca](public/margem.svg) abre seis páginas coloridas em torno da dobra central. As folhas da mata e as penas do [tucano](src/components/toucan.tsx) repetem as curvas pontudas. A estrela de quatro pontas reaparece depois de um traço de 48 × 5 px acima das seções.
 
-A busca, o botão Categorias e as ações sobre a paisagem têm pontas redondas. Os retratos da Órbita são circulares. O filtro de idioma usa raio de 12 px. As capas da grade passam de 13 para 10 px até 680 px e usam 7 px na lista. Blocos de código têm raio de 15 px, trechos em linha de 4 px e itens de índice de 5 px.
+A busca, o botão Categorias e as ações sobre a paisagem têm pontas redondas. Os retratos da Órbita são circulares. O filtro de idioma usa raio de 12 px. As capas da lista usam raio de 7 px. Blocos de código têm raio de 15 px, trechos em linha de 4 px e itens de índice de 5 px.
 
 ## Components
 
@@ -268,9 +261,9 @@ Cada página tem até oito opções com nome visível. Use uma capa reconhecíve
 
 As setas percorrem a Órbita sem mudar a estante. O anel de foco acompanha o leitor e a marca de seleção permanece no filtro aplicado. A lupa ou a tecla `/` abre o Índice com todas as opções. Digitar ali procura uma categoria e preserva a busca de livros. Ao confirmar ou cancelar, devolva o foco ao botão Categorias. Com movimento reduzido ou pausado, apresente as opções já em posição.
 
-O contador anuncia o nome da seleção e o total de resultados. Grade, lista e opções da Órbita usam `aria-pressed`. O Índice usa `aria-selected`. Escolher uma categoria desativa “Salvos” e vice-versa. “Todas” limpa a seleção sem apagar a busca. O filtro de idioma aparece quando há mais de um idioma ou quando já foi aplicado. Uma busca sem resultados oferece “Limpar filtros”. A lista de salvos vazia oferece “Ver todos os livros”.
+O contador anuncia o nome da seleção e o total de resultados. As opções da Órbita usam `aria-pressed`. O Índice usa `aria-selected`. Escolher uma categoria desativa “Salvos” e vice-versa. “Todas” limpa a seleção sem apagar a busca. O filtro de idioma aparece quando há mais de um idioma ou quando já foi aplicado. Uma busca sem resultados oferece “Limpar filtros”. A lista de salvos vazia oferece “Ver todos os livros”.
 
-Ao filtrar, mantenha as capas em comum visíveis. Elas deslizam para a nova posição em primeiro plano. As que saem se afastam em até 320 ms. As novas entram pelas laterais ou pela borda inferior, com espaço para as capas do centro passarem primeiro. Na lista, alterne os lados. A sequência dura até 700 ms. O contador e a seleção mudam no clique.
+Ao filtrar, mantenha as capas em comum visíveis. Elas deslizam para a nova posição em primeiro plano. As que saem se afastam em até 320 ms. As novas entram pelas laterais, alternando os lados. A sequência dura até 700 ms. O contador e a seleção mudam no clique.
 
 Se a pessoa trocar o filtro durante a transição, continue da posição atual de cada livro. Reserve a animação de abertura para a chegada à página. Com a pausa ou o movimento reduzido, mostre a seleção final imediatamente.
 
@@ -286,13 +279,13 @@ Com pausa ou movimento reduzido, apresente as ilhas, o grifo e o feixe já em po
 
 ### Capas e paisagem de leitura
 
-Na estante, a capa e o título formam um link. Abaixo da capa, a ficha mostra os mesmos assuntos usados pelos filtros. O marcador é um botão independente. Ele fica visível no toque, no foco do conjunto e quando o livro está salvo.
+Na estante, a capa e o título formam um link. Ao lado da capa, a ficha mostra os mesmos assuntos usados pelos filtros. O marcador é um botão independente, sempre visível à direita.
 
-Na [navegação por teclado](src/components/shelf-keyboard.ts), um único livro fica na sequência de `Tab`. As setas horizontais seguem a ordem da estante. As verticais seguem a coluna visível. Na lista, cada direção avança ou recua um livro. `Enter` abre, `Espaço` aciona o marcador e `Esc` volta a Categorias. Preserve a posição pelo identificador do livro. Ao remover uma obra dos Salvos, ocupe o lugar dela com o próximo livro ou o anterior se ela era a última. Sem resultados, passe o foco para a ação do estado vazio.
+Na [navegação por teclado](src/components/shelf-keyboard.ts), um único livro fica na sequência de `Tab`. `↓` e `→` avançam um livro. `↑` e `←` recuam um livro. `Enter` abre, `Espaço` aciona o marcador e `Esc` volta a Categorias. Preserve a posição pelo identificador do livro. Ao remover uma obra dos Salvos, ocupe o lugar dela com o próximo livro ou o anterior se ela era a última. Sem resultados, passe o foco para a ação do estado vazio.
 
 O contorno da ficha usa 3 px. Mostre as dicas perto da borda inferior durante o foco visível e reserve margem de rolagem suficiente para a ficha ficar acima delas. Um livro que recebe foco durante a filtragem chega de imediato à posição final. Os demais terminam o percurso.
 
-Na grade e na lista, as setas mudam o foco de imediato. Se a ficha ultrapassar a área visível, deslize a página apenas o suficiente para mostrar o contorno acima das dicas. O movimento desacelera em 200 ms. Ao manter a seta pressionada ou inverter a direção, siga o novo destino a partir da posição atual. A rolagem manual interrompe o gesto. Com pausa ou movimento reduzido, mostre a ficha diretamente.
+As setas mudam o foco de imediato. Se a ficha ultrapassar a área visível, deslize a página apenas o suficiente para mostrar o contorno acima das dicas. O movimento desacelera em 200 ms. Ao manter a seta pressionada ou inverter a direção, siga o novo destino a partir da posição atual. A rolagem manual interrompe o gesto. Com pausa ou movimento reduzido, mostre a ficha diretamente.
 
 Ao passar o ponteiro pelo volume ou focar o link pelo teclado, o livro se entreabre como um livro pop-up. A capa gira 46° pela lombada em 480 ms. Duas folhas a acompanham, primeiro a de 35° e depois a de 23°. Entre elas e a capa surgem recortes de papel. A ficha, o marcador e a área de clique ficam no lugar. Ao sair, os recortes se recolhem e as folhas fecham na ordem inversa. O movimento dos recortes termina sozinho.
 
@@ -308,7 +301,7 @@ Na grade e na lista, confira o espaço entre o recorte e o próximo livro, inclu
 
 No sumário e nos capítulos, a capa é uma ilustração. Ela mantém a animação de ida e volta à estante e fica imóvel quando o ponteiro passa sobre ela. O mapa do livro dá acesso ao sumário.
 
-Na abertura do sumário e dos capítulos, um único botão “Voltar” com seta para a esquerda leva à estante de origem. Preserve a categoria, a busca, a ordenação, a visualização e a posição da página. Um link direto sem origem abre a biblioteca ao voltar.
+Na abertura do sumário e dos capítulos, um único botão “Voltar” com seta para a esquerda leva à estante de origem. Preserve a categoria, a busca, a ordenação e a posição da página. Um link direto sem origem abre a biblioteca ao voltar.
 
 No sumário e nos capítulos, `--sky-tint` recebe a cor do livro. O horizonte e as nuvens ficam mais claros junto à capa. Os morros escurecem em camadas até a mata em primeiro plano. Atrás do título e do menu, a cor se mistura com branco de dia e índigo à noite para manter o contraste. A miniatura sobre o índice usa os mesmos tons.
 
@@ -385,7 +378,7 @@ O foco visível deve reproduzir os gestos do ponteiro em todos os controles. Na 
 
 ### Do:
 
-- **Do** Confira a busca, o animal e a primeira fileira de capas juntos nos dois temas, inclusive no celular.
+- **Do** Confira a busca, o animal e o primeiro livro juntos nos dois temas, inclusive no celular.
 - **Do** Preserve a proporção 2:3 das capas e a largura máxima de 46 rem para a leitura.
 - **Do** Teste a navegação por teclado com a animação pausada e com `prefers-reduced-motion: reduce`.
 

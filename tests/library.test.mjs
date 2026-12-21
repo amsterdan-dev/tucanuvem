@@ -135,7 +135,15 @@ test('a Travessia centraliza a ilha ativa e oferece até dois vizinhos de cada l
   }
 })
 
-test('as setas seguem as colunas da estante e alcançam a última linha incompleta', () => {
+test('as setas percorrem a lista um livro por vez e respeitam os limites de cada eixo no mapa', () => {
+  for (const key of ['ArrowDown', 'ArrowRight']) {
+    assert.equal(shelfPosition(key, 8, 21, 1), 9)
+    assert.equal(shelfPosition(key, 20, 21, 1), 20)
+  }
+  for (const key of ['ArrowUp', 'ArrowLeft']) {
+    assert.equal(shelfPosition(key, 8, 21, 1), 7)
+    assert.equal(shelfPosition(key, 0, 21, 1), 0)
+  }
   for (const columns of [1, 2, 3, 4, 5]) {
     assert.equal(shelfPosition('ArrowDown', 0, 21, columns), columns)
     assert.equal(shelfPosition('ArrowUp', columns, 21, columns), 0)
@@ -263,9 +271,13 @@ test('uma coleção e um idioma ainda oferecem categorias, com livros em vários
     const saved = [...elements(group)].filter(node => hasClass(node, 'saved-filter'))
     assert.equal(saved.length, 1)
     assert.equal(attr(saved[0], 'aria-pressed'), String(new URLSearchParams(query).get('salvos') === 'true'))
-    assert.equal(nodes.filter(node => hasClass(node, 'book-grid')).length, 1)
+    const list = nodes.filter(node => hasClass(node, 'book-list'))
+    assert.equal(list.length, 1)
+    assert.equal(attr(list[0], 'role'), 'toolbar')
+    assert.equal(attr(list[0], 'aria-orientation'), 'vertical')
+    assert.equal(attr(list[0], 'aria-describedby'), 'shelf-help')
+    assert(!nodes.some(node => ['Ver em grade', 'Ver em lista'].includes(attr(node, 'aria-label'))))
     assert(nodes.some(node => hasClass(node, 'skip-link') && attr(node, 'href') === '#acervo'))
-    assert(nodes.some(node => hasClass(node, 'book-grid') && attr(node, 'aria-describedby') === 'shelf-help'))
     assert(nodes.some(node => attr(node, 'type') === 'search' && attr(node, 'aria-label') === attr(node, 'placeholder')))
     const cards = nodes.filter(node => hasClass(node, 'volume'))
     assert.equal(new Set(cards.map(card => attr(card, 'data-book'))).size, cards.length)
@@ -283,7 +295,6 @@ test('uma coleção e um idioma ainda oferecem categorias, com livros em vários
     })
   }
   assert.deepEqual(await shelf(''), ['Expedição', 'Novo', 'Pauta'])
-  assert.deepEqual(await shelf('?lista=true'), ['Expedição', 'Novo', 'Pauta'])
   assert.deepEqual(await shelf('?categoria=apis'), ['Expedição', 'Pauta'])
   assert.deepEqual(await shelf('?categoria=testes'), ['Expedição'])
   assert.deepEqual(await shelf('?categoria=apis&q=pauta'), ['Pauta'])
@@ -293,6 +304,9 @@ test('uma coleção e um idioma ainda oferecem categorias, com livros em vários
   // The server knows the selected filters, but only the browser knows the bookmarks.
   assert.deepEqual(await shelf('?salvos=true'), [])
   for (const [query, canonical] of [
+    ['?lista=true', ''],
+    ['?lista=false', ''],
+    ['?lista=true&categoria=apis&q=pauta', '?categoria=apis&q=pauta'],
     ['?categoria=csharp&salvos=true', '?categoria=csharp'],
     ['?salvos=true&categoria=apis&q=pauta', '?categoria=apis&q=pauta'],
     ['?colecao=csharp&salvos=true', '?colecao=csharp'],
@@ -307,17 +321,17 @@ test('uma coleção e um idioma ainda oferecem categorias, com livros em vários
   assert.deepEqual(selected.map(node => attr(node, 'value')), ['projeto', 'pt-br'])
 })
 
-test('cada capa tem seu animal e só a lista compartilha a paisagem na cor do livro', async t => {
+test('cada capa tem seu animal e todas as linhas usam a paisagem na cor do livro', async t => {
   const base = await start(t)
   const gestures = new Map()
-  for (const query of ['', '?lista=true']) {
+  for (const query of ['', '?ordem=projeto']) {
     const response = await get(base, '/' + query)
     assert.equal(response.status, 200)
     const nodes = [...elements(parse(await response.text()))]
     const ids = nodes.map(node => attr(node, 'id')).filter(Boolean)
     const drawings = new Set(ids)
     assert.equal(drawings.size, ids.length, 'Desenho ou elemento com id repetido')
-    assert.equal(drawings.has('river-bend'), query === '?lista=true')
+    assert(drawings.has('river-bend'))
     for (const use of nodes.filter(node => node.tagName === 'use')) {
       const ref = attr(use, 'href')
       assert(ref?.startsWith('#') && drawings.has(ref.slice(1)), 'Desenho ausente: ' + ref)
@@ -327,13 +341,11 @@ test('cada capa tem seu animal e só a lista compartilha a paisagem na cor do li
     for (const card of cards) {
       const children = [...elements(card)]
       const landscape = children.find(node => hasClass(node, 'list-landscape'))
-      assert.equal(Boolean(landscape), query === '?lista=true')
-      if (landscape) {
-        assert.equal(attr(landscape, 'aria-hidden'), 'true')
-        const layers = [...elements(landscape)].filter(node => node.tagName === 'use').map(node => attr(node, 'href'))
-        for (const name of ['river-bend', 'river-sun', 'river-bird', 'river-light', 'river-leaves']) {
-          assert(layers.includes('#' + name), 'Camada ausente: ' + name)
-        }
+      assert(landscape)
+      assert.equal(attr(landscape, 'aria-hidden'), 'true')
+      const layers = [...elements(landscape)].filter(node => node.tagName === 'use').map(node => attr(node, 'href'))
+      for (const name of ['river-bend', 'river-sun', 'river-bird', 'river-light', 'river-leaves']) {
+        assert(layers.includes('#' + name), 'Camada ausente: ' + name)
       }
       const cover = children.find(node => hasClass(node, 'book-card-art'))
       assert.equal(attr(cover, 'aria-hidden'), 'true')

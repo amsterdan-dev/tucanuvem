@@ -1,6 +1,6 @@
 import { useLocation, useMatch, useNavigate } from '@tanstack/solid-router'
 import {
-  ArrowLeft, ArrowRight, Bookmark, BookOpen, Home, LayoutGrid, List, Map, Moon, Pause, Play, Search, Sun,
+  ArrowLeft, ArrowRight, Bookmark, BookOpen, Home, Map, Moon, Pause, Play, Search, Sun,
 } from 'lucide-solid'
 import { readerParams, readerRoute, type Chapter, type ReaderData, type SearchHit } from '../library/model'
 import type { CatalogSearch } from './catalog-filters'
@@ -52,7 +52,6 @@ export function useVoyageActions(close: () => void, resume: () => void) {
   function commands(selected?: SearchHit) {
     const reading: ReaderData | undefined = page()
     const context = reading ?? selected
-    const current = shelf()?.search ?? {}
     const results: Command[] = []
     if (context) {
       const {book, language, next} = context
@@ -68,8 +67,6 @@ export function useVoyageActions(close: () => void, resume: () => void) {
     }
     results.push(
       {title: 'Abrir livros salvos', detail: 'Biblioteca', icon: Bookmark, run: () => library({salvos: true})},
-      {title: current.lista ? 'Ver estante em grade' : 'Ver estante em lista', detail: 'Biblioteca',
-        icon: current.lista ? LayoutGrid : List, run: () => library({...current, lista: current.lista ? undefined : true})},
       {title: prefs.light() ? 'Usar tema escuro' : 'Usar tema claro', detail: 'Aparência',
         icon: prefs.light() ? Moon : Sun, run: prefs.toggleTheme},
       {title: 'Voltar à pesquisa', detail: 'Busca', icon: Search, run: resume},

@@ -1,15 +1,15 @@
 import { animate, type AnimationPlaybackControls } from 'motion'
 import { createEffect, createMemo, createSignal, on, onCleanup, type Accessor } from 'solid-js'
 import type { BookSummary } from '../library/model'
-import { columnsOf, focusLink, plainKey, shelfPosition } from './keyboard'
+import { focusLink, plainKey, shelfPosition } from './keyboard'
 import { usePreferences } from './preferences'
 
-export function useShelfKeyboard(grid: Accessor<HTMLElement>, results: Accessor<BookSummary[]>) {
+export function useShelfKeyboard(shelf: Accessor<HTMLElement>, results: Accessor<BookSummary[]>) {
   const { moving } = usePreferences()
   const [cursor, setCursor] = createSignal<string>()
   const [notice, setNotice] = createSignal('')
   const current = createMemo(() => results().find(book => book.id === cursor()) ?? results()[0])
-  const card = (index: number) => grid().querySelectorAll<HTMLElement>('.volume:not([inert]) .book-card')[index]
+  const card = (index: number) => shelf().querySelectorAll<HTMLElement>('.volume:not([inert]) .book-card')[index]
   let slide: AnimationPlaybackControls | undefined
   onCleanup(() => slide?.stop())
 
@@ -40,8 +40,8 @@ export function useShelfKeyboard(grid: Accessor<HTMLElement>, results: Accessor<
   }
 
   function enter() {
-    const target = grid().querySelector<HTMLElement>('.volume:not([inert]) .book-card[tabindex="0"]')
-      ?? grid().parentElement?.querySelector<HTMLElement>('.catalog-empty button')
+    const target = shelf().querySelector<HTMLElement>('.volume:not([inert]) .book-card[tabindex="0"]')
+      ?? shelf().parentElement?.querySelector<HTMLElement>('.catalog-empty button')
     if (target) focusLink(target)
   }
 
@@ -49,11 +49,11 @@ export function useShelfKeyboard(grid: Accessor<HTMLElement>, results: Accessor<
   // another tab removes the focused book from the saved shelf.
   createEffect(on(results, (books, previous) => {
     const item = document.activeElement?.closest<HTMLElement>('[data-book]')
-    if (!previous || !item || !grid().contains(item) || books.some(b => b.id === item.dataset.book)) return
+    if (!previous || !item || !shelf().contains(item) || books.some(b => b.id === item.dataset.book)) return
     const index = previous.findIndex(b => b.id === item.dataset.book)
     setCursor(books[Math.min(index, books.length - 1)]?.id)
     queueMicrotask(() => {
-      if (grid().isConnected && (document.activeElement === document.body || item.contains(document.activeElement))) enter()
+      if (shelf().isConnected && (document.activeElement === document.body || item.contains(document.activeElement))) enter()
     })
   }))
 
@@ -68,13 +68,13 @@ export function useShelfKeyboard(grid: Accessor<HTMLElement>, results: Accessor<
     }
     if (event.key === 'Escape') {
       event.preventDefault()
-      grid().parentElement?.querySelector<HTMLElement>('.category-trigger')?.focus()
+      shelf().parentElement?.querySelector<HTMLElement>('.category-trigger')?.focus()
       return
     }
     const books = results()
     const index = books.findIndex(b => b.id === item.dataset.book)
     if (index < 0) return
-    const next = shelfPosition(event.key, index, books.length, columnsOf(grid()))
+    const next = shelfPosition(event.key, index, books.length, 1)
     if (next === undefined) return
     event.preventDefault()
     // The focus handler scrolls once, after the card has landed.
@@ -87,7 +87,7 @@ export function useShelfKeyboard(grid: Accessor<HTMLElement>, results: Accessor<
     if (!item || item.inert) return
     setCursor(item.dataset.book)
     if (event.target.matches(':focus-visible')) {
-      const withinShelf = event.relatedTarget instanceof Node && grid().contains(event.relatedTarget)
+      const withinShelf = event.relatedTarget instanceof Node && shelf().contains(event.relatedTarget)
       if (withinShelf && moving()) revealRow(event.target)
       else event.target.scrollIntoView({block: 'nearest', behavior: 'instant'})
     }

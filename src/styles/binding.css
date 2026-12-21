@@ -62,10 +62,6 @@
   overflow: visible;
   filter: drop-shadow(1cqw 1.5cqw 1.1cqw #28154742);
 }
-/* In the smallest grid slots the save button takes up more of the corner. */
-@container (width < 205px) {
-  .book-grid:not(.as-list) .paper-scene { transform-origin: 70% 92%; transform: scale(.91); }
-}
 .paper-scene > * {
   transform-origin: 24% 88%;
   opacity: 0;

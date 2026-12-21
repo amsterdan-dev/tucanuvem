@@ -556,7 +556,7 @@
       },
       "book-title": {
         "displayName": "Título do livro",
-        "purpose": "Nomeia a obra abaixo da capa ou ao lado dela."
+        "purpose": "Nomeia a obra ao lado da capa."
       },
       "chapter-title": {
         "displayName": "Título do capítulo",
@@ -601,7 +601,7 @@
       {
         "name": "cover",
         "value": "0 9px 20px -7px var(--shadow-cover)",
-        "purpose": "Apoia as capas da grade."
+        "purpose": "Apoia as capas da lista."
       },
       {
         "name": "cover-active",
@@ -817,7 +817,7 @@
       "name": "Livro salvo",
       "kind": "button",
       "refersTo": "button-saved",
-      "description": "Mostra o estado salvo sobre a capa e permite desfazer a escolha.",
+      "description": "Mostra o estado salvo à direita da ficha e permite desfazer a escolha.",
       "html": "<button type=\"button\" class=\"ds-saved\" aria-label=\"Remover dos salvos\" aria-pressed=\"true\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5Z\"/></svg></button>",
       "css": ".ds-saved { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; min-width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; background: #101332bf; color: #fff; }\n.ds-saved:is([aria-pressed=true], :hover, :active) { color: #131432; background: #ffe26e; }\n.ds-saved:focus-visible { outline: 2px solid var(--focus, light-dark(#4531a7, #64f4db)); outline-offset: 4px; }"
     },
@@ -835,7 +835,7 @@
       "refersTo": "book-cover-field",
       "description": "Quando a capa falta, preserve o espaço do livro com o ícone de livro aberto.",
       "html": "<a class=\"ds-book\" href=\"#sumario\"><span class=\"ds-art\"><svg width=\"42\" height=\"42\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7C8 4 6 4 2 4v15c4 0 6 0 10 2 4-2 6-2 10-2V4c-4 0-6 0-10 3Zm0 0v14\"/></svg></span><h3>Sumário</h3></a>",
-      "css": ".ds-book { display: block; width: min(100%, 175px); text-decoration: none; color: var(--ink, light-dark(#1a1940, #faf9ff)); border-radius: 14px; }\n.ds-art { display: grid; place-items: center; aspect-ratio: 2/3; border-radius: 13px; background: var(--surface-subtle, light-dark(#e7efee, #1b1e40)); box-shadow: 0 9px 20px -7px var(--shadow-cover, light-dark(#2d24672b, #030522ab)); }\n.ds-book h3 { font: 720 clamp(1.09rem, 1.36vw, 1.27rem)/1.18 var(--display, 'Bricolage Grotesque Variable', var(--sans, 'Figtree Variable', system-ui, sans-serif)); letter-spacing: -.019em; margin: 17px 0 0; overflow-wrap: anywhere; }\n.ds-book:is(:hover, :focus-visible, :active) h3 { color: var(--accent-ink, light-dark(#4e3db3, #beb8ff)); }\n.ds-book:focus-visible { outline: 2px solid var(--focus, light-dark(#4531a7, #64f4db)); outline-offset: 4px; }"
+      "css": ".ds-book { display: flex; align-items: center; gap: 22px; text-decoration: none; color: var(--ink, light-dark(#1a1940, #faf9ff)); border-radius: 14px; }\n.ds-art { display: grid; place-items: center; flex: none; width: clamp(68px, 7vw, 100px); aspect-ratio: 2/3; border-radius: 7px; background: var(--surface-subtle, light-dark(#e7efee, #1b1e40)); box-shadow: 0 9px 20px -7px var(--shadow-cover, light-dark(#2d24672b, #030522ab)); }\n.ds-book h3 { font: 720 clamp(1.09rem, 1.36vw, 1.27rem)/1.18 var(--display, 'Bricolage Grotesque Variable', var(--sans, 'Figtree Variable', system-ui, sans-serif)); letter-spacing: -.019em; margin: 0; overflow-wrap: anywhere; }\n.ds-book:is(:hover, :focus-visible, :active) h3 { color: var(--accent-ink, light-dark(#4e3db3, #beb8ff)); }\n.ds-book:focus-visible { outline: 2px solid var(--focus, light-dark(#4531a7, #64f4db)); outline-offset: 4px; }"
     },
     {
       "name": "Capítulo atual",
@@ -876,7 +876,7 @@
       }
     ],
     "dos": [
-      "Do Confira a busca, o animal e a primeira fileira de capas juntos nos dois temas, inclusive no celular.",
+      "Do Confira a busca, o animal e o primeiro livro juntos nos dois temas, inclusive no celular.",
       "Do Preserve a proporção 2:3 das capas e a largura máxima de 46 rem para a leitura.",
       "Do Teste a navegação por teclado com a animação pausada e com `prefers-reduced-motion: reduce`."
     ],

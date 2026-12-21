@@ -1,5 +1,5 @@
 import { Button } from '@kobalte/core/button'
-import { ArrowDownAZ, Bookmark, ChevronDown, LayoutGrid, List, SearchX } from 'lucide-solid'
+import { ArrowDownAZ, Bookmark, ChevronDown, SearchX } from 'lucide-solid'
 import { spring } from 'motion'
 import { createMemo, For, Show } from 'solid-js'
 import { categories } from '../library/categories'
@@ -19,7 +19,7 @@ const unfold = spring({ keyframes: [0, 1], duration: 680, bounce: .32 }).toStrin
 
 export function Catalog(props: { books: BookSummary[]; search: CatalogSearch; update: (patch: Partial<CatalogSearch>) => void }) {
   const prefs = usePreferences()
-  let grid!: HTMLDivElement
+  let shelf!: HTMLDivElement
   const idiomas = createMemo(() => new Set(props.books.flatMap(book => book.editions.map(e => e.language))))
   const options = createMemo(() => categoryOptions(props.books, props.search, prefs.saved))
   const selected = (): Filter | undefined => props.search.salvos ? 'salvos'
@@ -36,8 +36,8 @@ export function Catalog(props: { books: BookSummary[]; search: CatalogSearch; up
       colecao: undefined,
     })
   }
-  const keyboard = useShelfKeyboard(() => grid, results)
-  const displayed = useShelfMotion(() => grid, results, () => !!props.search.lista)
+  const keyboard = useShelfKeyboard(() => shelf, results)
+  const displayed = useShelfMotion(() => shelf, results)
   const onlySaved = () => props.search.salvos
   const emptyShelf = () => onlySaved() && !props.books.some(b => prefs.saved(b.id))
   const collectionName = () => {
@@ -82,22 +82,16 @@ export function Catalog(props: { books: BookSummary[]; search: CatalogSearch; up
               </select>
               <ChevronDown size={16} aria-hidden="true" />
             </label>
-            <div class="view-switch" role="group" aria-label="Visualização">
-              <button type="button" aria-label="Ver em grade" title="Grade" aria-pressed={!props.search.lista}
-                onClick={() => props.update({lista: undefined})}><LayoutGrid size={19}/></button>
-              <button type="button" aria-label="Ver em lista" title="Lista" aria-pressed={!!props.search.lista}
-                onClick={() => props.update({lista: true})}><List size={20}/></button>
-            </div>
           </div>
         </div>
         <LanguageFilter idiomas={idiomas()} value={props.search} change={props.update} />
-        <PaperShapes list={!!props.search.lista} />
+        <PaperShapes />
         <span id="shelf-help" hidden>Use as setas para percorrer os livros. Enter abre o livro. Escape volta aos filtros.</span>
         <span id="shelf-unsaved" hidden>Espaço para salvar.</span>
         <span id="shelf-saved" hidden>Salvo. Espaço para remover dos salvos.</span>
         <span class="visually-hidden" role="status">{keyboard.notice()}</span>
-        <div ref={grid} class="book-grid" style={{ '--unfold': unfold }} classList={{ 'as-list': !!props.search.lista }}
-          role="toolbar" aria-label="Livros" aria-describedby="shelf-help" aria-orientation={props.search.lista ? 'vertical' : 'horizontal'}
+        <div ref={shelf} class="book-list" style={{ '--unfold': unfold }}
+          role="toolbar" aria-label="Livros" aria-describedby="shelf-help" aria-orientation="vertical"
           onKeyDown={keyboard.navigate} onFocusIn={keyboard.remember}>
           <For each={displayed()}>{(book, index) => (
             <BookCard book={book} search={props.search} eager={index() < 6} index={index()}
@@ -115,7 +109,7 @@ export function Catalog(props: { books: BookSummary[]; search: CatalogSearch; up
             <h3>{emptyShelf() ? 'Você ainda não salvou livros' : 'Nenhum livro encontrado'}</h3>
             <p>{emptyShelf() ? 'Use o marcador em uma capa para salvar o livro neste navegador.' : 'Tente outra busca ou mude os filtros.'}</p>
             <Button class="outline-button" onClick={() => {
-              grid.parentElement?.querySelector<HTMLElement>('.category-trigger')?.focus()
+              shelf.parentElement?.querySelector<HTMLElement>('.category-trigger')?.focus()
               props.update({ q: undefined, categoria: undefined, colecao: undefined, idioma: undefined, salvos: undefined })
             }}>{emptyShelf() ? 'Ver todos os livros' : 'Limpar filtros'}</Button>
           </div>
