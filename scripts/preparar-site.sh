@@ -2,7 +2,7 @@
 # Executa a própria imagem final em um Compose isolado. Nenhuma chave real.
 set -euo pipefail
 site=$1
-export LAB_BOOKS="$2/books"
+stage=$2
 tools=$3
 project="tucanuvem-ensaio-$$-$RANDOM"
 export LAB_DIR
@@ -10,7 +10,13 @@ LAB_DIR=$(mktemp -d)
 export LAB_UID
 LAB_UID=$(id -u):$(id -g)
 export LAB_TOOLS="tucanuvem-testes:$project" TUCANUVEM_IMAGE="tucanuvem:$project"
-export TUCANUVEM_R2_FILE="$LAB_DIR/leitura" COMPOSE_DISABLE_ENV_FILE=1
+export TUCANUVEM_DADOS="$LAB_DIR/dados" COMPOSE_DISABLE_ENV_FILE=1
+mkdir "$TUCANUVEM_DADOS"
+version=$(cat "$stage/acervo/VERSAO")
+[[ $version =~ ^[0-9a-f]{64}$ ]]
+export TOTAL
+TOTAL=$(docker run --rm --network none --user "$LAB_UID" -v "$stage/acervo:/entrada:ro" "$tools" \
+  node -e "console.log(JSON.parse(require('node:fs').readFileSync('/entrada/catalogs/$version')).books.length)")
 lab() {
   docker compose -p "$project" -f "$site/compose.yaml" -f "$site/tests/vps/compose.yaml" "$@"
 }
@@ -25,29 +31,20 @@ trap cleanup EXIT
 echo 'Compilando a imagem do leitor…'
 docker image tag "$tools" "$LAB_TOOLS"
 docker build -q -t "$TUCANUVEM_IMAGE" "$site"
-docker run --rm --network none --user "$LAB_UID" -v "$LAB_DIR:/material" "$LAB_TOOLS" bash -ec '
-  cd /material
-  host=00000000000000000000000000000000.r2.cloudflarestorage.com
-  openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=$host" \
-    -addext "subjectAltName=DNS:$host" -keyout teste.key -out teste.crt 2>/dev/null
-  printf "%s\n" "R2_ENDPOINT=https://$host" R2_BUCKET=margem-library R2_ACCESS_KEY_ID=ensaio \
-    R2_SECRET_ACCESS_KEY=ficticia > leitura
-  chmod 444 teste.crt leitura
-'
-# Um contêiner sem a configuração de leitura precisa falhar antes de escutar.
-if docker run --rm --network none "$TUCANUVEM_IMAGE" >/dev/null 2>"$LAB_DIR/erro"; then
-  echo 'A imagem iniciou sem o segredo de leitura.' >&2
+if docker run --rm --network none "$TUCANUVEM_IMAGE" >/dev/null 2>"$LAB_DIR/erro" ||
+   ! grep -q 'Monte /acervo' "$LAB_DIR/erro"; then
+  echo 'A imagem precisa recusar a inicialização sem o volume.' >&2
   exit 1
 fi
-if ! grep -q '/run/secrets/r2_leitura' "$LAB_DIR/erro"; then
-  echo 'A imagem falhou antes de validar a configuração de leitura. Confira se o usuário node consegue ler os scripts.' >&2
-  exit 1
-fi
+lab run --rm --no-deps -T --user "$LAB_UID" -v "$stage/acervo:/entrada:ro" operador ativar "$version" vazio
+lab run --rm --no-deps -T operador conferir
 lab up -d --wait --wait-timeout 150
 lab exec -T leitor node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { existsSync, writeFileSync } from 'node:fs'
 assert.notEqual(process.getuid(), 0)
+assert.ok(!Object.keys(process.env).some(key => key.startsWith('R2_')))
+assert.throws(() => writeFileSync('/acervo/active', 'teste'), /EROFS|EACCES/)
 for (const path of ['.git', 'books', 'src', '.env', 'node_modules', 'scripts/publish.mjs']) assert.ok(!existsSync(path))
 assert.throws(() => writeFileSync('/app/.output/public/indevido', 'teste'), /EROFS|EACCES/)
 JS
@@ -60,12 +57,21 @@ const [, id] = source.match(/createServerRpc\(\{\s*id:\s*"([^"]+)",\s*name:\s*"s
 console.log(id)
 JS
 )
-probe() { lab exec -T -e "SEARCH_ID=$search_id" dados node /tmp/teste/tests/vps/sondar.mjs; }
+probe() { lab exec -T -e "SEARCH_ID=$search_id" dados node /tmp/sondar.mjs; }
 probe
+mv "$TUCANUVEM_DADOS/active" "$LAB_DIR/pausa"
 lab exec -T dados touch /tmp/fora
+probe
 lab restart -t 8 leitor
 probe
+mv "$LAB_DIR/pausa" "$TUCANUVEM_DADOS/active"
 lab exec -T dados unlink /tmp/fora
 probe
+image_id=$(docker image inspect "$TUCANUVEM_IMAGE" --format '{{.Id}}')
+tag="tucanuvem:vps-${image_id:7:16}"
+docker image tag "$TUCANUVEM_IMAGE" "$tag"
+docker image save "$tag" | gzip -1 > "$stage/leitor.tar.gz"
+printf '%s\n' "$image_id" > "$stage/IMAGEM"
+sed "s/tucanuvem:local/$tag/g" "$site/compose.yaml" > "$stage/compose.yaml"
 docker image tag "$TUCANUVEM_IMAGE" tucanuvem:local
-docker image inspect tucanuvem:local --format 'Imagem aprovada · tucanuvem:local · {{.Id}}'
+docker image inspect "$tag" --format 'Imagem aprovada · {{.Id}}'

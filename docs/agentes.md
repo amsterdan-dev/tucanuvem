@@ -36,7 +36,7 @@ Na raiz de `books`, use `npm ci` quando necessário, depois `npm run check`. Par
 | Tipos, incluindo rotas | `npm run typecheck` | `tsc --noEmit` com saída zero. Regenere rotas pelo Vite se mexeu nos arquivos de rota. |
 | Acesso público, funções de leitura e recursos | `npm run test:auth` | Gera build. Verifica leitura anônima, recusa de rascunhos e obras sem autorização, CSRF, figuras e anexos. |
 | Links e catálogo | `npm run build` e `node --test tests/library.test.mjs` | Páginas, âncoras, MIME e recursos. Links externos ficam fora da verificação. |
-| Publicador e cache | `npm run build` e `node --test tests/publish.test.mjs tests/incremental.test.mjs` | Armazenamento simulado, Git temporário, ETag, retomada após falha, retirada de rascunhos e comparação com um índice completo. Não comprova uma gravação real. |
+| Publicador e cache | `npm run build` e `node --test tests/publish.test.mjs tests/incremental.test.mjs tests/volume.test.mjs` | Armazenamento simulado, Git temporário, ETag, retomada após falha, retirada de rascunhos e comparação com um índice completo. Não comprova uma gravação real. |
 | Imagem do leitor | `./m preparar-site` | Saúde com e sem catálogo, leitura, busca, falha e recuperação, imagem sem originais. |
 | Integração completa | `npm run check` | Tipos, build e todos os `tests/*.test.mjs` em série. Exija código de saída zero e confira os totais. |
 
@@ -146,12 +146,12 @@ Mesmo para consulta, respeite o escopo da tarefa e mantenha credenciais privadas
 
 ### R2
 
-Com Wrangler já autenticado na conta certa e `jq`, execute em `books`. Este exemplo compara o identificador ativo com o calculado localmente, sem imprimir o catálogo ou qualquer credencial. Ele pressupõe o mesmo conteúdo, a mesma versão do gerador e ambiente compatível com o publicador.
+Com Wrangler já autenticado na conta certa e `jq`, execute em `books`. Este exemplo compara o identificador do último backup com o calculado localmente, sem imprimir o catálogo ou qualquer credencial. Ele pressupõe o mesmo conteúdo, a mesma versão do gerador e ambiente compatível com o publicador.
 
 ```sh
 (
   set -eo pipefail
-  remoto=$(wrangler r2 object get margem-library/current.json --remote --pipe | jq -er .id)
+  remoto=$(wrangler r2 object get margem-library/backups/v1/current.json --remote --pipe | jq -er .id)
   node --input-type=module - "$remoto" <<'JS'
 import { buildCatalog, digest, localRoot } from './src/library/catalog.server.ts'
 import { searchIndex } from './scripts/publication-cache.mjs'
@@ -167,7 +167,7 @@ JS
 )
 ```
 
-Uma diferença pede investigação. Verifique a revisão fixa, a árvore local, o diretório configurado, a existência de publicações posteriores e a última sincronização. Uma coincidência verifica o identificador do catálogo. Para comprovar a leitura de um objeto, abra o capítulo ou recurso publicado. Não use a diferença como instrução para sobrescrever o bucket.
+Uma diferença pede investigação. Verifique a revisão fixa, a árvore local, o diretório configurado, a existência de publicações posteriores e a última sincronização. Uma coincidência verifica o identificador do catálogo de backup. Confira separadamente a versão na VPS com o [operador](publicacao.md#atualizar-e-reverter). Para comprovar a leitura de um objeto, abra o capítulo ou recurso publicado. Não use a diferença como instrução para sobrescrever o bucket.
 
 ## Teste reversível
 

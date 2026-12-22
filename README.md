@@ -19,13 +19,12 @@ Veja [como manter a identidade, os créditos e as páginas públicas](docs/direi
 
 ## Arquitetura em produção
 
-O [leitor em Docker](docs/publicacao.md) responde em HTTP na porta interna 3000. O navegador acessa o leitor. Apenas o servidor consulta o Cloudflare R2, com acesso de leitura ao bucket privado.
+A versão para a VPS tem dois caminhos independentes. O [leitor em Docker](docs/publicacao.md) serve a edição local em HTTP na porta interna 3000. O publicador usa o R2 privado para guardar cópias recuperáveis. O navegador só acessa a Tucanuvem.
 
-1. Na raiz do leitor, `./m preparar-site` valida, compila e testa a imagem. A publicação dos livros é independente. Com autorização, `./m publicar-livros` testa os projetos afetados desde a última entrega e sincroniza o R2.
-
-2. O publicador compara os hashes SHA-256 com o catálogo ativo. Para cada hash ausente, envia o arquivo para `objects/<hash>`. Grava e verifica `catalogs/<hash>` e só então troca `current.json`. A escrita condicional usa o ETag forte da versão lida para evitar que uma publicação sobrescreva outra.
-3. O navegador pede o catálogo, o capítulo, a imagem ou o anexo ao servidor da Tucanuvem. O servidor só entrega livros com `"access": "public"` em `book.json`, acessa o R2 diretamente pela API S3 e confere o SHA-256 dos arquivos. O navegador não recebe credenciais do R2. As respostas de leitura usam `no-store`.
-4. Cada requisição usa uma única versão do catálogo. Cada instância consulta `current.json` na primeira requisição após 15 segundos de cache. Se a atualização falhar, a instância não prolonga o uso do catálogo expirado. A leitura dos arquivos continua dependendo do R2.
+1. No computador do responsável, `./m preparar-site` valida o leitor e gera um pacote de ensaio em `entrega.local/`. A imagem não contém livros ou credenciais.
+2. Com autorização, `./m publicar-livros` testa os projetos afetados e guarda a edição pública em `backups/v1/`. O publicador relê o material, confere os hashes e entrega uma cópia local da versão salva. A hospedagem anterior mantém seus objetos separados na raiz do bucket.
+3. Na VPS, o operador recebe a cópia verificada. Confere a versão anterior e a nova antes de trocar o apontador local de forma atômica. Essa etapa é independente da atualização do backup.
+4. O servidor lê o volume em modo somente leitura. Cada consulta observa a versão ativa e usa um conjunto íntegro de arquivos. Somente edições com `"access": "public"` entram na estante, nos recursos e na busca. As respostas usam `no-store`.
 
 A pasta `project/` de cada livro fica no Git privado. Para oferecer um exemplo aos leitores, o autor prepara um anexo em `arquivos/` na pasta do idioma.
 
@@ -88,7 +87,7 @@ Na raiz do leitor, execute `cd ../margem-library`. A pasta `books/` dentro do ac
 1. Confira `git status -sb`. Com a árvore limpa, execute `git switch main` e `git pull --ff-only origin main`.
 2. Escolha a operação na tabela. Substitua os campos entre `<` e `>` pelos caminhos e commits reais.
 3. Revise `git diff --cached` e `git diff --cached --check`. Com os clones lado a lado, rode `npm --prefix ../books run check`. Para reproduzir a revisão fixa da automação ou trabalhar sem clone vizinho, veja as [opções de validação do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md#4-validar-mesmo-com-apenas-este-repositório).
-4. Com autorização de entrega, faça o commit e o push no acervo. Execute `../books/m publicar-livros`, confira o catálogo confirmado e [interprete o resultado](https://github.com/caranguejo-mg/tucanuvem-library#interpretar-o-resultado). Aguarde cerca de 15 segundos e recarregue a página afetada.
+4. Com autorização de entrega, faça o commit e o push no acervo. Execute `../books/m publicar-livros`, confira o catálogo confirmado e [interprete o resultado](https://github.com/caranguejo-mg/tucanuvem-library#interpretar-o-resultado). Depois da [ativação na VPS](docs/publicacao.md#atualizar-e-reverter), confira a página afetada.
 
 | Operação | O que fazer no acervo |
 | --- | --- |
@@ -98,7 +97,7 @@ Na raiz do leitor, execute `cd ../margem-library`. A pasta `books/` dentro do ac
 
 ## Configuração de produção
 
-O [contrato do contêiner](docs/publicacao.md) descreve o segredo de leitura, o isolamento e as sondas. O [publicador de livros](docs/entrega-local.md) usa outra credencial e só roda com autorização de publicação. Não coloque credenciais no Git nem no build.
+O [contrato do contêiner](docs/publicacao.md) descreve o volume local, o isolamento e as sondas. O [publicador de livros](docs/entrega-local.md) usa uma credencial fora do servidor e só roda com autorização de publicação. Não coloque credenciais no Git nem no build.
 
 ### Quando mudar o formato do acervo
 

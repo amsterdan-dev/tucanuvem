@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { setTimeout as wait } from 'node:timers/promises'
 import { toJSONAsync } from 'seroval'
 
@@ -30,7 +30,7 @@ if (unavailable) {
 }
 const home = await get('/')
 const books = new Set([...home.matchAll(/href="(\/livros\/[^/"]+)/g)].map(match => match[1]))
-assert.equal(books.size, Number(readFileSync('/tmp/total')))
+assert.equal(books.size, Number(process.env.TOTAL))
 assert.ok(books.size)
 const toc = await get([...books][0] + '/pt-br/sumario')
 assert.match(toc, /href="\/codigo-mit\.txt"/)
@@ -51,8 +51,7 @@ const results = await get('/_serverFn/' + process.env.SEARCH_ID + '?payload=' + 
   Origin:base, 'x-tsr-serverFn':'true',
 })
 assert.match(results, /docker/i)
-assert.ok(existsSync('/tmp/indice'))
-for (const path of ['/.env', '/run/secrets/r2_leitura', '/scripts/start.mjs', '/.git/config']) {
+for (const path of ['/.env', '/acervo/active', '/operacao/scripts/volume.mjs', '/scripts/start.mjs', '/.git/config']) {
   assert.equal((await page(path)).status, 404, path)
 }
 console.log(books.size + ' livros. Estante, sumário, capítulo, capa, licença, busca e isolamento conferidos.')

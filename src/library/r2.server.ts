@@ -3,13 +3,13 @@ import { digest, type Catalog } from './catalog.server.ts'
 
 const hash = /^[a-f0-9]{64}$/
 
-export function bucket() {
-  const { R2_ENDPOINT, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = process.env
+export function bucket(config: NodeJS.ProcessEnv = process.env) {
+  const { R2_ENDPOINT, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = config
   if (!R2_ENDPOINT || !R2_BUCKET || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY) {
     throw new Error('Configuração incompleta do armazenamento privado')
   }
   const url = new URL(R2_ENDPOINT)
-  const local = url.hostname === '127.0.0.1' && process.env.TUCANUVEM_STORAGE !== 'r2'
+  const local = url.hostname === '127.0.0.1' && config !== process.env
   if ((!local && (url.protocol !== 'https:' || !url.hostname.endsWith('.r2.cloudflarestorage.com'))) ||
       !/^[a-z0-9][a-z0-9-]+$/.test(R2_BUCKET)) throw new Error('Confira o endpoint e o bucket do R2')
 
@@ -18,10 +18,10 @@ export function bucket() {
   })
   return async (key: string, options: RequestInit = {}) => {
     if (!/^(?:current\.json|(?:catalogs|objects)\/[a-f0-9]{64})$/.test(key)) throw new Error('Chave inválida')
-    const response = await client.fetch(url.origin + '/' + R2_BUCKET + '/' + key, {
+    const response = await client.fetch(url.origin + '/' + R2_BUCKET + '/backups/v1/' + key, {
       redirect: 'error', signal: AbortSignal.timeout(20_000), ...options,
     })
-    if (!response.ok && response.status !== 404) {
+    if (!response.ok && response.status !== 404 && response.status !== 412) {
       await response.body?.cancel()
       throw new Error('R2 retornou HTTP ' + response.status)
     }

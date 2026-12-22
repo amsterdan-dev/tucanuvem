@@ -11,7 +11,7 @@ Comece pela pergunta que descreve o problema. Guarde o horário, o caminho do ar
 3. **Executou?** Confira se houve [entrega local](entrega-local.md) depois do push. O Actions do leitor não publica o site nem o acervo.
 4. **Passou nos testes?** Confira as etapas locais, a seleção dos projetos e a confirmação do catálogo. Na contingência manual, confira **Publicar no R2 privado**.
 5. **O catálogo mudou?** Na saída do publicador, `changed: false` indica uma comparação sem mudança. Verifique se o arquivo está no commit, no idioma e na pasta certos. `project/` não entra no catálogo. Os metadados são processados, então uma alteração sem efeito no resultado pode não mudar o hash.
-6. **O servidor já está usando a versão?** Aguarde cerca de 15 segundos e recarregue a página certa. Confira idioma e filtros. Se a falha persistir, confira o ID em `current.json` e a prontidão do leitor. Ao falhar a atualização, o leitor não prolonga o uso de um catálogo vencido.
+6. **O servidor já está usando a versão?** Compare a versão da entrega com a saída de `sudo docker compose -p tucanuvem run --rm --no-deps -T operador conferir` na pasta do site. O backup no R2 pode estar adiante da [versão instalada](publicacao.md#atualizar-e-reverter). Confira idioma, filtros e prontidão.
 
 **Se o conteúdo foi publicado errado**, [restaure a versão correta no Git do acervo](livros.md#3-restaurar-um-livro). Um deploy novo do leitor não corrige uma edição errada.
 
@@ -36,12 +36,12 @@ Comece pela pergunta que descreve o problema. Guarde o horário, o caminho do ar
 | `Arquivo inválido` ou `Link simbólico` | Revise formatos, nomes, subpastas e arquivos ocultos. Consulte [recursos permitidos](livros.md#capa-figura-anexo-e-projeto-de-estudo). |
 | Testes locais passam e Actions falha | Procure arquivos não selecionados, diferenças de maiúsculas e a revisão `READER_REVISION`. A CI do acervo usa a revisão fixada do leitor. |
 | Checkout privado falha | Confirme sua permissão no acervo. O workflow público do leitor deve baixar apenas o próprio site. |
-| `R2 retornou HTTP 403` | Identifique se a falha veio do leitor (leitura) ou do publicador (escrita). Confira endpoint, bucket, validade e escopo do par desse consumidor. Nunca publique o bucket para resolver um 403. |
+| `R2 retornou HTTP 403` | Identifique se a falha veio da recuperação (leitura) ou do publicador (escrita). Confira endpoint, bucket, validade e escopo do par desse consumidor. Nunca publique o bucket para resolver um 403. |
 | `ETag forte`, 412 ou publicação concorrente | O apontador não pôde ser trocado com segurança. Aguarde a execução mais recente. Confira se o publicador fixado usa `accept-encoding: identity`. Compare o catálogo ativo antes de repetir. Preserve a condição de escrita. |
 | `Objeto ausente ou divergente` ou `Catálogo incompatível` | Verifique o hash, o objeto e a compatibilidade entre leitor e catálogo. Um novo processamento de catálogo idêntico pode terminar sem regravar um objeto ausente. Não apague objetos nem altere o apontador à mão. Use uma versão íntegra e investigue a causa. |
 | A página pede senha | Confira o domínio e o SHA ativo. A leitura é pública. A rota antiga `/entrar` apenas redireciona para um endereço local. |
 | `Catálogo sem autorização de leitura pública` | O leitor rejeitou uma revisão antiga ou mista. Confira os direitos e a ficha de cada título antes de reconstruir o catálogo com o publicador atual. Mantenha o arquivo pessoal separado. |
-| Prontidão em 503 | Confira a permissão de leitura, o arquivo montado, o acesso ao R2 e a validade do catálogo. Compare com `/health/live`. Omitir o segredo de leitura impede a partida. |
+| Prontidão em 503 | Compare com `/health/live`. Confira o volume montado, permissões, apontador e integridade pelo operador. A ausência do volume impede a partida. A indisponibilidade do R2 não afeta a consulta. |
 
 ## Git e SSH
 
@@ -63,6 +63,7 @@ git -C margem-library ls-remote origin refs/heads/main
 | --- | --- |
 | Texto, sumário, metadados ou figura publicados errados | Recupere apenas os caminhos afetados na `main` do acervo. Valide, envie e confira o [catálogo](livros.md#3-restaurar-um-livro). |
 | Código quebrou o site | Identifique o commit do leitor, confirme que desfazê-lo mantém a leitura do catálogo atual e faça uma correção ou reversão revisada em `books`. Execute a [entrega autorizada](entrega-local.md) e confira a revisão no domínio. |
+| Perda dos dados do leitor | [Recupere uma cópia](entrega-local.md#recuperar-uma-versão) no computador, transfira e confirme o ID no novo volume. |
 | Recuperação da aplicação | Restaure a etiqueta da imagem anterior somente após conferir a compatibilidade com o catálogo. Confira as duas [sondas](publicacao.md) e abra um capítulo. |
 | Mudança incompatível de formato | Primeiro recupere um leitor capaz de ler o catálogo que está ativo. Depois alinhe o publicador fixado e a versão do conteúdo. Veja [compatibilidade](desenvolvimento.md#compatibilidade). |
 

@@ -32,12 +32,15 @@ flowchart LR
   A["Git público do leitor"] --> B["Build local da imagem"]
   B --> C["Tucanuvem · Node"]
   D["Acervo privado"] --> E["Publicador autorizado"]
-  E -->|escrita| R[("R2 privado")]
-  N["Navegador"] --> C
-  C -->|leitura| R
+  E -->|backup| R[("R2 privado")]
+  R -->|cópia conferida| E
+  E -->|transferência autorizada| O["Operador na VPS"]
+  O -->|ativação| V[("Volume local")]
+  V -->|somente leitura| C
+  N["Navegador"] --> P["Proxy HTTPS"] --> C
 ```
 
-O servidor verifica hashes, permissões e a versão do catálogo. Após uma entrega do acervo, aguarde o cache de 15 segundos e recarregue a página.
+O servidor verifica hashes, permissões e a versão do catálogo. O leitor da VPS funciona sem o R2. Depois do backup, [ative a cópia verificada](publicacao.md#atualizar-e-reverter) antes de conferir a página.
 
 ## O que um push na main aciona
 
@@ -91,4 +94,4 @@ git push origin main
 git rev-parse --short HEAD
 ```
 
-Com autorização, execute `../books/m publicar-livros` e confira o SHA da entrega, o catálogo e o resultado no leitor. A publicação dos livros é uma operação separada do Actions do site.
+Com autorização, execute `../books/m publicar-livros` e confira o SHA da entrega e a cópia do backup. Após a ativação autorizada na VPS, confira o resultado no leitor. A publicação dos livros é uma operação separada do Actions do site.

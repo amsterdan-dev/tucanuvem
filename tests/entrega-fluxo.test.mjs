@@ -23,6 +23,7 @@ test('o envio de livros revalida a main e para antes de enviar uma revisão supe
     git(dir, 'init', '-q', '-b', 'main')
     git(dir, 'remote', 'add', 'origin', 'https://github.com/caranguejo-mg/' + repo + '.git')
   }
+  writeFileSync(join(site, '.gitignore'), '*.local\n')
   mkdirSync(join(site, 'scripts'))
   for (const path of ['m', 'scripts/projetos.sh', 'scripts/entrega.Dockerfile', 'package.json', 'package-lock.json']) {
     copyFileSync(path, join(site, path))
@@ -36,9 +37,11 @@ test('o envio de livros revalida a main e para antes de enviar uma revisão supe
   writeFileSync(join(library, 'books/csharp/rastro/project/teste'), 'projeto')
   mkdirSync(join(library, 'docs/capas'), {recursive:true})
   writeFileSync(join(library, 'docs/capas/Dockerfile'), 'FROM scratch')
+  writeFileSync(join(library, '.github/precisa-publicar.sh'), 'echo false')
   const content = commit(library)
   mkdirSync(join(root, 'tucanuvem'))
   writeFileSync(join(root, 'tucanuvem', 'livros.env'), 'privado-livros', {mode:0o600})
+  writeFileSync(join(root, 'tucanuvem', 'restaurar.env'), 'privado-leitura', {mode:0o600})
   writeFileSync(join(root, 'git'), `#!/bin/bash
 set -eu
 if [[ " $* " == *" ls-remote "* ]]; then
@@ -55,9 +58,15 @@ set -eu
 case "$*" in
   build*) cat >/dev/null; echo imagem ;;
   *"npm run check") echo validar >>"$LOG" ;;
-  *"entrega.mjs base-livros") [[ $(cat) == privado-livros ]]; printf '%040d %064d\\n' 0 0 ;;
+  *"entrega.mjs base-livros") [[ $(cat) == privado-livros ]]; printf '%040s %064d\\n' "$BASE" 0; exit ;;
+  *"entrega.mjs conferir-base "*) [[ $(cat) == privado-livros ]]; echo conferir >>"$LOG" ;;
+  *"entrega.mjs restaurar "*) [[ $(cat) == privado-leitura ]]; echo restaurar >>"$LOG" ;;
   *"entrega.mjs livros "*) [[ $(cat) == privado-livros && "$*" == *"$CONTENT"* ]]; echo livros >>"$LOG" ;;
+  *) exit 0 ;;
 esac
+for arg; do
+  if [[ "$arg" == *:/saida ]]; then printf '%064d\\n' 1 > "\${arg%:/saida}/VERSAO"; fi
+done
 `, {mode:0o700})
   const log = join(root, 'log')
   const run = (target, extra = {}) => {
@@ -66,13 +75,21 @@ esac
       HOME:root, XDG_CONFIG_HOME:root, PATH:root + ':' + process.env.PATH,
       GIT:execFileSync('sh',['-c','command -v git'], {encoding:'utf8'}).trim(), GIT_ALLOW_PROTOCOL:'file',
       LOG:log,
-      CONTENT:content, STALE:'nao', ...extra,
+      BASE:'0'.repeat(40), CONTENT:content, STALE:'nao', ...extra,
     }
-    return spawnSync('bash', ['m', 'publicar-' + target], {cwd:site, encoding:'utf8', env})
+    const args = target === 'restaurar' ? ['restaurar-livros', '1'.repeat(64)] : ['publicar-' + target]
+    return spawnSync('bash', ['m', ...args], {cwd:site, encoding:'utf8', env})
   }
   let result = run('livros')
   assert.equal(result.status, 0, result.stderr)
   assert.equal(readFileSync(log, 'utf8'), 'validar\nteste rastro\nlivros\n')
+  result = run('livros', {BASE:content})
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(readFileSync(log, 'utf8'), 'validar\nconferir\n')
+  result = run('restaurar')
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(readFileSync(log, 'utf8'), 'restaurar\n')
+  assert.match(result.stdout, /recuperacao-/)
   result = run('livros', {STALE:'sim'})
   assert.match(result.stderr, /diverge da remota/)
   assert.equal(readFileSync(log, 'utf8'), 'validar\nteste rastro\n')

@@ -278,8 +278,8 @@ git status -sb
 
 1. Com autorização de publicação, execute `../books/m publicar-livros` na raiz do acervo. Consulte o [guia local](entrega-local.md) para configurar o ambiente ou fazer apenas o ensaio.
 2. Confira o SHA mostrado, os testes dos projetos selecionados e a confirmação do catálogo e do índice. A seleção inclui qualquer arquivo alterado na pasta de um livro de C# com projeto desde a publicação ativa.
-3. `changed: true` confirma que o catálogo foi trocado. `uploaded` conta arquivos distintos enviados, excluindo o catálogo e o apontador. Uma alteração de metadados pode mudar o catálogo com zero envios de conteúdo. `changed: false` indica catálogo já idêntico. `skipped` no job de publicação significa que esse job nem executou.
-4. Aguarde cerca de 15 segundos, recarregue a Tucanuvem e verifique a página exata. Para livro novo, pesquise o título, confira a categoria, entre no primeiro capítulo e volte. Para uma restauração, confira a versão recuperada e a ausência do erro. Para imagem ou anexo, abra o recurso. Não é necessário republicar o site.
+3. `changed: true` confirma que o catálogo do backup foi trocado. `uploaded` conta arquivos distintos enviados, excluindo o catálogo e o apontador. Uma alteração de metadados pode mudar o catálogo com zero envios de conteúdo. `changed: false` indica catálogo já idêntico. `skipped` no job de publicação significa que esse job nem executou.
+4. Após a [ativação na VPS](publicacao.md#atualizar-e-reverter), recarregue a Tucanuvem e verifique a página exata. Para livro novo, pesquise o título, confira a categoria, entre no primeiro capítulo e volte. Para uma restauração, confira a versão recuperada e a ausência do erro. Para imagem ou anexo, abra o recurso. Não é necessário republicar o site.
 
 Com o GitHub CLI instalado, a alternativa para localizar a execução é esta, ainda em `margem-library`.
 

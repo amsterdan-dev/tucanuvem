@@ -56,7 +56,7 @@ test('o ensaio verifica a busca e o catálogo ativo, inclusive na repetição se
 })
 
 test('os comandos recusam opções inválidas e o workflow público roda isolado', () => {
-  for (const args of [['publicar'], ['publicar-site'], ['publicar-site','--simula'], ['validar','--livro','../outro'], ['publicar-livros','--forcar']]) {
+  for (const args of [['publicar'], ['publicar-site'], ['publicar-site','--simula'], ['validar','--livro','../outro'], ['publicar-livros','--forcar'], ['restaurar-livros','..'], ['restaurar-livros']]) {
     assert.notEqual(spawnSync('bash', ['m', ...args]).status, 0)
   }
   const workflow = readFileSync('.github/workflows/validar-margem.yml', 'utf8')

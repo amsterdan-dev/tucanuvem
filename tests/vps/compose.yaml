@@ -1,14 +1,7 @@
-# Este conjunto de testes não publica portas nem permite acesso externo.
+# O cliente HTTP e o leitor só se enxergam na rede de teste.
 services:
   leitor:
     restart: "no"
-    depends_on:
-      dados:
-        condition: service_healthy
-    environment:
-      NODE_EXTRA_CA_CERTS: /teste.crt
-    volumes:
-      - ${LAB_DIR}/teste.crt:/teste.crt:ro
     healthcheck:
       interval: 2s
       retries: 10
@@ -18,32 +11,9 @@ services:
     pull_policy: never
     user: "${LAB_UID}"
     cap_drop: [ALL]
-    cap_add: [NET_BIND_SERVICE]
     environment:
-      BIBLIOTECA_DIR: /acervo
+      TOTAL: "${TOTAL}"
     volumes:
-      - ${LAB_BOOKS}:/acervo:ro
-      - ${LAB_DIR}:/material:ro
-      - ./src:/fonte/src:ro
-      - ./scripts:/fonte/scripts:ro
-      - ./tests/vps:/fonte/tests/vps:ro
+      - ./tests/vps:/fonte:ro
     working_dir: /tmp
-    command:
-      - bash
-      - -ec
-      - |
-        cp -R /fonte /tmp/teste
-        ln -s /opt/leitor/node_modules /tmp/node_modules
-        exec node /tmp/teste/tests/vps/armazenamento.mjs
-    healthcheck:
-      test: ["CMD", "test", "-e", "/tmp/pronto"]
-      interval: 2s
-      retries: 40
-    networks:
-      default:
-        aliases:
-          - 00000000000000000000000000000000.r2.cloudflarestorage.com
-
-networks:
-  default:
-    internal: true
+    command: ["bash", "-ec", "ln -s /opt/leitor/node_modules /tmp/node_modules && cp /fonte/sondar.mjs /tmp/ && exec sleep infinity"]

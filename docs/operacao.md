@@ -25,11 +25,11 @@ A aplicação é preparada localmente. Confira [a imagem, a chave de leitura e o
 | Atalho | O que conferir |
 | --- | --- |
 | [Visão geral do R2](https://dash.cloudflare.com/) | Selecione a conta que contém `margem-library`. |
-| [Objetos de margem-library](https://dash.cloudflare.com/) | Localize `current.json` na raiz e os prefixos `catalogs/` e `objects/`. Os nomes no R2 são hashes. |
+| [Objetos de margem-library](https://dash.cloudflare.com/) | Abra `backups/v1/` para os novos backups. Preserve os objetos da raiz usados pela hospedagem anterior. Os nomes no R2 são hashes. |
 | [Settings do bucket](https://dash.cloudflare.com/) | `r2.dev` desativado, sem domínios públicos. Se precisar do endpoint S3, copie apenas a origem do endpoint da conta. |
 | [R2 API Tokens](https://dash.cloudflare.com/) | Confira o nome, a permissão e o bucket de cada token antes de qualquer troca. |
 
-Não habilite acesso público nem configure o navegador para falar diretamente com o S3. O servidor confere a autorização do catálogo e assina as requisições ao R2. Não há Worker da Tucanuvem a publicar. Referências oficiais da Cloudflare sobre [credenciais S3 do R2](https://developers.cloudflare.com/r2/api/tokens/) e [acesso público](https://developers.cloudflare.com/r2/buckets/public-buckets/).
+Não habilite acesso público nem configure o navegador para falar diretamente com o S3. O publicador e a ferramenta de recuperação assinam as requisições ao R2 no computador do responsável. Não há Worker da Tucanuvem a publicar. Referências oficiais da Cloudflare sobre [credenciais S3 do R2](https://developers.cloudflare.com/r2/api/tokens/) e [acesso público](https://developers.cloudflare.com/r2/buckets/public-buckets/).
 
 ## Quando publica
 
@@ -38,28 +38,31 @@ Não habilite acesso público nem configure o navegador para falar diretamente c
 | `./m validar` | Testa os dois clones sem acessar produção. |
 | `./m preparar-site` | Compila e testa a imagem local. Não administra o servidor. |
 | `./m publicar-livros --simular` | Gera catálogo e índice em memória. |
-| `./m publicar-livros` | Com autorização, testa os projetos afetados e sincroniza o R2. |
+| `./m publicar-livros` | Com autorização, testa os projetos afetados e cria um backup verificado. |
+| `./m restaurar-livros ID` | Recupera uma versão permitida em pasta local separada. |
 | Execução manual do GitHub | O leitor verifica tipos e testes isolados. Se a contingência privada for habilitada no acervo, `projects` inclui todos os laboratórios e `publicar` na `main` habilita a publicação após os testes. |
 
 ### Caminho do site
 
-A imagem funciona sem o clone do acervo. Ela recebe o arquivo de leitura em tempo de execução. O [ensaio da imagem](publicacao.md) usa uma instância simulada sem acesso externo.
+A imagem funciona sem o clone do acervo. Ela recebe a cópia instalada em `/acervo` somente para leitura. O [ensaio da imagem](publicacao.md) usa uma instância simulada sem acesso externo.
 
 ### Caminho do acervo
 
 O comando local compara o SHA do acervo com `sourceV1` do catálogo ativo, inclusive após uma publicação que falhou. O filtro e a seleção usam os arquivos compartilhados da pasta `.github` do acervo. Sem histórico comum, todos os projetos passam pelos laboratórios. Uma troca do catálogo durante os testes interrompe a entrega.
 
-O [publicador](../scripts/publish.mjs) verifica os objetos pelo hash e ativa o catálogo por escrita condicional. A contingência privada, quando habilitada, usa o publicador da revisão `READER_REVISION` e exige a opção `publicar`. Antes de usar a contingência, confirme a revisão fixa e as permissões de escrita do job **Publicar no R2 privado**.
+O [publicador](../scripts/publish.mjs) verifica os objetos pelo hash e atualiza o catálogo de backup por escrita condicional. A ativação do site é uma etapa separada. A contingência privada, quando habilitada, usa o publicador da revisão `READER_REVISION` e exige a opção `publicar`. Antes de usar a contingência, confirme a revisão fixa e as permissões de escrita do job **Publicar no R2 privado**.
 
 O filtro do acervo dispensa a documentação do repositório. Os capítulos e os sumários em `books/` são conteúdo.
 
 ## Como o R2 guarda os livros
 
+Todas as chaves da tabela começam com **`backups/v1/`**. O cliente limita as operações a esse prefixo. A credencial continua restrita ao bucket, por isso mantenha-a apenas no computador autorizado. A raiz pertence à hospedagem anterior. Para os catálogos e objetos, o envio usa `If-None-Match: *` e uma colisão exige releitura e verificação. Veja as [operações condicionais do R2](https://developers.cloudflare.com/r2/api/s3/api/). Se optar por [retenção protegida](https://developers.cloudflare.com/r2/buckets/bucket-locks/), avalie as obrigações de remoção antes de configurar regras nos dois prefixos imutáveis. Deixe o apontador mutável de fora.
+
 | Chave no bucket | Conteúdo | Por que importa |
 | --- | --- | --- |
-| `objects/<hash>` | Bytes de um Markdown, figura ou anexo | Conteúdos idênticos compartilham o hash SHA-256. |
+| `objects/<hash>` | Bytes de um Markdown, figura, anexo ou índice | Conteúdos idênticos compartilham o hash SHA-256. |
 | `catalogs/<hash>` | Catálogo JSON com livros, edições, capítulos e mapa entre caminhos e hashes | O servidor consegue localizar todos os arquivos de uma versão. O indexador ordena os livros pelo título ao gerar o catálogo. |
-| `current.json` | `id` do catálogo ativo, `previous` da publicação anterior e, quando disponível, `sourceV1` com o commit do acervo | O leitor descobre qual versão abrir. O publicador usa a origem para identificar livros inalterados. A troca de apontador vem por último. |
+| `current.json` | `id` do catálogo ativo, `previous` da publicação anterior e, quando disponível, `sourceV1` com o commit do acervo | O operador identifica o último backup. A versão em uso na VPS está em `dados/active`. O publicador usa a origem para identificar livros inalterados. A troca de apontador vem por último. |
 
 O programa compara com o catálogo **ativo**, sem listar o histórico inteiro do bucket. Restaurar uma versão anterior pode enviar novamente o arquivo restaurado. `uploaded` inclui o índice de busca se ele mudou, mas exclui o catálogo e `current.json`. O publicador não remove automaticamente objetos de versões passadas. Não aplique limpeza por idade a esses prefixos. Um arquivo antigo ainda pode estar no catálogo atual.
 
@@ -69,7 +72,7 @@ Para aproveitar o catálogo, o publicador confere o checkout limpo do acervo e c
 
 Para a busca, o programa reaproveita o índice inteiro quando os caminhos, a ordem e os hashes das páginas continuam iguais. Se um texto mudou, ele confere o SHA-256 do índice anterior antes de reutilizar trechos. Só entram páginas do novo catálogo público. O resultado continua em um único objeto gzip. A mudança de uma página exige recomprimir esse objeto, mas só a página alterada passa novamente pelo interpretador de Markdown.
 
-O publicador lê o ETag forte da versão de `current.json`. Se outro processo o alterar antes da troca, a condição da escrita falha. Isso protege o catálogo em uso. Não force a gravação. O [guia de diagnóstico](diagnostico.md) explica como retomar o fluxo.
+Na primeira gravação, o publicador exige ausência do apontador. Nas próximas, lê o ETag forte da versão de `current.json`. Se outro processo o alterar antes da troca, a condição da escrita falha. Isso protege o catálogo em uso. Não force a gravação. O [guia de diagnóstico](diagnostico.md) explica como retomar o fluxo.
 
 ## Quem tem acesso a quê
 
@@ -77,7 +80,7 @@ O publicador lê o ETag forte da versão de `current.json`. Se outro processo o 
 
 | Acesso | Local de configuração | Finalidade |
 | --- | --- | --- |
-| Leitura do R2 | Arquivo `r2_leitura` montado como segredo no contêiner | Somente leitura de objetos no bucket autorizado. |
+| Leitura do R2 | `restaurar.env` no computador do responsável | Somente leitura de objetos no bucket autorizado. |
 | Publicação de livros | [Arquivo do operador](entrega-local.md) | `livros.env` fica fora do Git e da imagem. |
 | Escrita do R2 pelo Actions | `tucanuvem-library` → Actions → Variables `R2_ENDPOINT` e `R2_BUCKET`. Secrets `R2_ACCESS_KEY_ID` e `R2_SECRET_ACCESS_KEY` | `margem-github-publisher`, **Object Read & Write**, só no mesmo bucket |
 | Verificar o site no Actions | Somente o repositório público, com `contents: read` | Tipos e dados fictícios, sem acesso ao acervo ou ao armazenamento |
@@ -100,7 +103,7 @@ Em janela anônima, abra um livro publicado e confira também a recusa de URLs d
 
 1. Identifique qual consumidor precisa da troca na tabela. Confirme se há outros consumidores antes de aposentar uma credencial. Verifique permissões e validade em [R2 API Tokens](https://dash.cloudflare.com/).
 2. Se a troca estiver autorizada, crie uma credencial substituta limitada ao bucket e à função correta. Guarde o **Access Key ID** e a **Secret Access Key** diretamente em local seguro na criação. [A Cloudflare só mostra o segredo nessa etapa](https://developers.cloudflare.com/r2/api/tokens/). Não confunda esse par com um token genérico da API.
-3. **Leitura** — atualize o arquivo do leitor e recrie o contêiner em uma janela autorizada. Valide catálogo, capítulo, figura e download após o cache. Se falhar, restaure a configuração anterior.
+3. **Leitura** — atualize `restaurar.env` e ensaie uma recuperação autorizada. Preserve qualquer acesso independente da hospedagem anterior. A VPS dispensa essa chave.
 4. **Escrita** — pause as entregas durante a troca. Atualize `livros.env` e, se aplicável, os dois secrets da contingência no GitHub do acervo. Na primeira configuração, defina a variável `R2_BUCKET` por último. Faça uma execução manual para conferir acesso. `changed: false` testa leitura e comparação. Para confirmar **escrita**, use uma alteração de conteúdo autorizada com verificação de ida e volta, conforme o [procedimento de teste](agentes.md#teste-reversível).
 5. Só retire a credencial antiga após confirmar todos os usos, validar a nova e ter autorização para revogar. Preserve o outro par. Nenhum valor real precisa passar por um agente.
 

@@ -10,6 +10,7 @@
 !scripts/
 !scripts/start.mjs
 !scripts/health.mjs
+!scripts/volume.mjs
 **/.env*
 **/.npmrc
 **/*.pem

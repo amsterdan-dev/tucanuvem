@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
-import { once } from 'node:events'
 import { mkdir, mkdtemp, writeFile, rm } from 'node:fs/promises'
-import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { setTimeout as wait } from 'node:timers/promises'
 import test from 'node:test'
 
-import { publish } from '../scripts/publish.mjs'
+import { activate } from '../scripts/volume.mjs'
+import { exportEdition } from '../scripts/entrega.mjs'
+import { readBackup, publish } from '../scripts/publish.mjs'
 import { buildCatalog, digest } from '../src/library/catalog.server.ts'
 import { get, start, search } from './support/server.mjs'
 
@@ -62,18 +61,15 @@ test('publica só alterações e troca a edição no mesmo servidor após a vali
   assert.equal(original.uploaded, 3) // sumário, capítulo e índice de busca
   assert.equal((await publish(store, root)).changed, false)
 
-  const server = createServer((req, res) => {
-    if (!req.headers.authorization?.startsWith('AWS4-HMAC-SHA256 ')) return res.writeHead(403).end()
-    const data = objects.get(req.url.slice('/test/'.length))
-    res.writeHead(data ? 200 : 404).end(data)
-  })
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  t.after(() => server.close())
+  const rootVolume = join(root, 'volume')
+  await mkdir(rootVolume)
+  const install = async (id, expected) => {
+    const dir = join(root, id)
+    await exportEdition(dir, id, await readBackup(store, id))
+    return activate(rootVolume, dir, id, expected)
+  }
   const base = await start(t, {
-    R2_ENDPOINT: 'http://127.0.0.1:' + server.address().port,
-    R2_BUCKET: 'test', R2_ACCESS_KEY_ID: 'test', R2_SECRET_ACCESS_KEY: 'test',
-    BIBLIOTECA_DIR: join(root, 'ausente'),
+    TUCANUVEM_STORAGE: 'volume', TUCANUVEM_VOLUME: rootVolume, BIBLIOTECA_DIR: join(root, 'ausente'),
   })
   const route = '/livros/teste-1-edicao-2026/pt-br/01'
   // Um apontador restaurado por engano não deve reabrir o catálogo antigo.
@@ -81,18 +77,21 @@ test('publica só alterações e troca a edição no mesmo servidor após a vali
   delete legacy.books[0].access
   const raw = Buffer.from(JSON.stringify(legacy))
   objects.set('catalogs/' + digest(raw), raw)
-  const active = objects.get('current.json')
-  objects.set('current.json', Buffer.from(JSON.stringify({ id: digest(raw) })))
+  await assert.rejects(readBackup(store, digest(raw)), /autorização/)
+  await mkdir(join(rootVolume, 'catalogs'))
+  await writeFile(join(rootVolume, 'catalogs', digest(raw)), raw)
+  await writeFile(join(rootVolume, 'active'), digest(raw) + '\n')
   const refused = await get(base, route)
   assert(refused.status >= 400)
   assert.doesNotMatch(await refused.text(), /Primeira versão/)
-  objects.set('current.json', active)
+  await install(original.id, digest(raw))
   const page = async () => (await get(base, route)).text()
   assert.match(await page(), /Primeira versão/)
   const searchKey = 'objects/' + JSON.parse(objects.get('catalogs/' + original.id)).passagesV1
   const savedIndex = objects.get(searchKey)
   objects.set(searchKey, Buffer.from('divergente'))
-  assert.doesNotMatch(await search(base, 'versao'), /Primeira versão/)
+  await assert.rejects(readBackup(store, original.id), /divergente/)
+  assert.match(await search(base, 'versao'), /Primeira versão/)
   objects.set(searchKey, savedIndex)
   assert.match(await search(base, 'versao'), /Primeira versão/)
   assert.doesNotMatch(await search(base, 'projeto'), /fora do bucket/)
@@ -113,9 +112,23 @@ test('publica só alterações e troca a edição no mesmo servidor após a vali
   const release = await publish(store, root)
   assert.equal(release.uploaded, 2) // capítulo e novo índice
   assert.equal(JSON.parse(objects.get('current.json')).previous, original.id)
-  await wait(15_100)
+  assert.match(await page(), /Primeira versão/)
+  const changed = await install(release.id, original.id)
+  assert.equal(changed.gravados, 3) // capítulo, índice e catálogo
   assert.match(await page(), /Segunda versão/)
   const updated = await search(base, 'versao')
   assert.match(updated, /Segunda versão/)
   assert.doesNotMatch(updated, /Primeira versão/)
+
+  // A retirada deve atingir inclusive o índice já em memória, sem reinício nem TTL.
+  const replacement = join(root, 'csharp', 'outro')
+  await mkdir(join(replacement, 'pt-br'), { recursive: true })
+  await writeFile(join(replacement, 'book.json'), JSON.stringify({ name: 'Outro', edition: '1ª edição', publication: '2026', access: 'public' }))
+  await writeFile(join(replacement, 'pt-br/Sumário.md'), '# Outro')
+  await writeFile(join(replacement, 'pt-br/01.md'), '# Uma página nova')
+  await writeFile(join(dir, 'book.json'), JSON.stringify({ access: 'draft' }))
+  const withdrawn = await publish(store, root)
+  await install(withdrawn.id, release.id)
+  assert.equal((await get(base, route)).status, 404)
+  assert.doesNotMatch(await search(base, 'versao'), /Segunda versão/)
 })

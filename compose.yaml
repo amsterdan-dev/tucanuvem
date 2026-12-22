@@ -15,14 +15,37 @@ services:
     environment:
       NODE_OPTIONS: --max-old-space-size=640
     expose: ["3000"]
-    secrets:
-      - r2_leitura
+    memswap_limit: 1g
+    volumes:
+      - type: bind
+        source: ${TUCANUVEM_DADOS:-./dados}
+        target: /acervo
+        read_only: true
+        bind:
+          create_host_path: false
     logging:
       driver: local
       options:
         max-size: 10m
         max-file: "3"
 
-secrets:
-  r2_leitura:
-    file: ${TUCANUVEM_R2_FILE:?Informe o caminho do arquivo de leitura do R2}
+  operador:
+    profiles: [operacao]
+    image: ${TUCANUVEM_IMAGE:-tucanuvem:local}
+    pull_policy: never
+    entrypoint: ["node", "operacao/scripts/volume.mjs"]
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1g
+    volumes:
+      - type: bind
+        source: ${TUCANUVEM_DADOS:-./dados}
+        target: /acervo
+        bind:
+          create_host_path: false
+
+networks:
+  default:
+    internal: true

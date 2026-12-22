@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs'
-import { publish } from './publish.mjs'
-import { digest, localRoot } from '../src/library/catalog.server.ts'
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { backup, emptyTag, readBackup } from './publish.mjs'
+import { saveEdition } from './volume.mjs'
+import { disk, loadEdition } from '../src/library/volume.server.ts'
+import { buildCatalog, digest, localRoot } from '../src/library/catalog.server.ts'
 import { bucket, checkedBytes, publishedCatalog } from '../src/library/r2.server.ts'
 
 const sha = /^[a-f0-9]{40}$/
@@ -27,8 +31,12 @@ export function credentials(input) {
   return values
 }
 
-export async function currentRelease(store) {
+export async function currentRelease(store, allowEmpty = false) {
   const response = await store('current.json', { headers: { 'accept-encoding': 'identity' } })
+  if (allowEmpty && response.status === 404) {
+    await response.body?.cancel()
+    return { source: '0'.repeat(40), tag: emptyTag }
+  }
   const tag = response.headers.get('etag')
   if (!response.ok || !tag || tag.startsWith('W/')) {
     await response.body?.cancel()
@@ -46,13 +54,35 @@ export async function confirmCatalog(store, id) {
   return catalog.books.length
 }
 
-export async function simulateBooks(root) {
+export async function exportEdition(out, id, edition) {
+  await saveEdition(out, id, edition)
+  await loadEdition(disk(out), id)
+  await writeFile(join(out, 'VERSAO'), id + '\n', {flag: 'wx'})
+}
+
+// Recuperação é uma cópia nova e isolada. Uma autorização antiga não basta.
+export async function restore(store, id, root, out) {
+  const approved = await buildCatalog(root)
+  const edition = await readBackup(store, id)
+  for (const book of edition.catalog.books) {
+    const now = approved.books.find(entry => entry.summary.id === book.summary.id)
+    if (!now || Object.values(book.editions).some(({ language, folder }) => now.editions[language]?.folder !== folder)) {
+      throw new Error('Obra ou edição sem autorização atual')
+    }
+  }
+  if (Object.keys(edition.catalog.files).some(file => !Object.hasOwn(approved.files, file))) {
+    throw new Error('O backup contém arquivos retirados do acervo')
+  }
+  await exportEdition(out, id, edition)
+}
+
+export async function simulateBooks(root, out) {
   const files = new Map()
   const store = async (key, options) => {
     const bytes = files.get(key)
     const etag = bytes && '"' + digest(bytes) + '"'
     if (options?.method === 'PUT') {
-      if (key === 'current.json' && (bytes ? options.headers['if-match'] !== etag : options.headers['if-none-match'] !== '*')) {
+      if (bytes ? options.headers['if-match'] !== etag : options.headers['if-none-match'] !== '*') {
         return new Response(null, { status: 412 })
       }
       files.set(key, Buffer.from(options.body))
@@ -60,27 +90,45 @@ export async function simulateBooks(root) {
     }
     return bytes ? new Response(bytes, { headers: { etag } }) : new Response(null, { status: 404 })
   }
-  const first = await publish(store, root)
+  const first = await backup(store, root, undefined, (await currentRelease(store, true)).tag)
+  if (out) await restore(store, first.id, root, out)
   const count = await confirmCatalog(store, first.id)
-  const again = await publish(store, root, undefined, (await currentRelease(store)).tag)
+  const again = await backup(store, root, undefined, (await currentRelease(store)).tag)
   if (again.changed || again.uploaded || again.indexed || again.id !== first.id) throw new Error('Repetição divergente.')
   console.log('Ensaio em memória concluído.', count, count === 1 ? 'livro.' : 'livros.', first.indexed, 'páginas. Segunda passagem sem envios.')
 }
 
 async function main([action, revision, base]) {
   const input = () => readFileSync(0, 'utf8')
-  if (action === 'simular-livros') return simulateBooks(localRoot())
+  const out = '/saida'
+  if (action === 'simular-livros') return simulateBooks(localRoot(), out)
+  if (action === 'conferir-base') {
+    Object.assign(process.env, credentials(input()))
+    const store = bucket()
+    const { id, tag } = await currentRelease(store)
+    if (revision !== tag) throw new Error('O backup mudou durante a validação.')
+    await restore(store, id, localRoot(), out)
+    await confirmCatalog(store, id)
+    console.log('Backup conferido. Nenhuma gravação no R2.', id)
+    return
+  }
+  if (action === 'restaurar') {
+    Object.assign(process.env, credentials(input()))
+    await restore(bucket(), revision, localRoot(), out)
+    console.log('Cópia recuperada e conferida.', revision)
+    return
+  }
   if (action === 'base-livros' || action === 'livros') {
     Object.assign(process.env, credentials(input()))
     const store = bucket()
     if (action === 'base-livros') {
-      const { source, tag } = await currentRelease(store)
+      const { source, tag } = await currentRelease(store, true)
       return console.log(source, tag)
     }
     if (!sha.test(revision) || !hash.test(base)) throw new Error('Revisão ou base inválida.')
-    const result = await publish(store, localRoot(), revision, base)
+    const result = await backup(store, localRoot(), revision, base, (id, edition) => exportEdition(out, id, edition))
     const count = await confirmCatalog(store, result.id)
-    console.log('Catálogo e índice confirmados no R2.', count, 'livros.', result)
+    console.log('Backup conferido no R2. A VPS permanece inalterada.', count, 'livros.', result)
     return
   }
   throw new Error('Operação desconhecida.')
