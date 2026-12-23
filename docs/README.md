@@ -52,7 +52,7 @@ Os comandos desta tabela são lembretes para usar na pasta `margem-library`, com
 
 | Quero | Comandos principais |
 | --- | --- |
-| [Adicionar](livros.md#1-adicionar-um-livro) | `mkdir -p books/go/filas-em-go/pt-br`. Prepare `book.json`, `Sumário.md` e um capítulo. Use `git add --` com os três caminhos do exemplo. O livro entra no catálogo por título. |
+| [Adicionar](livros.md#1-adicionar-um-livro) | `mkdir -p books/go/filas-em-go/pt-br`. Prepare `book.json`, `Sumário.md` e um capítulo. Use `git add --` com os três caminhos do exemplo. [Atualize a ordem de leitura](livros.md#ordem-de-leitura) no leitor. |
 | [Atualizar](livros.md#2-atualizar-um-livro) | Defina `arquivo='books/csharp/mymeetings/pt-br/Sumário.md'`, edite com `nano "$arquivo"` e confira `git diff -- "$arquivo"` antes de `git add -- "$arquivo"`. |
 | [Restaurar](livros.md#3-restaurar-um-livro) | Defina `arquivo` como acima. Consulte `git log --follow --oneline -- "$arquivo"` e `git show "SHA_BOM:$arquivo"`. Após confirmar o conteúdo, use `git restore --source=SHA_BOM --staged --worktree -- "$arquivo"`. O guia explica como recuperar o livro inteiro. |
 | [Validar e publicar](livros.md#4-validar-e-publicar) | Confira `git diff --cached` e execute `npm --prefix ../tucanuvem run check`. Se passar, use `git commit -m "Descreva a mudança"` e `git push origin main`. Com autorização, prepare o pacote com `../tucanuvem/m publicar-livros` e siga a [ativação](publicacao.md#atualizar-e-reverter). |

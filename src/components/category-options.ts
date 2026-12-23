@@ -2,6 +2,7 @@ import { categories, categoriesFor, type Category } from '../library/categories.
 import { collections, searchKey, type BookSummary } from '../library/model.ts'
 import type { CatalogSearch } from './catalog-filters'
 import { fauna, type IllustratedProject } from './fauna.ts'
+import { readingPosition } from './reading-order.ts'
 
 export type Filter = Category | 'favoritos' | 'lendo' | 'todas'
 export interface CategoryOption {
@@ -32,8 +33,10 @@ export function categoryOptions(books: BookSummary[], search: CatalogSearch,
     ].join(' '))
     return words.every(word => fields.includes(word))
   })
-  if (search.ordem === 'recentes') matches.sort((a, b) => b.publication.localeCompare(a.publication))
-  if (search.ordem === 'projeto') matches.sort((a, b) => (a.project || a.title).localeCompare(b.project || b.title, 'pt-BR'))
+  // The catalog arrives in title order. Stable sorts preserve it for ties.
+  if (!search.ordem) matches.sort((a, b) => readingPosition(a) - readingPosition(b))
+  else if (search.ordem === 'recentes') matches.sort((a, b) => b.publication.localeCompare(a.publication))
+  else if (search.ordem === 'projeto') matches.sort((a, b) => (a.project || a.title).localeCompare(b.project || b.title, 'pt-BR'))
   const options: CategoryOption[] = [
     { key: 'todas', label: 'Todas', books: matches, color: '#a487ff' },
     { key: 'favoritos', label: 'Favoritos', books: matches.filter(book => favorite(book.id)), color: '#ff6f9c' },

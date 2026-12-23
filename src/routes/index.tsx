@@ -14,7 +14,7 @@ export const Route = createFileRoute('/')({
       lendo: lendo || undefined,
       favoritos: !categoria && !colecao && !lendo && (raw.favoritos === true || raw.salvos === true) || undefined,
       salvos: undefined, // Migrate existing links to the favorites filter.
-      ordem: raw.ordem === 'recentes' || raw.ordem === 'projeto' ? raw.ordem : undefined,
+      ordem: raw.ordem === 'alfabetica' || raw.ordem === 'recentes' || raw.ordem === 'projeto' ? raw.ordem : undefined,
       lista: undefined, // Strip the retired layout flag from bookmarked URLs.
       q: typeof raw.q === 'string' ? raw.q.slice(0, 120) : undefined,
       categoria,

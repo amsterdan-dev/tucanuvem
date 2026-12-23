@@ -108,11 +108,18 @@ Registre o resultado antes de confirmar o processamento.
 
 Em Markdown, `#` inicia um título, `##` uma seção e `[texto](destino)` cria um link. No **destino** de um link escreva `%20` para espaço e `%C3%A1` para `á`. No **nome do arquivo no disco** use o espaço e o acento normais. Para apontar a uma seção, acrescente `#confirmar-a-entrega` ao destino do capítulo.
 
+### Ordem de leitura
+
+A [sequência recomendada](ordem-de-leitura.md) é a ordem padrão da estante. Atualize a lista sempre que um livro entrar no catálogo. O sumário de cada edição continua organizando os capítulos.
+
+1. Identifique quais conhecimentos a apresentação do livro pressupõe e quais obras ensinam esses assuntos. Posicione o livro depois delas e antes das que se apoiam nele. A data de publicação não determina a posição.
+2. No leitor, edite [reading-order.ts](../src/components/reading-order.ts). Insira o valor exato de `project` de `book.json` uma única vez na etapa escolhida. Uma tradução da mesma obra mantém a posição. Se o projeto mudar de nome, atualize a chave. Ao retirar ou restaurar uma obra, retire ou recoloque a chave.
+3. Com as fichas públicas autorizadas no acervo vizinho, rode `node scripts/reading-order.mjs` na raiz de `tucanuvem`. O [gerador](../scripts/reading-order.mjs) refaz os números, títulos e links. Gere o guia novamente se mudar o título ou o endereço de uma edição. Mantenha os rascunhos privados.
+4. Execute `npm run check`. A verificação compara o guia com o catálogo público e rejeita projetos ausentes, repetidos ou sem posição. Confira a primeira página e uma categoria. Inclua a lista e o guia gerado na revisão do leitor e coordene a publicação com a do acervo.
+
 ### Selecionar os arquivos
 
 Confira o cartão em [cópia descartável](primeiros-passos.md#ensaio-local), com `public` somente na cópia. No original, mantenha `draft` local até a entrega autorizada e revisada. Só então troque para `public` e selecione os arquivos.
-
-O catálogo encontra o livro pela pasta e o exibe em ordem alfabética pelo título. O sumário de cada edição organiza seus capítulos.
 
 ```sh
 git add -- "$livro/book.json" "$livro/pt-br/Sumário.md" \

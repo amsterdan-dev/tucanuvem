@@ -46,6 +46,10 @@ Imagine alguém abrindo um link direto para um capítulo.
 
 ### Estante e leitura
 
+A estante abre em **Ordem de leitura**. A [sequência por projeto](../src/components/reading-order.ts) é aplicada antes de separar os resultados por assunto, Favoritos e Lendo. A busca da estante preserva essa ordem. O catálogo interno continua em ordem alfabética para desempates e para `?ordem=alfabetica`. As outras opções usam `?ordem=recentes` e `?ordem=projeto`. Ao voltar à ordem de leitura, a URL perde apenas o parâmetro `ordem`.
+
+Para cada livro novo, [atualize a lista e o guia](livros.md#ordem-de-leitura). Durante uma troca de versões entre o leitor e o acervo, livros ainda sem posição aparecem ao fim da lista, em ordem alfabética.
+
 O [catálogo](../src/components/catalog.tsx) consulta [fauna.ts](../src/components/fauna.ts) para incluir os animais na busca e dar a cada livro uma cor. Consulte `../margem-library/docs/capas/colecao.json` no acervo para obter o projeto, o animal e a cor medida no WebP. Ao incluir uma espécie, confira o nome e a cor na ficha da capa no acervo. Valide a busca pelo animal com e sem acentos, abra o livro e confira se a mesma cor acompanha o céu e os morros no sumário e nos capítulos. As imagens continuam no acervo.
 
 As [categorias da estante](../src/library/categories.ts) agrupam projetos por assunto. Um projeto pode participar de várias categorias. Ao adicionar um livro, confira os assuntos da ficha e atribua as categorias no leitor. Um projeto sem classificação usa a coleção de origem. O filtro `categoria` tem prioridade sobre o antigo `colecao`, que ainda aceita endereços da coleção completa.

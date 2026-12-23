@@ -11,7 +11,7 @@ import { usePreferences } from './preferences'
 export interface CatalogSearch {
   favoritos?: boolean
   lendo?: boolean
-  ordem?: 'recentes' | 'projeto'
+  ordem?: 'alfabetica' | 'recentes' | 'projeto'
   q?: string
   categoria?: Category
   colecao?: Collection

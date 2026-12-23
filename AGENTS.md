@@ -17,6 +17,8 @@ Para a identidade, o movimento e a entrega abra [as skills locais](.agents/skill
 
 ## Escolha o destino
 
+**Ordem de leitura.** A [lista de todos os livros públicos](docs/ordem-de-leitura.md) define a ordem padrão da estante. A cada livro novo, inclua o `project` da ficha em [reading-order.ts](src/components/reading-order.ts) na posição pedagógica adequada. Siga [o procedimento de atualização](docs/livros.md#ordem-de-leitura), gere o guia com `node scripts/reading-order.mjs` e execute `npm run check`. Revise a lista também ao retirar, restaurar ou renomear uma obra. Mantenha rascunhos fora do leitor público.
+
 Para retomar a metodologia da Tucanuvem a partir do leitor, abra `../margem-library/docs/metodologia/plano.md`. O plano reúne as nove etapas, o histórico, as evidências da auditoria e a próxima ação. Atualize o progresso no acervo.
 
 Para criar ou revisar livros, leia também [o padrão didático](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/docs/didatica.md) e [a validação dos projetos](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/docs/validacao.md) em `../margem-library/docs/`. O arquivo [colecao-dotnet.md](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/docs/colecao-dotnet.md) preserva os volumes 12 a 24. Priorize a didática e a profundidade em todas as disciplinas.

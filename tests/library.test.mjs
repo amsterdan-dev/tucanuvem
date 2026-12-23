@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { parse } from 'parse5'
 
+import { readingGuide } from '../scripts/reading-order.mjs'
 import { categoryOptions, nextPosition, pageSize } from '../src/components/category-options.ts'
 import { orbitFrame } from '../src/components/orbit-motion.ts'
 import { fauna } from '../src/components/fauna.ts'
@@ -97,6 +98,12 @@ async function checkInBatches(items, check, failures) {
     }))
   }
 }
+
+test('cada livro público tem uma posição única e o guia de leitura está atualizado', async () => {
+  const expected = await readingGuide()
+  assert.equal(await readFile('docs/ordem-de-leitura.md', 'utf8'), expected,
+    'Atualize a lista em src/components/reading-order.ts e rode node scripts/reading-order.mjs')
+})
 
 test('a espécie da cena coincide com a ficha editorial quando o clone está disponível', t => {
   const dir = library
@@ -227,6 +234,10 @@ test('a órbita e o índice contam a busca por categoria, favoritos e livros com
   assert.equal(matching.find(o => o.key === 'apis').cover, '/Pauta.webp')
   assert.deepEqual(byProject({ q: 'c# perereca-de-olhos-vermelhos' })[0].books, [books[0]])
   assert.equal(byProject({ categoria: 'go' }).find(o => o.key === 'go').books.length, 0)
+  const personal = categoryOptions(books, {}, () => true, id => id !== '1')
+  assert.deepEqual(personal[1].books.map(b => b.project), ['Circula', 'Pauta', 'Expedição'])
+  assert.deepEqual(personal[2].books.map(b => b.project), ['Circula', 'Pauta'])
+  assert.deepEqual(books.map(b => b.project), ['Pauta', 'Expedição', 'Circula'])
 })
 
 test('a órbita se recolhe no centro e no diâmetro do ícone em telas largas e estreitas', () => {
@@ -266,7 +277,7 @@ test('uma coleção e um idioma ainda oferecem categorias, com livros em vários
     const dir = join(root, 'csharp', project)
     await mkdir(join(dir, 'pt-br'), { recursive: true })
     await writeFile(join(dir, 'book.json'), JSON.stringify({
-      name: project, project, access: 'public', edition: '1ª edição', publication: '2026',
+      name: project, project, access: 'public', edition: '1ª edição', publication: project === 'Novo' ? '2026' : '2025',
     }))
     await writeFile(join(dir, 'pt-br', summary), '# ' + project + '\n\n[Início](01.md)')
     await writeFile(join(dir, 'pt-br', '01.md'), '# Início\n\nTexto.')
@@ -291,7 +302,12 @@ test('uma coleção e um idioma ainda oferecem categorias, com livros em vários
     const controls = [...elements(heading)].filter(node => order.some(name => hasClass(node, name)))
     assert.equal(controls.length, order.length)
     order.forEach((name, i) => assert(hasClass(controls[i], name), name))
-    const [trigger, search] = controls
+    const [trigger, search, sorting] = controls
+    const sortOptions = [...elements(sorting)].filter(node => node.tagName === 'option')
+    assert.deepEqual(sortOptions.map(node => node.childNodes[0].value),
+      ['Ordem de leitura', 'Ordem alfabética', 'Mais recentes', 'Por projeto'])
+    assert.deepEqual(sortOptions.filter(node => attr(node, 'selected') !== undefined).map(node => attr(node, 'value')),
+      [new URLSearchParams(query).get('ordem') ?? ''])
     assert.equal(attr(trigger, 'aria-haspopup'), 'dialog')
     assert.equal(attr(trigger, 'aria-expanded'), 'false')
     const dialog = nodes.find(node => attr(node, 'id') === attr(trigger, 'aria-controls'))
@@ -337,13 +353,16 @@ test('uma coleção e um idioma ainda oferecem categorias, com livros em vários
       return title.childNodes.map(n => n.value ?? '').join('').trim()
     })
   }
-  assert.deepEqual(await shelf(''), ['Expedição', 'Novo', 'Pauta'])
-  assert.deepEqual(await shelf('?categoria=apis'), ['Expedição', 'Pauta'])
+  assert.deepEqual(await shelf(''), ['Pauta', 'Expedição', 'Novo'])
+  assert.deepEqual(await shelf('?ordem=alfabetica'), ['Expedição', 'Novo', 'Pauta'])
+  assert.deepEqual(await shelf('?ordem=recentes'), ['Novo', 'Expedição', 'Pauta'])
+  assert.deepEqual(await shelf('?categoria=apis'), ['Pauta', 'Expedição'])
+  assert.deepEqual(await shelf('?categoria=apis&ordem=alfabetica'), ['Expedição', 'Pauta'])
   assert.deepEqual(await shelf('?categoria=testes'), ['Expedição'])
   assert.deepEqual(await shelf('?categoria=apis&q=pauta'), ['Pauta'])
   assert.deepEqual(await shelf('?categoria=testes&q=pauta'), [])
   assert.deepEqual(await shelf('?categoria=csharp'), ['Novo'])
-  assert.deepEqual(await shelf('?colecao=csharp'), ['Expedição', 'Novo', 'Pauta'])
+  assert.deepEqual(await shelf('?colecao=csharp'), ['Pauta', 'Expedição', 'Novo'])
   // The server knows the selected filters, but only the browser knows personal lists.
   assert.deepEqual(await shelf('?favoritos=true'), [])
   assert.deepEqual(await shelf('?lendo=true'), [])

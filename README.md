@@ -4,6 +4,8 @@ A Tucanuvem é uma biblioteca pública feita com TanStack Start, SolidJS e TypeS
 
 Veja [como manter a identidade, os créditos e as páginas públicas](docs/direitos.md).
 
+**[Ordem de leitura](docs/ordem-de-leitura.md).** A biblioteca abre na sequência recomendada, dos fundamentos aos sistemas distribuídos. Sempre que um livro entrar no catálogo, [atualize a sequência e gere o guia](docs/livros.md#ordem-de-leitura) antes da publicação.
+
 **Publicação explícita.** Revise autoria, licenças e cada arquivo antes de definir `"access": "public"` na ficha. Os rascunhos devem permanecer locais com `"access": "draft"`. O leitor recusa catálogos antigos sem autorização. Mantenha privados o histórico do acervo e os pacotes de entrega.
 
 **Para editar um livro, trabalhe em `tucanuvem-library`.** O GitHub guarda as revisões. No leitor, execute `./m validar` com Docker. Confira [como ensaiar e publicar pelo computador](docs/entrega-local.md). Push e pull request não solicitam publicação nos workflows atuais.

@@ -1,5 +1,5 @@
 import { Button } from '@kobalte/core/button'
-import { ArrowDownAZ, Bookmark, Heart, ChevronDown, SearchX } from 'lucide-solid'
+import { Bookmark, ChevronDown, Heart, ListOrdered, SearchX } from 'lucide-solid'
 import { spring } from 'motion'
 import { createMemo, For, Show } from 'solid-js'
 import { categories } from '../library/categories'
@@ -75,10 +75,11 @@ export function Catalog(props: { books: BookSummary[]; search: CatalogSearch; up
           <CategoryPicker options={options()} selected={selected()} choose={choose} />
           <CatalogSearchField value={props.search} change={props.update} enterResults={keyboard.enter} />
           <label class="sorting">
-            <ArrowDownAZ size={18} aria-hidden="true" />
+            <ListOrdered size={18} aria-hidden="true" />
             <select aria-label="Ordenar livros"
               onChange={event => props.update({ordem: (event.currentTarget.value || undefined) as CatalogSearch['ordem']})}>
-              <option value="" selected={!props.search.ordem}>Ordem alfabética</option>
+              <option value="" selected={!props.search.ordem}>Ordem de leitura</option>
+              <option value="alfabetica" selected={props.search.ordem === 'alfabetica'}>Ordem alfabética</option>
               <option value="recentes" selected={props.search.ordem === 'recentes'}>Mais recentes</option>
               <option value="projeto" selected={props.search.ordem === 'projeto'}>Por projeto</option>
             </select>
