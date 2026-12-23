@@ -9,7 +9,8 @@ import { plainKey } from './keyboard'
 import { usePreferences } from './preferences'
 
 export interface CatalogSearch {
-  salvos?: boolean
+  favoritos?: boolean
+  lendo?: boolean
   ordem?: 'recentes' | 'projeto'
   q?: string
   categoria?: Category

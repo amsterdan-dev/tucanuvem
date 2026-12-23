@@ -1,5 +1,6 @@
 import { createContext, createEffect, createSignal, onCleanup, onMount, useContext, type ParentProps } from 'solid-js'
 import { createForestAudio, type ForestState } from './forest-audio'
+import { readProgress, toggleProgress, type ReadingPlace } from './reading-state'
 
 const storage = {
   get(key: string) {
@@ -17,8 +18,10 @@ export const restorePreferencesScript = `
     if (localStorage.getItem('margem-sound') === 'off') document.documentElement.dataset.muted = '';
     const [, route, book] = location.pathname.split('/');
     if (route === 'livros' && book) {
-      const saved = JSON.parse(localStorage.getItem('margem-shelf') || '[]');
-      if (Array.isArray(saved) && saved.includes(book)) document.documentElement.dataset.readerSaved = '';
+      const favorites = JSON.parse(localStorage.getItem('margem-shelf') || '[]');
+      if (Array.isArray(favorites) && favorites.includes(book)) document.documentElement.dataset.readerFavorite = '';
+      const reading = JSON.parse(localStorage.getItem('margem-reading') || '{}');
+      if (reading?.[book]?.completed === true) document.documentElement.dataset.readerCompleted = '';
     }
   } catch {}
 `
@@ -30,6 +33,7 @@ function preferences() {
   const [soundState, setSoundState] = createSignal<ForestState>('off')
   const [reduced, setReduced] = createSignal(false)
   const [shelf, setShelf] = createSignal<string[]>([])
+  const [progress, setProgress] = createSignal(readProgress(null))
   const [searchShortcut, setSearchShortcut] = createSignal(true)
   const [ready, setReady] = createSignal(false)
 
@@ -54,6 +58,7 @@ function preferences() {
     }
     function syncStorage(event: StorageEvent) {
       if (event.key === 'margem-shelf' || !event.key) restoreBooks()
+      if (event.key === 'margem-reading' || !event.key) setProgress(readProgress(storage.get('reading')))
       if (event.key === 'margem-sound' || !event.key) applySound(storage.get('sound') !== 'off')
     }
     setLight(document.documentElement.dataset.theme === 'light')
@@ -62,8 +67,10 @@ function preferences() {
     createEffect(() => forest.set(sound(), light()))
     setSearchShortcut(storage.get('search-shortcut') !== 'off')
     restoreBooks()
-    // The reactive bookmark takes over from the initial local preference.
-    delete document.documentElement.dataset.readerSaved
+    setProgress(readProgress(storage.get('reading')))
+    // The reactive controls take over from the initial local preferences.
+    delete document.documentElement.dataset.readerFavorite
+    delete document.documentElement.dataset.readerCompleted
     sync()
     media.addEventListener('change', sync)
     window.addEventListener('storage', syncStorage)
@@ -102,8 +109,13 @@ function preferences() {
       document.documentElement.toggleAttribute('data-paused', !enabled)
       storage.set('motion', enabled ? 'on' : 'off')
     },
-    saved: (id: string) => shelf().includes(id),
-    importSaved(ids: string[]) {
+    favorite: (id: string) => shelf().includes(id),
+    progress: (id: string) => progress().get(id),
+    toggleProgress(id: string, action: 'completed' | ReadingPlace) {
+      const next = setProgress(books => toggleProgress(books, id, action))
+      storage.set('reading', JSON.stringify(Object.fromEntries(next)))
+    },
+    importFavorites(ids: string[]) {
       try {
         const previous: unknown = JSON.parse(localStorage.getItem('margem-shelf') ?? '[]')
         if (!Array.isArray(previous) || !previous.every(id => typeof id === 'string')) return false
@@ -113,7 +125,7 @@ function preferences() {
         return true
       } catch { return false }
     },
-    toggleSaved(id: string) {
+    toggleFavorite(id: string) {
       const next = setShelf(list => list.includes(id) ? list.filter(item => item !== id) : [...list, id])
       storage.set('shelf', JSON.stringify(next))
     },

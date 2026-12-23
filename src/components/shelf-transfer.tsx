@@ -11,8 +11,8 @@ export function ShelfTransfer() {
   let dialog!: HTMLDialogElement
 
   function transfer() {
-    if (prefs.importSaved(books())) {
-      setMessage('Salvos reunidos nesta estante. A lista antiga continua disponível.')
+    if (prefs.importFavorites(books())) {
+      setMessage('Favoritos reunidos nesta estante. A lista antiga continua disponível.')
     } else {
       setMessage('Não foi possível salvar neste navegador. Verifique o armazenamento do site e tente novamente pela estante antiga.')
     }
@@ -39,10 +39,10 @@ export function ShelfTransfer() {
   })
 
   return <dialog class="shelf-transfer" ref={dialog} aria-labelledby="transfer-title">
-    <h2 id="transfer-title">Importar livros salvos</h2>
+    <h2 id="transfer-title">Importar favoritos</h2>
     <Show when={!message()} fallback={<p role="status">{message()}</p>}>
-      <p>Vamos juntar {books().length === 1 ? '1 livro' : books().length + ' livros'} aos que você já salvou aqui. A lista antiga fica intacta.</p>
-      <button type="button" onClick={transfer}>Juntar salvos</button>
+      <p>Vamos juntar {books().length === 1 ? '1 livro' : books().length + ' livros'} aos seus favoritos. A lista antiga fica intacta.</p>
+      <button type="button" onClick={transfer}>Juntar favoritos</button>
     </Show>
     <button type="button" onClick={() => dialog.close()}>{message() ? 'Fechar' : 'Continuar aqui'}</button>
   </dialog>

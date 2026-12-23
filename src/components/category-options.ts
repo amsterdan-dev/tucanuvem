@@ -3,7 +3,7 @@ import { collections, searchKey, type BookSummary } from '../library/model.ts'
 import type { CatalogSearch } from './catalog-filters'
 import { fauna, type IllustratedProject } from './fauna.ts'
 
-export type Filter = Category | 'salvos' | 'todas'
+export type Filter = Category | 'favoritos' | 'lendo' | 'todas'
 export interface CategoryOption {
   key: Filter
   label: string
@@ -19,7 +19,8 @@ const portraits: Partial<Record<Category, IllustratedProject>> = {
 
 // Count the exact books that would be shown when replacing the current filter.
 // Keep portraits and categories stable even when the search yields no matches.
-export function categoryOptions(books: BookSummary[], search: CatalogSearch, saved: (id: string) => boolean) {
+export function categoryOptions(books: BookSummary[], search: CatalogSearch,
+  favorite: (id: string) => boolean, reading: (id: string) => boolean) {
   const words = searchKey(search.q ?? '').split(/\s+/).filter(Boolean).map(word => word.replaceAll('-', ' '))
   const matches = books.filter(book => {
     if (search.idioma && !book.editions.some(e => e.language === search.idioma)) return false
@@ -35,7 +36,8 @@ export function categoryOptions(books: BookSummary[], search: CatalogSearch, sav
   if (search.ordem === 'projeto') matches.sort((a, b) => (a.project || a.title).localeCompare(b.project || b.title, 'pt-BR'))
   const options: CategoryOption[] = [
     { key: 'todas', label: 'Todas', books: matches, color: '#a487ff' },
-    { key: 'salvos', label: 'Salvos', books: matches.filter(book => saved(book.id)), color: '#ff6f9c' },
+    { key: 'favoritos', label: 'Favoritos', books: matches.filter(book => favorite(book.id)), color: '#ff6f9c' },
+    { key: 'lendo', label: 'Lendo', books: matches.filter(book => reading(book.id)), color: '#e79b36' },
   ]
   for (const key of Object.keys(categories) as Category[]) {
     const belongs = (book: BookSummary) => categoriesFor(book).includes(key)

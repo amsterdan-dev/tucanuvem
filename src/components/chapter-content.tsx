@@ -1,6 +1,9 @@
 import { createSignal, onCleanup } from 'solid-js'
+import type { ReaderData } from '../library/model'
+import { ParagraphActions } from './paragraph-actions'
 
-export function ChapterContent(props: { html: string; bodyRef: (element: HTMLDivElement) => void }) {
+export function ChapterContent(props: { data: ReaderData; bodyRef: (element: HTMLDivElement) => void }) {
+  let body!: HTMLDivElement
   const [status, setStatus] = createSignal('')
   let lastAttempt = 0
   let feedbackButton: HTMLButtonElement | undefined
@@ -43,7 +46,8 @@ export function ChapterContent(props: { html: string; bodyRef: (element: HTMLDiv
 
   return (
     <>
-      <div class="markdown-body" innerHTML={props.html} ref={props.bodyRef} on:click={copyCode} />
+      <div class="markdown-body" innerHTML={props.data.html} ref={el => { body = el; props.bodyRef(el) }} on:click={copyCode} />
+      <ParagraphActions data={props.data} body={body} />
       <span class="visually-hidden" role="status" lang="pt-BR">{status()}</span>
     </>
   )

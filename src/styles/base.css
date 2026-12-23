@@ -22,7 +22,7 @@ main h1:focus-visible { outline-offset: 7px; border-radius: 6px; }
   .catalog-search:focus-within { outline: 3px solid Highlight; }
 }
 [aria-hidden='true'] { pointer-events: none; }
-::selection { background: var(--selection); color: var(--ink); }
+::selection { background: var(--selection); color: var(--selection-ink, var(--ink)); }
 
 .page-width, .header-inner { width: min(var(--shell-width), calc(100% - var(--gutter) * 2)); margin-inline: auto; }
 .visually-hidden {
@@ -59,7 +59,7 @@ body:not(:has(.pagination-link)) .skip-link[href="#navegacao"] { display: none; 
 .wordmark:is(:hover,:focus-visible) path:nth-child(even) { transform: rotate(10deg); }
 .wordmark:is(:hover,:focus-visible) path:nth-child(odd) { transform: rotate(-10deg); }
 .preferences { gap: 6px; }
-.scene-control, .save-book {
+.scene-control, .favorite-book {
   background: transparent;
   border: 0;
   border-radius: 50%;

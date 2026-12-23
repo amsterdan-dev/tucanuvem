@@ -1,4 +1,4 @@
-import { ArrowLeft, Bookmark, BookOpen, Check, ChevronLeft, ChevronRight, Library, Search, X } from 'lucide-solid'
+import { ArrowLeft, Bookmark, BookOpen, Check, ChevronLeft, ChevronRight, Heart, Library, Search, X } from 'lucide-solid'
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js'
 import { searchKey } from '../library/model'
 import { nextPosition, orbitPoint, pageSize, type CategoryOption, type Filter } from './category-options'
@@ -32,7 +32,8 @@ function Portrait(props: { option: CategoryOption }) {
   return (
     <span class="category-portrait" aria-hidden="true" style={{ '--tone': props.option.color }}>
       <Show when={props.option.cover} fallback={
-        props.option.key === 'todas' ? <Library/> : props.option.key === 'salvos' ? <Bookmark/> : <BookOpen/>
+        props.option.key === 'todas' ? <Library/> : props.option.key === 'favoritos' ? <Heart/>
+          : props.option.key === 'lendo' ? <Bookmark/> : <BookOpen/>
       }>{src => <img src={src()} alt="" loading="lazy"/>}</Show>
     </span>
   )
@@ -243,7 +244,7 @@ export function CategoryPicker(props: PickerProps) {
                   const point = () => orbitPoint(i(), ring().length)
                   const applied = () => option.key === props.selected
                   return (
-                    <button type="button" class="orbit-choice" classList={{ 'saved-filter': option.key === 'salvos' }}
+                    <button type="button" class="orbit-choice" classList={{ 'favorite-filter': option.key === 'favoritos' }}
                       style={{left: (50 + 50 * point().x) + '%', top: (50 + 50 * point().y) + '%'}}
                       tabIndex={i() === current() % pageSize ? 0 : -1} aria-pressed={applied()}
                       onPointerMove={e => { if (!closing && e.pointerType === 'mouse') setHover(option) }}

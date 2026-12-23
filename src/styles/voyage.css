@@ -143,7 +143,7 @@ html:has(#voyage[open]) { overflow: hidden; }
 }
 #voyage .voyage-keys button { padding: 0 8px; border-radius: 9px; }
 #voyage .voyage-keys button:is(:hover,:focus-visible) { background: var(--surface-hover); }
-.markdown-body [id^="trecho:"]:is(:target,:focus) { background: var(--warning-surface); box-shadow: -4px 0 var(--amber); }
+.markdown-body [id^="trecho:"][data-search-hit] { background: var(--warning-surface); box-shadow: -4px 0 var(--amber); }
 #shelf-title { scroll-margin-top: 24px; }
 
 

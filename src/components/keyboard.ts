@@ -46,7 +46,7 @@ export function focusLink(link: HTMLElement) {
 
 export function loopDialogTab(event: KeyboardEvent, dialog: HTMLDialogElement) {
   if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey) return
-  const stops = Array.from(dialog.querySelectorAll<HTMLElement>('button:enabled, input:enabled'))
+  const stops = Array.from(dialog.querySelectorAll<HTMLElement>('button:enabled, input:enabled, a[href], [tabindex="0"]'))
     .filter(el => el.tabIndex >= 0 && el.getClientRects().length)
   const first = stops[0], last = stops[stops.length - 1]
   if (document.activeElement === (event.shiftKey ? first : last)) {

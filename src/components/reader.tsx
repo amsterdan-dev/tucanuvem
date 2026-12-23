@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate, useRouter, type HistoryState } from '@tanstack/solid-router'
-import { ArrowLeft, ArrowRight, ArrowUp, Languages } from 'lucide-solid'
+import { ArrowLeft, ArrowRight, ArrowUp, Bookmark, CircleCheck, Languages } from 'lucide-solid'
 import { createSignal, For, onCleanup, onMount, Show } from 'solid-js'
 
 import { languages, readerParams, readerRoute, type ReaderData } from '../library/model'
@@ -9,10 +9,11 @@ import { ChapterOutline } from './chapter-outline'
 import { fauna } from './fauna'
 import { Forest } from './forest'
 import { focusLink, plainKey } from './keyboard'
-import { SaveBook } from './book-card'
+import { FavoriteBook } from './book-card'
 import { usePreferences } from './preferences'
 import { ReadingDay } from './reading-day'
 import { useReadingMotion } from './reading-motion'
+import { chapterAnchor, focusParagraph, type ReadingPlace } from './reading-state'
 
 function useShelfOrigin() {
   const router = useRouter()
@@ -42,12 +43,33 @@ export function Reader(props: { data: ReaderData }) {
   const book = () => data().book
   const locale = () => data().language === 'pt-br' ? 'pt-BR' : 'en'
   const summary = () => data().chapter.id === 'sumario'
+  const progress = () => prefs.progress(book().id)
+  const completed = () => progress()?.completed ?? false
+  const place = () => progress()?.place
+  const [resumeError, setResumeError] = createSignal('')
+  async function resume(mark: ReadingPlace) {
+    setResumeError('')
+    if (!chapterAnchor(data(), mark)) {
+      if (mark.language === data().language && !data().chapters.some(chapter => chapter.id === mark.chapter)) {
+        setResumeError('O capítulo marcado não está mais disponível.')
+        return
+      }
+      await navigate({to: readerRoute, state: true, params: readerParams(book().id, mark.language, mark.chapter)})
+    }
+    const target = document.getElementById(mark.anchor)
+    if (!(target instanceof HTMLParagraphElement) || !chapterBody()?.contains(target)) {
+      setResumeError('O parágrafo mudou. Marque uma nova parada neste livro.')
+      return
+    }
+    focusParagraph(target)
+  }
   const chapterCount = () => {
     const total = book().editions.find(e => e.language === data().language)?.sections ?? 0
     return total === 1 ? '1 capítulo' : `${total} capítulos`
   }
   const canReturnCover = () => prefs.moving() && !!book().cover && !!origin()
-    && (!origin()?.search.salvos || prefs.saved(book().id))
+    && (!origin()?.search.favoritos || prefs.favorite(book().id))
+    && (!origin()?.search.lendo || !!place())
   // The rendered Markdown contains native anchors rather than router links.
   function followChapter(event: MouseEvent) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -64,7 +86,7 @@ export function Reader(props: { data: ReaderData }) {
   let reader!: HTMLElement
   const showTop = useReadingMotion(() => reader, data, chapterBody)
   function readingKeys(event: KeyboardEvent) {
-    if (!plainKey(event) || !(event.target instanceof HTMLElement)) return
+    if (!plainKey(event) || !(event.target instanceof HTMLElement) || event.target.closest('dialog')) return
     if (event.key === 'Escape' && event.target.closest('.reading-pane, .chapter-heading h1')) {
       const toggle = reader.querySelector<HTMLElement>('.outline-toggle')
       const target = toggle?.offsetWidth ? toggle : reader.querySelector<HTMLElement>('#chapter-sections a[tabindex="0"]')
@@ -99,14 +121,26 @@ export function Reader(props: { data: ReaderData }) {
               <Show when={summary()}> · {chapterCount()}</Show>
             </p>
             <div class="reader-actions">
-              <Show when={summary() && data().next}>{chapter =>
-                <Link to={readerRoute} state={true} params={readerParams(book().id, data().language, chapter().id)} class="start-reading" viewTransition>
-                  Começar a ler <ArrowRight size={18} aria-hidden="true" />
-                </Link>}
+              <Show when={place()} fallback={
+                <Show when={summary() && data().next}>{chapter =>
+                  <Link to={readerRoute} state={true} params={readerParams(book().id, data().language, chapter().id)} class="start-reading" viewTransition>
+                    Começar a ler <ArrowRight size={18} aria-hidden="true" />
+                  </Link>}
+                </Show>
+              }>{mark =>
+                <button type="button" class="start-reading" title="Voltar à última parada" onClick={() => void resume(mark())}>
+                  Retomar leitura <Bookmark size={17} fill="currentColor" aria-hidden="true" />
+                </button>}
               </Show>
               <ChapterMap data={data()} />
-              <SaveBook book={book()} label />
+              <FavoriteBook book={book()} label />
+              <button type="button" class="complete-book" aria-pressed={completed()}
+                title={completed() ? 'Desmarcar livro concluído' : 'Marcar livro como concluído'}
+                aria-label="Livro concluído" onClick={() => prefs.toggleProgress(book().id, 'completed')}>
+                <CircleCheck size={20} aria-hidden="true" /><span>Concluído</span>
+              </button>
             </div>
+            <Show when={resumeError() && place()}><p role="alert">{resumeError()}</p></Show>
           </div>
           <Show when={book().cover}>{cover =>
             <div class="summary-cover" style={{'view-transition-name': 'cover-' + book().id}}>
@@ -133,7 +167,7 @@ export function Reader(props: { data: ReaderData }) {
           </aside>
           <div class="reading-pane">
             <article lang={locale()} class="book-document" aria-label="Texto do capítulo" tabIndex={-1} onClick={followChapter}>
-              <ChapterContent html={data().html} bodyRef={setChapterBody} />
+              <ChapterContent data={data()} bodyRef={setChapterBody} />
             </article>
             <nav class="chapter-pagination" id="navegacao" aria-label="Capítulo anterior ou próximo">
               <Show when={data().previous}>{chapter => (

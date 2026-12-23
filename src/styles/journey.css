@@ -143,9 +143,14 @@
   .stops a { font-size: .9rem; width: 78%; }
   .map-panel { width: 96vw; max-height: 94dvh; border-radius: 20px; }
 }
-@media (max-width: 374px) {
-  .is-summary .reader-actions .map-button { font-size: 0; }
-  .is-summary .map-button svg { margin: 0; }
+@media (max-width: 440px) {
+  .reader-actions .map-button { font-size: 0; width: 45px; }
+  .map-button svg { margin: 0; }
+}
+@media (max-width: 380px) {
+  .reader-actions .start-reading { padding-inline: 9px; }
+  .start-reading svg { display: none; }
+  .reader-actions { gap: 5px; }
 }
 [data-theme=light] body:has(.message-page) .site-header { background: #b9f8ed; }
 .changing-light * { transition: none !important; }

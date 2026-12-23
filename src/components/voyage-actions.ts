@@ -1,6 +1,6 @@
 import { useLocation, useMatch, useNavigate } from '@tanstack/solid-router'
 import {
-  ArrowLeft, ArrowRight, Bookmark, BookOpen, Home, Map, Moon, Pause, Play, Search, Sun, Volume2, VolumeX,
+  ArrowLeft, ArrowRight, Bookmark, BookOpen, Heart, Home, Map, Moon, Pause, Play, Search, Sun, Volume2, VolumeX,
 } from 'lucide-solid'
 import { readerParams, readerRoute, type Chapter, type ReaderData, type SearchHit } from '../library/model'
 import type { CatalogSearch } from './catalog-filters'
@@ -34,6 +34,8 @@ export function useVoyageActions(close: () => void, resume: () => void) {
     const target = hit.anchor && document.getElementById(hit.anchor)
     if (target) {
       target.focus({preventScroll: true})
+      target.setAttribute('data-search-hit', '')
+      target.addEventListener('blur', () => target.removeAttribute('data-search-hit'), {once: true})
       target.scrollIntoView({block: 'center', behavior: 'instant'})
     } else {
       document.querySelector<HTMLElement>('main h1')?.focus({preventScroll: true})
@@ -66,7 +68,8 @@ export function useVoyageActions(close: () => void, resume: () => void) {
       })
     }
     results.push(
-      {title: 'Abrir livros salvos', detail: 'Biblioteca', icon: Bookmark, run: () => library({salvos: true})},
+      {title: 'Abrir livros favoritos', detail: 'Biblioteca', icon: Heart, run: () => library({favoritos: true})},
+      {title: 'Abrir livros que estou lendo', detail: 'Biblioteca', icon: Bookmark, run: () => library({lendo: true})},
       {title: prefs.light() ? 'Usar tema escuro' : 'Usar tema claro', detail: 'Aparência',
         icon: prefs.light() ? Moon : Sun, run: prefs.toggleTheme},
       {title: prefs.soundLabel(), detail: 'Som ambiente', icon: prefs.sound() ? VolumeX : Volume2, run: prefs.toggleSound},
@@ -89,8 +92,8 @@ export function useVoyageActions(close: () => void, resume: () => void) {
     if (context) {
       const {book} = context
       results.push({
-        title: prefs.saved(book.id) ? 'Remover livro dos salvos' : 'Salvar livro',
-        detail: book.title, icon: Bookmark, run: () => prefs.toggleSaved(book.id),
+        title: prefs.favorite(book.id) ? 'Remover livro dos favoritos' : 'Adicionar livro aos favoritos',
+        detail: book.title, icon: Heart, run: () => prefs.toggleFavorite(book.id),
       })
     }
     if (!prefs.reduced()) results.push({

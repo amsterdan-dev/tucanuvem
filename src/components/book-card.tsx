@@ -1,5 +1,5 @@
 import { Link, useLocation } from '@tanstack/solid-router'
-import { BookOpen, Bookmark, ArrowUpRight } from 'lucide-solid'
+import { ArrowUpRight, Bookmark, BookOpen, CircleCheck, Heart } from 'lucide-solid'
 import { animate, inView } from 'motion'
 import { onCleanup, createEffect, Show } from 'solid-js'
 import { categories, categoriesFor } from '../library/categories'
@@ -10,21 +10,21 @@ import { fauna } from './fauna'
 import { PaperScene } from './paper-scene'
 import { ListLandscape } from './paper/river'
 
-export function SaveBook(props: { book: BookSummary; label?: boolean; announce?: (message: string) => void }) {
+export function FavoriteBook(props: { book: BookSummary; label?: boolean; announce?: (message: string) => void }) {
   const prefs = usePreferences()
-  const saved = () => prefs.saved(props.book.id)
-  const action = () => saved() ? 'Remover dos salvos' : 'Salvar livro'
+  const favorite = () => prefs.favorite(props.book.id)
+  const action = () => favorite() ? 'Remover dos favoritos' : 'Adicionar aos favoritos'
   return (
-    <button class="save-book" type="button" aria-label={action() + ' — ' + props.book.title} aria-pressed={saved()}
+    <button class="favorite-book" type="button" aria-label={action() + ' — ' + props.book.title} aria-pressed={favorite()}
       tabIndex={!props.label && prefs.ready() ? -1 : undefined}
       title={action()} onClick={e => {
-        prefs.toggleSaved(props.book.id)
-        props.announce?.(props.book.title + (saved() ? ' foi salvo.' : ' foi removido dos salvos.'))
+        prefs.toggleFavorite(props.book.id)
+        props.announce?.(props.book.title + (favorite() ? ' foi adicionado aos favoritos.' : ' foi removido dos favoritos.'))
         if (prefs.moving()) animate(e.currentTarget, { scale: [1, .85, 1.12, 1] }, {duration: .36})
       }}>
-      <Bookmark size={19} fill={saved() ? 'currentColor' : 'none'} aria-hidden="true"/>
+      <Heart size={19} fill={favorite() ? 'currentColor' : 'none'} aria-hidden="true"/>
       <Show when={props.label}>
-        <span class="save-label" aria-hidden="true"><span>Salvar</span><span>Salvo</span></span>
+        <span class="favorite-label" aria-hidden="true"><span>Favoritar</span><span>Favorito</span></span>
       </Show>
     </button>
   )
@@ -40,6 +40,9 @@ export function BookCard(props: {
   let item!: HTMLDivElement
   const edition = () => props.book.editions.find(({ language }) => language === (props.search.idioma ?? defaultLanguage))
     ?? props.book.editions[0]
+  const progress = () => prefs.progress(props.book.id)
+  const place = () => progress()?.place
+  const language = () => place()?.language ?? edition().language
   const art = () => fauna(props.book.project)
   let seen = false
   createEffect(() => {
@@ -62,10 +65,12 @@ export function BookCard(props: {
 
   return (
     <div ref={item} class="volume" data-book={props.book.id} style={{'--volume': art().color, '--entry-delay': (props.index % 5) * 55 + 'ms'}}>
-      <Link to={readerRoute} params={readerParams(props.book.id, edition().language)} class="book-card" viewTransition={prefs.moving()}
+      <Link to={readerRoute} params={readerParams(props.book.id, language(), place()?.chapter)}
+        hash={place()?.anchor} hashScrollIntoView={{block: 'center', behavior: 'instant'}}
+        class="book-card" viewTransition={prefs.moving()}
         state={{shelf: { search: props.search, key: shelfKey() }}}
         tabIndex={prefs.ready() ? (props.current ? 0 : -1) : undefined}
-        aria-keyshortcuts="Space" aria-describedby={prefs.saved(props.book.id) ? 'shelf-saved' : 'shelf-unsaved'}>
+        aria-keyshortcuts="Space" aria-describedby={prefs.favorite(props.book.id) ? 'shelf-favorite' : 'shelf-not-favorite'}>
         <div class="book-card-art" data-landing={landing() ? '' : undefined}
           style={{'--cover-name': 'cover-' + props.book.id}} aria-hidden="true">
           <Show when={props.book.cover} fallback={<BookOpen size={42}/>}>
@@ -88,13 +93,19 @@ export function BookCard(props: {
             <span>{categoriesFor(props.book).map(key => categories[key]).join(' · ')}</span>
             <span>{props.book.edition} · {props.book.publication.slice(0, 4)}</span>
             <span>{props.search.idioma ? edition().language.toUpperCase() : props.book.editions.map(({ language }) => language.toUpperCase()).join(' / ')}</span>
+            <Show when={place()}>
+              <span><Bookmark size={14} fill="currentColor" aria-hidden="true" /> Lendo</span>
+            </Show>
+            <Show when={progress()?.completed}>
+              <span><CircleCheck size={15} aria-hidden="true" /> Concluído</span>
+            </Show>
           </div>
         </div>
-        <span class="visually-hidden">Abrir edição em {edition().language === 'en' ? 'inglês' : 'português'}.</span>
+        <span class="visually-hidden">{place() ? 'Retomar leitura no marcador' : 'Abrir edição'} em {language() === 'en' ? 'inglês' : 'português'}.</span>
         <ArrowUpRight class="open-volume" aria-hidden="true"/>
         <ListLandscape/>
       </Link>
-      <SaveBook book={props.book} announce={props.announce} />
+      <FavoriteBook book={props.book} announce={props.announce} />
     </div>
   )
 }

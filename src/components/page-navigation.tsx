@@ -1,6 +1,7 @@
 import { useLocation, useRouter } from '@tanstack/solid-router'
 import { onCleanup, onMount, Show } from 'solid-js'
 import { focusLink } from './keyboard'
+import { focusParagraph } from './reading-state'
 
 // Distinguish a return to a history entry from a fresh visit to the same URL.
 // Keep only references to destinations, never detached chapters or their DOM.
@@ -33,6 +34,9 @@ export function PageNavigation() {
         ((book || origin) && document.querySelector<HTMLElement>('.catalog-empty button, .book-card[tabindex="0"]')) ||
         document.querySelector<HTMLElement>('main h1')
       if (!target || document.querySelector('.map-panel')) return
+      if (fromLocation.pathname === '/' && target === anchor && target instanceof HTMLParagraphElement) {
+        return focusParagraph(target)
+      }
       target.focus({ preventScroll: true })
       // The router restores scroll independently. A removed bookmark can leave
       // the fallback action outside the restored viewport.

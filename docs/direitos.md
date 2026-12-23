@@ -8,7 +8,7 @@ Escreva **Tucanuvem** em uma palavra, sem acento, com a inicial maiúscula. O tu
 
 O nome aparece na aba do navegador, no nome do aplicativo, no campo de compartilhamento `og:site_name`, no cabeçalho, na busca por Ctrl+K, no rodapé e nos títulos de leitura. Os cartões obtêm a autoria dos sumários do acervo. Atualize a assinatura editorial lá, preservando nomes de pessoas e créditos de terceiros. Confira a tela a partir de 320 px com todos os controles ativos.
 
-Os caminhos de leitura independem do domínio. Preserve os nomes técnicos `margem-*` do armazenamento local. Os salvos são específicos de cada origem. Um link de importação válido exige confirmação e combina apenas IDs presentes no catálogo atual.
+Os caminhos de leitura independem do domínio. Preserve os nomes técnicos `margem-*` do armazenamento local. Os favoritos e as marcas de leitura são específicos de cada origem. Um link de importação válido exige confirmação e combina apenas IDs presentes no catálogo atual.
 
 ## Páginas públicas
 
@@ -24,7 +24,7 @@ O [rodapé e a área de contato](../src/components/expediente.tsx) ligam as trê
 
 ## Dados e conferência operacional
 
-- **Navegador.** `margem-theme`, `margem-motion`, `margem-sound`, `margem-search-shortcut` e `margem-shelf` guardam preferências e livros salvos. Confira a [implementação](../src/components/preferences.tsx). Recarregar a página deve manter os salvos na mesma origem. Limpar dados do site remove as escolhas.
+- **Navegador.** `margem-theme`, `margem-motion`, `margem-sound`, `margem-search-shortcut` e `margem-shelf` guardam preferências e favoritos. A chave `margem-reading` guarda a conclusão e o último marcador de cada livro por identificador. Confira a [implementação](../src/components/preferences.tsx). Recarregar a página deve manter as escolhas na mesma origem. Limpar dados do site remove as escolhas.
 - **Sons da mata.** As [mixagens](../public/sons/) são servidas pelo próprio site. Preserve os autores, links, licenças e a descrição das adaptações nos [créditos](../src/routes/creditos.tsx) ao trocar qualquer gravação.
 - **Busca.** O endereço da estante pode revelar consultas e filtros. A busca de passagens envia a consulta ao servidor. A política `no-referrer` reduz o compartilhamento do endereço em navegações. O histórico do navegador e os registros de quem processa a requisição continuam sendo considerações distintas.
 - **Infraestrutura.** Na Railway o servidor lê os livros do volume persistente. Os pacotes de recuperação são privados. Antes de publicar em outra hospedagem, confira localização, finalidade dos registros, acesso, retenção e exclusão. Atualize a página pública conforme o serviço efetivo.

@@ -8,12 +8,12 @@ export const Route = createFileRoute('/privacidade')({
 
 function Privacy() {
   return <InfoPage title="Privacidade">
-    <p>Você pode ler sem criar uma conta. Os livros salvos ficam no navegador em que você marcou as capas. Em outro aparelho, a estante de salvos começa vazia.</p>
+    <p>Você pode ler sem criar uma conta. Seus favoritos, livros concluídos e marcadores ficam só no navegador em que você fez cada escolha.</p>
     <h2>O que fica neste navegador</h2>
-    <p>A Tucanuvem usa o armazenamento local para lembrar o tema, as preferências de som e animações, o atalho de busca e os identificadores dos livros salvos. Essas escolhas podem continuar disponíveis depois que você fecha a aba.</p>
-    <p>Para remover um livro, desmarque o marcador da capa. Para apagar todas as preferências e os salvos, limpe os dados deste site nas configurações de privacidade do navegador e recarregue a página. Se o aparelho for compartilhado, outra pessoa que use o mesmo perfil poderá ver seus salvos.</p>
+    <p>A Tucanuvem usa o armazenamento local para lembrar o tema, o som, as animações e o atalho de busca. Também guarda os identificadores dos livros que você adicionou aos favoritos ou marcou como concluídos. Para retomar a leitura, guarda o idioma, o capítulo e a referência do último parágrafo que você marcou em cada livro.</p>
+    <p>Para desfazer uma escolha, clique de novo no coração, em Concluído ou no marcador do parágrafo. Para apagar todas as escolhas, limpe os dados deste site nas configurações de privacidade do navegador e recarregue a página. Quem usa o mesmo perfil do navegador pode ver essas informações.</p>
     <h2>Ao mudar de endereço</h2>
-    <p>Cada endereço tem seu próprio armazenamento. Os salvos do endereço anterior continuam naquele navegador. Se você receber um link de transferência, pode confirmar ou recusar a importação. Os identificadores ficam temporariamente no trecho após #. Evite compartilhar esse link.</p>
+    <p>Cada endereço tem seu próprio armazenamento. Se você receber um link de transferência de favoritos, pode confirmar ou recusar a importação. A lista original continua disponível no endereço anterior. Os identificadores ficam temporariamente no trecho após #. Evite compartilhar esse link.</p>
     <h2>Buscas e histórico</h2>
     <p>A busca da estante e os filtros podem aparecer no endereço da página e no histórico do navegador. A busca no texto dos livros envia o termo ao servidor da Tucanuvem para localizar passagens. Evite pesquisar dados pessoais ou segredos. Confira o endereço antes de compartilhar um link.</p>
     <h2>Como as páginas chegam até você</h2>

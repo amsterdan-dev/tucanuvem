@@ -109,7 +109,7 @@ spacing:
   shelf-gap: "14px"
   outline-width: "clamp(11.5rem, 21vw, 15rem)"
   reader-width: "min(92%, 46rem + 2 * var(--margin-width))"
-  reader-gap: "clamp(22px, 3.2vw, 51px)"
+  reader-gap: "clamp(52px, 4.5vw, 64px)"
   reading-width: "46rem"
 components:
   input-search:
@@ -195,14 +195,14 @@ Os pares `light-dark()` seguem a ordem claro e escuro. O tema inicial é escuro.
 ### Secondary
 
 - **Água-marinha e índigo** formam o céu da estante. De dia, o amarelo do sol atravessa as copas verdes. À noite, o horizonte vai do pêssego ao violeta. Mude junto a tinta dos títulos, da marca e dos controles.
-- **Manga e coral** aparecem no bico e nas flores. O brilho ao lado de “Biblioteca” muda de laranja para amarelo. Na estante, o marcador preenchido sobre fundo amarelo identifica um livro salvo.
+- **Manga e coral** aparecem no bico e nas flores. O brilho ao lado de “Biblioteca” muda de laranja para amarelo. Na estante, o coração preenchido sobre fundo amarelo identifica um favorito.
 
 ### Neutral
 
 - **Papel e tinta** sustentam o texto. `surface` recebe controles, `surface-subtle` agrupa opções e `muted` distingue autoria e edição. Um filete de `line` separa regiões.
 - **Código** tem fundo e tinta próprios nos dois temas. As cinco cores `syntax-*` distinguem palavras-chave, literais, strings, comentários e tipos.
 
-**The Book Color Rule.** No leitor, misture 57% de `--volume` à tinta para obter o traço dos indicadores e 16% à superfície para o fundo da seleção. Use `--accent-ink` local nos links sublinhados. Preserve `--ink` nos parágrafos.
+**The Book Color Rule.** No leitor, misture 57% de `--volume` à tinta para obter o traço dos indicadores e 16% à superfície para o fundo do item ativo no índice. A seleção de texto usa a cor do livro com tinta branca ou preta, conforme o contraste. Em navegadores sem `contrast-color()`, misture 40% da cor do livro ao papel e preserve a tinta do tema. Use `--accent-ink` local nos links sublinhados. Preserve `--ink` nos parágrafos.
 
 ## Typography
 
@@ -261,7 +261,7 @@ Cada página tem até oito opções com nome visível. Use uma capa reconhecíve
 
 As setas percorrem a Órbita sem mudar a estante. O anel de foco acompanha o leitor e a marca de seleção permanece no filtro aplicado. A lupa ou a tecla `/` abre o Índice com todas as opções. Digitar ali procura uma categoria e preserva a busca de livros. Ao confirmar ou cancelar, devolva o foco ao botão Categorias. Com movimento reduzido ou pausado, apresente as opções já em posição.
 
-O contador anuncia o nome da seleção e o total de resultados. As opções da Órbita usam `aria-pressed`. O Índice usa `aria-selected`. Escolher uma categoria desativa “Salvos” e vice-versa. “Todas” limpa a seleção sem apagar a busca. O filtro de idioma aparece quando há mais de um idioma ou quando já foi aplicado. Uma busca sem resultados oferece “Limpar filtros”. A lista de salvos vazia oferece “Ver todos os livros”.
+O contador anuncia o nome da seleção e o total de resultados. As opções da Órbita usam `aria-pressed`. O Índice usa `aria-selected`. A pessoa escolhe uma categoria, “Favoritos” ou “Lendo”. “Todas” limpa a seleção sem apagar a busca. O filtro de idioma aparece quando há mais de um idioma ou quando já foi aplicado. Uma busca sem resultados oferece “Limpar filtros”. A lista de favoritos vazia oferece “Ver todos os livros”.
 
 Ao filtrar, mantenha as capas em comum visíveis. Elas deslizam para a nova posição em primeiro plano. As que saem se afastam em até 320 ms. As novas entram pelas laterais, alternando os lados. A sequência dura até 700 ms. O contador e a seleção mudam no clique.
 
@@ -279,21 +279,21 @@ Com pausa ou movimento reduzido, apresente as ilhas, o grifo e o feixe já em po
 
 ### Capas e paisagem de leitura
 
-Na estante, a capa e o título formam um link. Ao lado da capa, a ficha mostra os mesmos assuntos usados pelos filtros. O marcador é um botão independente, sempre visível à direita.
+Na estante, a capa e o título formam um link. Ele abre a última parada marcada ou, na ausência de marcador, o sumário. “Lendo” reúne todos os livros com marcador, mesmo quando também estão concluídos. Ao lado da capa, a ficha mostra os mesmos assuntos usados pelos filtros. O coração é um botão independente, sempre visível à direita.
 
-Na [navegação por teclado](src/components/shelf-keyboard.ts), um único livro fica na sequência de `Tab`. `↓` e `→` avançam um livro. `↑` e `←` recuam um livro. `Enter` abre, `Espaço` aciona o marcador e `Esc` volta a Categorias. Preserve a posição pelo identificador do livro. Ao remover uma obra dos Salvos, ocupe o lugar dela com o próximo livro ou o anterior se ela era a última. Sem resultados, passe o foco para a ação do estado vazio.
+Na [navegação por teclado](src/components/shelf-keyboard.ts), um único livro fica na sequência de `Tab`. `↓` e `→` avançam um livro. `↑` e `←` recuam um livro. `Enter` abre, `Espaço` aciona o coração e `Esc` volta a Categorias. Preserve a posição pelo identificador do livro. Ao remover uma obra dos Favoritos, ocupe o lugar dela com o próximo livro ou o anterior se ela era a última. Sem resultados, passe o foco para a ação do estado vazio.
 
 O contorno da ficha usa 3 px. Mostre as dicas perto da borda inferior durante o foco visível e reserve margem de rolagem suficiente para a ficha ficar acima delas. Um livro que recebe foco durante a filtragem chega de imediato à posição final. Os demais terminam o percurso.
 
 As setas mudam o foco de imediato. Se a ficha ultrapassar a área visível, deslize a página apenas o suficiente para mostrar o contorno acima das dicas. O movimento desacelera em 200 ms. Ao manter a seta pressionada ou inverter a direção, siga o novo destino a partir da posição atual. A rolagem manual interrompe o gesto. Com pausa ou movimento reduzido, mostre a ficha diretamente.
 
-Ao passar o ponteiro pela linha ou focar o link ou o marcador pelo teclado, o livro cresce 28% em 460 ms. Em telas de até 680 px, o aumento é de 20%. A capa começa a abrir depois de 65 ms e gira 46° pela lombada em 480 ms. Duas folhas a acompanham, primeiro a de 35° e depois a de 23°. Entre elas e a capa surgem recortes de papel. A ficha, o marcador e a área de clique ficam no lugar. Ao sair, os recortes se recolhem e as folhas fecham na ordem inversa. O movimento dos recortes termina sozinho.
+Ao passar o ponteiro pela linha ou focar o link ou o coração pelo teclado, o livro cresce 28% em 460 ms. Em telas de até 680 px, o aumento é de 20%. A capa começa a abrir depois de 65 ms e gira 46° pela lombada em 480 ms. Duas folhas a acompanham, primeiro a de 35° e depois a de 23°. Entre elas e a capa surgem recortes de papel. A ficha, o coração e a área de clique ficam no lugar. Ao sair, os recortes se recolhem e as folhas fecham na ordem inversa. O movimento dos recortes termina sozinho.
 
 A paisagem acompanha a abertura do livro. As folhas se inclinam, as aves batem as asas sobre o rio e o reflexo ondula enquanto o sol sobe. A cena se aquieta sem repetir o gesto e volta à posição inicial ao sair. O toque abre o livro de primeira. A pausa e o movimento reduzido preservam a ilustração estática.
 
 Cada animal tem um gesto próprio. Para uma capa nova, procure na ilustração uma ação que o leitor consiga antecipar. A fruta entre as duas metades do bico do tucano, por exemplo, sugere um pequeno lançamento. Desenhe o animal em SVG com a paleta da capa e articule as partes que participam do gesto. Ramos, ondas e estrelas podem reaparecer em outras cenas. Preserve uma única imagem por capa. Ao entrar na leitura, só a frente ilustrada viaja até o sumário.
 
-Cadastre o projeto em [fauna.ts](src/components/fauna.ts) e associe o desenho ao mesmo nome em [paper-scene.tsx](src/components/paper-scene.tsx). A [encadernação](src/styles/binding.css) controla a abertura. Os [gestos](src/styles/paper-animals.css) começam enquanto as folhas se acomodam e terminam em uma pose reconhecível. No espaço de 100 × 300 unidades do SVG, a capa aberta esconde aproximadamente as primeiras 39 unidades à esquerda. Reserve o alto para o botão de salvar.
+Cadastre o projeto em [fauna.ts](src/components/fauna.ts) e associe o desenho ao mesmo nome em [paper-scene.tsx](src/components/paper-scene.tsx). A [encadernação](src/styles/binding.css) controla a abertura. Os [gestos](src/styles/paper-animals.css) começam enquanto as folhas se acomodam e terminam em uma pose reconhecível. No espaço de 100 × 300 unidades do SVG, a capa aberta esconde aproximadamente as primeiras 39 unidades à esquerda. Reserve o alto para o coração.
 
 Confira o espaço entre o recorte, o título e os livros vizinhos, inclusive durante a abertura. O toque abre a leitura de primeira. Com a pausa ativa, movimento reduzido ou sem suporte às consultas de estilo do CSS, mantenha as capas fechadas. O livro sem ilustração conserva o ícone estático.
 
@@ -307,7 +307,7 @@ No sumário e nos capítulos, `--sky-tint` recebe a cor do livro. O horizonte e 
 
 Ao mudar de obra, a luz da paisagem acompanha a nova cor em 550 ms. Preserve a cor durante a troca de capítulos. Com a animação pausada ou o movimento reduzido, a mudança é imediata.
 
-“Começar a ler” usa fundo índigo de dia e branco à noite. “Mapa do livro” e “Salvar” usam contorno e fundo translúcido.
+“Começar a ler” usa fundo índigo de dia e branco à noite. “Mapa do livro”, “Favoritar” e “Concluído” usam contorno e fundo translúcido. A conclusão ativa ganha fundo verde-claro e também aparece na ficha da estante.
 
 #### Gestos das capas
 
@@ -362,6 +362,10 @@ Ao escolher um capítulo, o círculo parte da posição visível no mapa, mesmo 
 
 Cada capítulo aparece por inteiro, da abertura aos links para os capítulos vizinhos. O índice “Neste capítulo” leva ao título escolhido e mantém todo o texto disponível para rolagem, seleção e busca pelo navegador.
 
+Ao passar o ponteiro, tocar ou focar um parágrafo, a lupa e o marcador aparecem na margem esquerda, alinhados ao centro do trecho. A [lupa](src/components/paragraph-actions.tsx) traz o texto da página até o centro da tela em 380 ms. A coluna mantém o espaço do parágrafo enquanto a ampliação está aberta. Ao fechar, o texto refaz o caminho e o foco volta à origem. Com pausa ou movimento reduzido, a mudança é imediata.
+
+O marcador preenchido indica a última parada do livro. Ao marcar outro parágrafo, o marcador muda de lugar. “Retomar leitura” abre o capítulo e centraliza o trecho marcado. Clicar de novo no marcador remove a parada. Favoritos e conclusão permanecem independentes.
+
 O índice mantém uma parada na sequência de `Tab`. As setas movem o foco sem escolher uma seção. Suspenda a rolagem automática da lista enquanto o leitor a explora. `Enter` leva o foco ao título escolhido. `Esc` no texto volta ao índice ou ao botão que o expande. Entre os links de paginação, as setas horizontais mudam o foco e `Enter` troca de página.
 
 O sol percorre a [paisagem sobre o índice](src/components/reading-day.tsx) conforme o leitor avança ou volta. Uma barra de 4 px no alto indica o progresso mesmo com animações pausadas. Ao entrar na tela, o traço de seção cresce em 900 ms e a estrela gira em 1,25 s.
@@ -370,7 +374,7 @@ O sol percorre a [paisagem sobre o índice](src/components/reading-day.tsx) conf
 
 Três pontos coloridos abrem a barra de código. “Copiar” à direita informa “Copiado” em verde ou “Falha ao copiar” em vermelho, com anúncio de estado. Exemplos, tabelas e fórmulas largas recebem foco para rolagem horizontal quando ultrapassam a coluna.
 
-O foco geral usa contorno de 2 px com afastamento de 4 px. No índice rolável, o contorno fica para dentro. As [preferências](src/components/preferences.tsx) guardam tema, som, pausa e livros salvos no navegador. Se o sistema pedir movimento reduzido, a pausa prevalece e o botão de animações sai do cabeçalho.
+O foco geral usa contorno de 2 px com afastamento de 4 px. No índice rolável, o contorno fica para dentro. As [preferências](src/components/preferences.tsx) guardam tema, som, pausa, favoritos, conclusões e marcadores no navegador. Se o sistema pedir movimento reduzido, a pausa prevalece e o botão de animações sai do cabeçalho.
 
 Os [sons da mata](src/components/forest-audio.ts) acompanham o leitor da estante aos capítulos. O tema claro traz tucanos e bem-te-vi ao amanhecer. No escuro, a coruja canta sobre o fundo de grilos e sapos. Vento e folhas ficam baixos nas duas trilhas. Ao trocar o tema, uma paisagem entra enquanto a outra se afasta em 1,5 s. Ocultar a aba pausa o áudio.
 

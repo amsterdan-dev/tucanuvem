@@ -258,8 +258,8 @@ select option { color: var(--ink); background: var(--surface); }
 .book-card p { margin: 7px 0 0; color: var(--muted); font-size: .96rem; }
 .book-card-meta { margin-top: 7px; display: flex; gap: 2px 8px; flex-wrap: wrap; color: var(--muted); font-size: .76rem; }
 .book-card-meta span:first-child { color: var(--accent-ink); font-weight: 650; }
-.volume .save-book { position: absolute; top: calc(50% - 20px); right: 16px; color: white; background: #101332bf; }
-.volume .save-book[aria-pressed=true], .volume .save-book:is(:hover,:focus-visible) { color: #131432; background: #ffe26e; }
+.volume .favorite-book { position: absolute; top: calc(50% - 20px); right: 16px; color: white; background: #101332bf; }
+.volume .favorite-book[aria-pressed=true], .volume .favorite-book:is(:hover,:focus-visible) { color: #131432; background: #ffe26e; }
 .list-landscape {
   --sun: 78%;
   --leaf: color-mix(in srgb, var(--sky-tint) 72%, #00e2b3);
@@ -379,7 +379,7 @@ select option { color: var(--ink); background: var(--surface); }
     mask-image: linear-gradient(to right, transparent, #0003 calc(100% - 56px), #000 calc(100% - 8px));
   }
   .open-volume { display: none; }
-  .volume .save-book { min-width: 34px; min-height: 34px; right: 8px; top: 8px; }
+  .volume .favorite-book { min-width: 34px; min-height: 34px; right: 8px; top: 8px; }
 }
 @media (max-width: 490px) {
   .canopy { height: 211px; bottom: 15px; }

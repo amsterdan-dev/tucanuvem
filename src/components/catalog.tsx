@@ -1,5 +1,5 @@
 import { Button } from '@kobalte/core/button'
-import { ArrowDownAZ, Bookmark, ChevronDown, SearchX } from 'lucide-solid'
+import { ArrowDownAZ, Bookmark, Heart, ChevronDown, SearchX } from 'lucide-solid'
 import { spring } from 'motion'
 import { createMemo, For, Show } from 'solid-js'
 import { categories } from '../library/categories'
@@ -21,8 +21,9 @@ export function Catalog(props: { books: BookSummary[]; search: CatalogSearch; up
   const prefs = usePreferences()
   let shelf!: HTMLDivElement
   const idiomas = createMemo(() => new Set(props.books.flatMap(book => book.editions.map(e => e.language))))
-  const options = createMemo(() => categoryOptions(props.books, props.search, prefs.saved))
-  const selected = (): Filter | undefined => props.search.salvos ? 'salvos'
+  const reading = (id: string) => !!prefs.progress(id)?.place
+  const options = createMemo(() => categoryOptions(props.books, props.search, prefs.favorite, reading))
+  const selected = (): Filter | undefined => props.search.lendo ? 'lendo' : props.search.favoritos ? 'favoritos'
     : props.search.categoria ?? (props.search.colecao ? undefined : 'todas')
   const results = createMemo(() => {
     const { colecao } = props.search
@@ -31,17 +32,19 @@ export function Catalog(props: { books: BookSummary[]; search: CatalogSearch; up
   })
   function choose(key: Filter) {
     props.update({
-      categoria: key === 'todas' || key === 'salvos' ? undefined : key,
-      salvos: key === 'salvos' || undefined,
+      categoria: key === 'todas' || key === 'favoritos' || key === 'lendo' ? undefined : key,
+      favoritos: key === 'favoritos' || undefined,
+      lendo: key === 'lendo' || undefined,
       colecao: undefined,
     })
   }
   const keyboard = useShelfKeyboard(() => shelf, results)
   const displayed = useShelfMotion(() => shelf, results)
-  const onlySaved = () => props.search.salvos
-  const emptyShelf = () => onlySaved() && !props.books.some(b => prefs.saved(b.id))
+  const personal = () => props.search.favoritos || props.search.lendo
+  const emptyShelf = () => personal() && !props.books.some(b => props.search.lendo ? reading(b.id) : prefs.favorite(b.id))
   const collectionName = () => {
-    if (onlySaved()) return 'Livros salvos'
+    if (props.search.lendo) return 'Lendo'
+    if (props.search.favoritos) return 'Favoritos'
     if (props.search.colecao) return collections[props.search.colecao].name
     if (props.search.categoria) return categories[props.search.categoria]
     return props.search.q ? 'Resultados' : 'Todos os livros'
@@ -85,8 +88,8 @@ export function Catalog(props: { books: BookSummary[]; search: CatalogSearch; up
         <LanguageFilter idiomas={idiomas()} value={props.search} change={props.update} />
         <PaperShapes />
         <span id="shelf-help" hidden>Use as setas para percorrer os livros. Enter abre o livro. Escape volta aos filtros.</span>
-        <span id="shelf-unsaved" hidden>Espaço para salvar.</span>
-        <span id="shelf-saved" hidden>Salvo. Espaço para remover dos salvos.</span>
+        <span id="shelf-not-favorite" hidden>Espaço para adicionar aos favoritos.</span>
+        <span id="shelf-favorite" hidden>Favorito. Espaço para remover dos favoritos.</span>
         <span class="visually-hidden" role="status">{keyboard.notice()}</span>
         <div ref={shelf} class="book-list" style={{ '--unfold': unfold }}
           role="toolbar" aria-label="Livros" aria-describedby="shelf-help" aria-orientation="vertical"
@@ -98,17 +101,29 @@ export function Catalog(props: { books: BookSummary[]; search: CatalogSearch; up
         </div>
         <div class="shelf-hints" aria-hidden="true">
           <span><kbd>← ↑ ↓ →</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span>
-          <span><kbd>Espaço</kbd> {prefs.saved(keyboard.current()?.id) ? 'remover' : 'salvar'}</span>
+          <span><kbd>Espaço</kbd> {prefs.favorite(keyboard.current()?.id) ? 'remover dos favoritos' : 'favoritar'}</span>
           <span><kbd>Esc</kbd> filtros</span>
         </div>
-        <Show when={!results().length && (prefs.ready() || !onlySaved())}>
+        <Show when={!results().length && (prefs.ready() || !personal())}>
           <div class="catalog-empty">
-            <Show when={emptyShelf()} fallback={<SearchX size={32} aria-hidden="true" />}><Bookmark size={32} aria-hidden="true" /></Show>
-            <h3>{emptyShelf() ? 'Você ainda não salvou livros' : 'Nenhum livro encontrado'}</h3>
-            <p>{emptyShelf() ? 'Use o marcador em uma capa para salvar o livro neste navegador.' : 'Tente outra busca ou mude os filtros.'}</p>
+            <Show when={emptyShelf()} fallback={<>
+              <SearchX size={32} aria-hidden="true" />
+              <h3>Nenhum livro encontrado</h3>
+              <p>Tente outra busca ou mude os filtros.</p>
+            </>}>
+              <Show when={props.search.lendo} fallback={<>
+                <Heart size={32} aria-hidden="true" />
+                <h3>Você ainda não tem favoritos</h3>
+                <p>Use o coração para adicionar livros aos favoritos neste navegador.</p>
+              </>}>
+                <Bookmark size={32} aria-hidden="true" />
+                <h3>Você ainda não marcou uma parada</h3>
+                <p>Use o marcador ao lado de um parágrafo para continuar a leitura por aqui.</p>
+              </Show>
+            </Show>
             <Button class="outline-button" onClick={() => {
               shelf.parentElement?.querySelector<HTMLElement>('.category-trigger')?.focus()
-              props.update({ q: undefined, categoria: undefined, colecao: undefined, idioma: undefined, salvos: undefined })
+              props.update({ q: undefined, categoria: undefined, colecao: undefined, idioma: undefined, favoritos: undefined, lendo: undefined })
             }}>{emptyShelf() ? 'Ver todos os livros' : 'Limpar filtros'}</Button>
           </div>
         </Show>

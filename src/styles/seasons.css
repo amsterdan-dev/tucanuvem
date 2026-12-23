@@ -19,8 +19,10 @@
 [data-theme=light] :is(.catalog-intro p, .document-edition) { color: #25355a; font-weight: 530; }
 [data-theme=light] .start-reading { background: #171941; color: white; border-color: #171941; }
 [data-theme=light] .start-reading:is(:hover,:focus-visible) { background: #413479; }
-[data-theme=light] .reader-actions .save-book { color: #16183f; background: #e6fffaed; border-color: #415066; }
-[data-theme=light] .reader-actions .save-book:is([aria-pressed=true], [data-reader-saved] *) { background: #ffdc6e; }
+[data-theme=light] .reader-actions :is(.favorite-book,.complete-book[aria-pressed=false]) { color: #16183f; background: #e6fffaed; border-color: #415066; }
+[data-theme=light] .reader-actions :is(.favorite-book,.complete-book)[aria-pressed=false]:is(:hover,:focus-visible) { background: white; }
+[data-theme=light] .reader-actions .complete-book:is([aria-pressed=true], [data-reader-completed] *) { background: #98ecd2; border-color: #21613e; }
+[data-theme=light] .reader-actions .favorite-book:is([aria-pressed=true], [data-reader-favorite] *) { background: #ffdc6e; }
 [data-theme=light] .clouds use { fill: white; opacity: .76; }
 [data-theme=light] .stars circle { fill: #217c91; opacity: .32; }
 [data-theme=light] .stars use { fill: white; }

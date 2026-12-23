@@ -1,0 +1,98 @@
+/* Keep the space for the controls outside the text, even on a narrow screen. */
+.book-document { --tools-width: 50px; }
+@media (max-width: 760px) {
+  .book-document { padding-inline-start: max(0px, var(--tools-width) - 5vw); }
+}
+.markdown-body p[id^="trecho:"] { position: relative; scroll-margin-block: 23px; }
+.markdown-body blockquote p { --indent: .95em; }
+.markdown-body li p { --indent: 1.36em; }
+.paragraph-tools {
+  position: absolute;
+  z-index: 1;
+  right: 100%;
+  top: 50%;
+  translate: 0 -50%;
+  width: calc(var(--tools-width) + var(--indent, 0px));
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  padding-left: 4px;
+  visibility: hidden;
+  user-select: none;
+}
+.markdown-body p:is(:hover, :focus-visible, :has(:focus-visible), [data-enlarged]) > .paragraph-tools { visibility: visible; }
+@media (hover: none), (any-pointer: coarse) {
+  .markdown-body p:focus-within > .paragraph-tools { visibility: visible; }
+}
+.paragraph-tools > div {
+  display: grid;
+  padding: 2px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 4px 14px -5px var(--shadow-cover);
+}
+.paragraph-tools button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  color: var(--accent-ink);
+  border-radius: 50%;
+  background: transparent;
+  transition: background-color .16s, color .16s;
+}
+.paragraph-tools button:is(:hover,:focus-visible) { color: var(--ink); background: var(--tint); }
+.paragraph-tools button:focus-visible { outline-offset: 0; }
+.paragraph-tools button[aria-pressed=true] { color: #131432; background: #ffe26e; }
+.markdown-body p[data-bookmarked]::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  right: calc(100% + 17px + var(--indent, 0px));
+  width: 15px;
+  height: 21px;
+  border-radius: 3px;
+  background: light-dark(var(--accent-ink), #ffe26e);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+}
+
+html:has(.reader) { scrollbar-gutter: stable; }
+html:has(.paragraph-dialog[open]) { overflow: hidden; }
+.markdown-body p[data-enlarged] { opacity: 0; }
+.paragraph-dialog {
+  --inset: clamp(22px, 5vw, 64px);
+  width: min(94vw, 64rem);
+  max-width: none;
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 28px 90px #06062780;
+  overflow: hidden;
+}
+.paragraph-dialog::backdrop { background: var(--overlay); backdrop-filter: blur(5px); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-paused]) .paragraph-dialog[open]::backdrop { animation: soften-page .32s ease-out; }
+  @keyframes soften-page { from { opacity: 0; } }
+}
+.paragraph-dialog .enlarged-text:focus-visible { outline-offset: 4px; }
+.paragraph-dialog > div { padding: max(60px, var(--inset)) var(--inset) var(--inset); }
+.paragraph-dialog .icon-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  border-radius: 50%;
+}
+.paragraph-dialog .enlarged-text {
+  font-size: clamp(1.4rem, 2vw, 1.625rem);
+  line-height: 1.68;
+  max-height: calc(92dvh - max(60px, var(--inset)) - var(--inset) - 2px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}

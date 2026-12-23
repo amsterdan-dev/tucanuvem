@@ -10,6 +10,7 @@ import { categoryOptions, nextPosition, pageSize } from '../src/components/categ
 import { orbitFrame } from '../src/components/orbit-motion.ts'
 import { fauna } from '../src/components/fauna.ts'
 import { islandOffset, mapColumn, mapPosition, plainKey, shelfPosition } from '../src/components/keyboard.ts'
+import { chapterAnchor, readProgress, toggleProgress } from '../src/components/reading-state.ts'
 import { decoded, markdownPassages, renderMarkdown, slug } from '../src/library/markdown.server.ts'
 import { bookImageUrl, bookProjectUrl, collections, languages, readerUrl } from '../src/library/model.ts'
 import { get, noStore, start } from './support/server.mjs'
@@ -176,19 +177,53 @@ test('o mapa segue a posição dos pontos mesmo nas linhas invertidas e incomple
   assert.equal(mapPosition('Enter', 3, 4, 2), undefined)
 })
 
-test('a órbita e o índice contam os resultados da busca em cada categoria, inclusive nos salvos', () => {
+test('a última parada é única por livro, sobrevive à recarga e independe da conclusão', () => {
+  const place = { language: 'pt-br', chapter: '01-inicio', anchor: 'trecho:3' }
+  const page = { language: place.language, chapter: { id: place.chapter } }
+  let books = toggleProgress(readProgress(null), 'a', place)
+  books = toggleProgress(books, 'a', 'completed')
+  books = toggleProgress(books, 'b', place)
+  const second = { ...place, chapter: '02-fim' }
+  books = toggleProgress(books, 'a', second)
+  books = readProgress(JSON.stringify(Object.fromEntries(books)))
+  assert.deepEqual(books.get('a'), { completed: true, place: second })
+  assert.equal(chapterAnchor(page, books.get('a').place), undefined)
+  assert.equal(chapterAnchor(page, books.get('b').place), place.anchor)
+  assert.equal(chapterAnchor({ ...page, language: 'en' }, place), undefined)
+  books = toggleProgress(books, 'a', second)
+  assert.deepEqual(books.get('a'), { completed: true, place: undefined })
+  books = toggleProgress(books, 'a', 'completed')
+  assert.equal(books.has('a'), false)
+  assert.deepEqual(books.get('b'), { completed: false, place })
+})
+
+test('dados locais inválidos não viram destinos de navegação', () => {
+  assert.equal(readProgress('{').size, 0)
+  const place = { language: 'pt-br', chapter: 'sumario', anchor: 'trecho:4' }
+  const books = readProgress(JSON.stringify({
+    a: { place: { ...place, language: 'outro' } },
+    b: { place: { ...place, chapter: '../livro' } },
+    c: { completed: true, place: { ...place, anchor: 'conteudo' } },
+    d: null,
+  }))
+  assert.deepEqual([...books], [['c', { completed: true, place: undefined }]])
+})
+
+test('a órbita e o índice contam a busca por categoria, favoritos e livros com marcador', () => {
   const books = ['Pauta', 'Expedição', 'Circula'].map((project, id) => ({
     id: String(id), project, title: project, collection: 'csharp', cover: '/' + project + '.webp',
     editions: [{ language: id === 2 ? 'en' : 'pt-br' }],
   }))
-  const byProject = (search) => categoryOptions(books, search, id => id === '1')
+  const byProject = (search) => categoryOptions(books, search, id => id === '1', id => id === '0')
   const options = byProject({ categoria: 'testes', idioma: 'pt-br', ordem: 'projeto' })
+  assert.equal(options[1].label, 'Favoritos')
   assert.deepEqual(options.map(o => [o.key, o.books.map(b => b.project)]), [
-    ['todas', ['Expedição', 'Pauta']], ['salvos', ['Expedição']], ['csharp', []],
+    ['todas', ['Expedição', 'Pauta']], ['favoritos', ['Expedição']], ['lendo', ['Pauta']], ['csharp', []],
     ['apis', ['Expedição', 'Pauta']], ['testes', ['Expedição']],
   ])
-  const matching = byProject({ q: 'pinguim api', salvos: true })
-  assert.deepEqual(matching.map(o => o.books.length), [1, 1, 0, 1, 1])
+  const matching = byProject({ q: 'pinguim api', favoritos: true })
+  assert.deepEqual(matching.map(o => o.books.length), [1, 1, 0, 0, 1, 1])
+  assert.deepEqual(byProject({ q: 'pauta', lendo: true }).find(o => o.label === 'Lendo').books, [books[0]])
   assert.equal(matching.find(o => o.key === 'apis').cover, '/Pauta.webp')
   assert.deepEqual(byProject({ q: 'c# perereca-de-olhos-vermelhos' })[0].books, [books[0]])
   assert.equal(byProject({ categoria: 'go' }).find(o => o.key === 'go').books.length, 0)
@@ -265,7 +300,7 @@ test('uma coleção e um idioma ainda oferecem categorias, com livros em vários
     const group = [...elements(dialog)].find(node => attr(node, 'role') === 'toolbar')
     assert.equal(attr(group, 'aria-label'), 'Categorias')
     const choices = [...elements(group)].filter(node => node.tagName === 'button')
-    assert.equal(choices.length, 5)
+    assert.equal(choices.length, 6)
     const icons = [...elements(trigger)].filter(node => node.tagName === 'svg')
     assert.equal(icons.length, 1)
     assert(hasClass(icons[0], 'orbit-glyph'))
@@ -273,9 +308,9 @@ test('uma coleção e um idioma ainda oferecem categorias, com livros em vários
     assert.equal(choices.filter(node => attr(node, 'tabindex') === '0').length, 1)
     const active = [...elements(group)].filter(node => attr(node, 'aria-pressed') === 'true')
     assert.equal(active.length, new URLSearchParams(query).has('colecao') ? 0 : 1)
-    const saved = [...elements(group)].filter(node => hasClass(node, 'saved-filter'))
-    assert.equal(saved.length, 1)
-    assert.equal(attr(saved[0], 'aria-pressed'), String(new URLSearchParams(query).get('salvos') === 'true'))
+    const favorites = [...elements(group)].filter(node => hasClass(node, 'favorite-filter'))
+    assert.equal(favorites.length, 1)
+    assert.equal(attr(favorites[0], 'aria-pressed'), String(new URLSearchParams(query).get('favoritos') === 'true'))
     const list = nodes.filter(node => hasClass(node, 'book-list'))
     assert.equal(list.length, 1)
     assert.equal(attr(list[0], 'role'), 'toolbar')
@@ -309,9 +344,14 @@ test('uma coleção e um idioma ainda oferecem categorias, com livros em vários
   assert.deepEqual(await shelf('?categoria=testes&q=pauta'), [])
   assert.deepEqual(await shelf('?categoria=csharp'), ['Novo'])
   assert.deepEqual(await shelf('?colecao=csharp'), ['Expedição', 'Novo', 'Pauta'])
-  // The server knows the selected filters, but only the browser knows the bookmarks.
-  assert.deepEqual(await shelf('?salvos=true'), [])
+  // The server knows the selected filters, but only the browser knows personal lists.
+  assert.deepEqual(await shelf('?favoritos=true'), [])
+  assert.deepEqual(await shelf('?lendo=true'), [])
   for (const [query, canonical] of [
+    ['?salvos=true', '?favoritos=true'],
+    ['?lendo=true&favoritos=true&q=api', '?lendo=true&q=api'],
+    ['?lendo=true&categoria=apis', '?categoria=apis'],
+    ['?favoritos=true&categoria=apis', '?categoria=apis'],
     ['?lista=true', ''],
     ['?lista=false', ''],
     ['?lista=true&categoria=apis&q=pauta', '?categoria=apis&q=pauta'],
@@ -401,6 +441,11 @@ test('valida todas as edições, páginas, links internos e arquivos da bibliote
     assert.equal(returns.length, 1, 'Abertura do livro deve ter um único retorno')
     assert.equal(attr(returns[0], 'href'), '/', 'Um acesso direto volta à biblioteca')
     assert([...elements(heading)].some(node => attr(node, 'aria-label') === 'Mapa do livro'))
+    for (const name of ['favorite-book', 'complete-book']) {
+      const toggle = [...elements(heading)].find(node => hasClass(node, name))
+      assert.equal(attr(toggle, 'aria-pressed'), 'false')
+    }
+    assert(markup.some(node => node.tagName === 'dialog' && attr(node, 'aria-label') === 'Parágrafo ampliado'))
     assert(!markup.some(node => hasClass(node, 'chapter-list') || hasClass(node, 'chapter-drawer')))
     const sidebars = markup.filter(node => node.tagName === 'aside' && hasClass(node, 'outline-sidebar'))
     assert.equal(sidebars.length, 1)

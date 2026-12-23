@@ -9,7 +9,7 @@ const shelf = [
   ['← ↑ ↓ →', 'Percorrer os livros ou as categorias'],
   ['Home / End', 'Ir ao primeiro ou ao último item'],
   ['Enter', 'Abrir o livro ou aplicar o filtro'],
-  ['Espaço', 'Salvar ou remover o livro em foco'],
+  ['Espaço', 'Adicionar ou remover o livro dos favoritos'],
   ['Esc', 'Voltar aos filtros ou cancelar a escolha'],
 ]
 const reader = [
@@ -17,6 +17,9 @@ const reader = [
   ['↑ ↓', 'Escolher uma seção no índice'],
   ['Home / End', 'Ir ao início ou ao fim do mapa ou índice'],
   ['Enter', 'Abrir o capítulo ou ir à seção'],
+  ['↑ ↓ no texto', 'Percorrer os parágrafos em foco'],
+  ['Enter no texto', 'Ampliar o parágrafo em foco'],
+  ['Tab no texto', 'Acessar links, lupa e marcador do parágrafo'],
   ['Esc', 'Voltar do texto ao índice ou fechar o mapa'],
   ['← →', 'Alternar entre Anterior e Próximo no fim do texto'],
 ]
