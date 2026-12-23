@@ -24,13 +24,13 @@ Nas instruções, texto como `SHA_DA_VERSAO_BOA` deve ser substituído. Copie o 
 
 ## 1. Encontrar as duas pastas
 
-Os repositórios no GitHub se chamam `tucanuvem` e `tucanuvem-library`. Mantemos os clones nas pastas `tucanuvem/` e `margem-library/` para que os comandos e o caminho padrão do leitor continuem funcionando. Na máquina já configurada, confira primeiro o que existe.
+Os repositórios no GitHub se chamam `tucanuvem` e `tucanuvem-library`. Mantemos os clones nas pastas `tucanuvem/` e `tucanuvem-library/` para que os comandos e o caminho padrão do leitor continuem funcionando. Na máquina já configurada, confira primeiro o que existe.
 
 ```sh
 cd "$HOME/projetos"
 pwd
 git -C tucanuvem status -sb
-git -C margem-library status -sb
+git -C tucanuvem-library status -sb
 git --version
 node --version
 npm --version
@@ -48,7 +48,7 @@ Entre na conta com acesso aos dois repositórios. Para HTTPS, use `gh auth login
 mkdir -p "$HOME/projetos"
 cd "$HOME/projetos"
 git clone https://github.com/caranguejo-mg/tucanuvem.git tucanuvem
-git clone https://github.com/caranguejo-mg/tucanuvem-library.git margem-library
+git clone https://github.com/caranguejo-mg/tucanuvem-library.git tucanuvem-library
 ```
 
 Os exemplos pressupõem duas pastas vizinhas. Só quem mantém o acervo precisa do segundo clone.
@@ -56,7 +56,7 @@ Os exemplos pressupõem duas pastas vizinhas. Só quem mantém o acervo precisa 
 ```text
 projetos/
 ├── tucanuvem/                 programa, package.json e testes
-└── margem-library/            histórico dos livros
+└── tucanuvem-library/            histórico dos livros
     └── books/                 categorias como go/ e csharp/
 ```
 
@@ -67,12 +67,12 @@ Com os dois clones na `main`, sem alterações pendentes, atualize cada cópia. 
 ```sh
 cd "$HOME/projetos"
 git -C tucanuvem pull --ff-only origin main
-git -C margem-library pull --ff-only origin main
+git -C tucanuvem-library pull --ff-only origin main
 cd tucanuvem
 npm ci
 ```
 
-`npm ci` instala as dependências descritas em `package-lock.json` e recria `node_modules/`. Use na primeira instalação e depois de mudanças nas dependências. Para o acervo, execute os scripts do leitor com `npm --prefix ../tucanuvem` a partir de `margem-library/`. Os arquivos dentro das pastas `project/` servem aos projetos de estudo e têm instalações próprias.
+`npm ci` instala as dependências descritas em `package-lock.json` e recria `node_modules/`. Use na primeira instalação e depois de mudanças nas dependências. Para o acervo, execute os scripts do leitor com `npm --prefix ../tucanuvem` a partir de `tucanuvem-library/`. Os arquivos dentro das pastas `project/` servem aos projetos de estudo e têm instalações próprias.
 
 **Se você quer apenas validar os livros**, rode `npm run check` na raiz de `tucanuvem`. A conferência usa a biblioteca vizinha e um acervo temporário de teste.
 

@@ -173,7 +173,7 @@ main() {
   esac
 
   reader=$PWD
-  library=$(cd "${TUCANUVEM_ACERVO:-../margem-library}" && pwd) || fail 'Configure TUCANUVEM_ACERVO com a raiz do acervo.'
+  library=$(cd "${TUCANUVEM_ACERVO:-../tucanuvem-library}" && pwd) || fail 'Configure TUCANUVEM_ACERVO com a raiz do acervo.'
   [[ -f $library/.github/selecionar-livros.sh && -d $library/books ]] || fail 'Clone do acervo inválido.'
   reader_sha=$(git rev-parse HEAD)
   library_sha=$(git -C "$library" rev-parse HEAD)

@@ -239,7 +239,7 @@ A linha ondulada das copas tem a cor do papel. Atrás dela, folhas, morros, nuve
 
 ## Shapes
 
-A [marca](public/margem.svg) abre seis páginas coloridas em torno da dobra central. As folhas da mata e as penas do [tucano](src/components/toucan.tsx) repetem as curvas pontudas. A estrela de quatro pontas reaparece depois de um traço de 48 × 5 px acima das seções.
+A [marca](public/tucanuvem.svg) abre seis páginas coloridas em torno da dobra central. As folhas da mata e as penas do [tucano](src/components/toucan.tsx) repetem as curvas pontudas. A estrela de quatro pontas reaparece depois de um traço de 48 × 5 px acima das seções.
 
 A busca, o botão Categorias e as ações sobre a paisagem têm pontas redondas. Os retratos da Órbita são circulares. O filtro de idioma usa raio de 12 px. As capas da lista usam raio de 7 px. Blocos de código têm raio de 15 px, trechos em linha de 4 px e itens de índice de 5 px.
 

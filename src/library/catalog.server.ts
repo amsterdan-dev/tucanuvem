@@ -20,7 +20,7 @@ export interface Catalog {
 }
 
 export const digest = (data: Uint8Array) => createHash('sha256').update(data).digest('hex')
-export const localRoot = () => process.env.BIBLIOTECA_DIR || '../margem-library/books'
+export const localRoot = () => process.env.BIBLIOTECA_DIR || '../tucanuvem-library/books'
 const summaryFile = 'Sumário.md'
 const coverFile = 'capa.webp'
 const languageOrder = Object.keys(languages) as Language[]

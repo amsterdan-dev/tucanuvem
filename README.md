@@ -43,7 +43,7 @@ git archive HEAD | docker run --rm -i -w /tmp/site node:26-bookworm-slim sh -ec 
 
 O comando usa o último commit. Para conferir edições ainda sem commit com Node.js 26, execute `npm ci --ignore-scripts` e `npm run check:site`. Para abrir o leitor com um capítulo de exemplo, siga o [ensaio local](docs/primeiros-passos.md#ensaio-local).
 
-A [verificação pública](.github/workflows/validar-margem.yml) roda em solicitações de mudança para `main` que afetem os caminhos listados no arquivo ou por disparo manual. Há uma tarefa com limite de cinco minutos. Ela confere os tipos e testa a busca, a exclusão de rascunhos e o publicador com dados fictícios. Nenhuma credencial do acervo ou de produção deve ser cadastrada aqui. Em contribuições externas, use apenas esse ensaio isolado até revisar o código.
+A [verificação pública](.github/workflows/validar-tucanuvem.yml) roda em solicitações de mudança para `main` que afetem os caminhos listados no arquivo ou por disparo manual. Há uma tarefa com limite de cinco minutos. Ela confere os tipos e testa a busca, a exclusão de rascunhos e o publicador com dados fictícios. Nenhuma credencial do acervo ou de produção deve ser cadastrada aqui. Em contribuições externas, use apenas esse ensaio isolado até revisar o código.
 
 ### Com os dois repositórios
 
@@ -53,7 +53,7 @@ Para rodar o leitor com o acervo local, use Node.js 26 e Git com acesso aos dois
 
 ```sh
 git clone https://github.com/caranguejo-mg/tucanuvem.git tucanuvem
-git clone https://github.com/caranguejo-mg/tucanuvem-library.git margem-library
+git clone https://github.com/caranguejo-mg/tucanuvem-library.git tucanuvem-library
 cd tucanuvem
 npm ci
 test -f .env.local || cp .env.example .env.local
@@ -65,7 +65,7 @@ Não é necessário configurar login. Use o acervo local sem variáveis de produ
 npm run dev
 ```
 
-Abra [127.0.0.1:3000](http://127.0.0.1:3000). O leitor usa `../margem-library/books`. Para outro caminho, exporte `BIBLIOTECA_DIR` no terminal antes de iniciar o leitor ou os testes. Aponte para a pasta que contém as categorias. Recarregue a página após editar o texto. Reinicie o servidor ao mudar sumários, metadados ou estrutura de arquivos.
+Abra [127.0.0.1:3000](http://127.0.0.1:3000). O leitor usa `../tucanuvem-library/books`. Para outro caminho, exporte `BIBLIOTECA_DIR` no terminal antes de iniciar o leitor ou os testes. Aponte para a pasta que contém as categorias. Recarregue a página após editar o texto. Reinicie o servidor ao mudar sumários, metadados ou estrutura de arquivos.
 
 ### Validar o leitor e o acervo
 
@@ -79,7 +79,7 @@ A Railway compila o leitor do GitHub. O Actions do acervo testa e entrega as mud
 
 ## Como trabalhar nos livros
 
-Na raiz do leitor, execute `cd ../margem-library`. A pasta `books/` dentro do acervo contém as categorias. O [guia do acervo](https://github.com/caranguejo-mg/tucanuvem-library#readme) traz exemplos completos e comandos de Git.
+Na raiz do leitor, execute `cd ../tucanuvem-library`. A pasta `books/` dentro do acervo contém as categorias. O [guia do acervo](https://github.com/caranguejo-mg/tucanuvem-library#readme) traz exemplos completos e comandos de Git.
 
 1. Confira `git status -sb`. Com a árvore limpa, execute `git switch main` e `git pull --ff-only origin main`.
 2. Escolha a operação na tabela. Substitua os campos entre `<` e `>` pelos caminhos e commits reais.

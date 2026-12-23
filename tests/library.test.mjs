@@ -16,7 +16,7 @@ import { decoded, markdownPassages, renderMarkdown, slug } from '../src/library/
 import { bookImageUrl, bookProjectUrl, collections, languages, readerUrl } from '../src/library/model.ts'
 import { get, noStore, start } from './support/server.mjs'
 
-const library = process.env.BIBLIOTECA_DIR || '../margem-library/books'
+const library = process.env.BIBLIOTECA_DIR || '../tucanuvem-library/books'
 const summary = 'Sumário.md'
 const imageTypes = new Map([
   ['.gif', 'image/gif'],
@@ -271,7 +271,7 @@ test('a navegação por setas é circular e a última página pode ter menos de 
 })
 
 test('uma coleção e um idioma ainda oferecem categorias, com livros em vários assuntos', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'margem-categorias-'))
+  const root = await mkdtemp(join(tmpdir(), 'tucanuvem-categorias-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   for (const project of ['Pauta', 'Expedição', 'Novo']) {
     const dir = join(root, 'csharp', project)

@@ -25,7 +25,7 @@ A Tucanuvem e o código do leitor são públicos. O Git do acervo também é pú
 
 ## O que mudou na migração
 
-O leitor e o acervo têm versões independentes. `tucanuvem` fica em `tucanuvem/` e guarda a aplicação. `tucanuvem-library` fica em `margem-library/` e guarda os textos, capas e projetos em `margem-library/books/`. O navegador só acessa o leitor.
+O leitor e o acervo têm versões independentes. `tucanuvem` fica em `tucanuvem/` e guarda a aplicação. `tucanuvem-library` fica em `tucanuvem-library/` e guarda os textos, capas e projetos em `tucanuvem-library/books/`. O navegador só acessa o leitor.
 
 ```mermaid
 flowchart LR
@@ -48,7 +48,7 @@ Para os livros, veja [quando o acervo publica](operacao.md#quando-publica). Com 
 
 ## Consulta rápida no terminal
 
-Os comandos desta tabela são lembretes para usar na pasta `margem-library`, com a `main` atualizada e sem trabalho pendente. Substitua os nomes de exemplo e `SHA_BOM` antes de executar. Na primeira vez, abra o passo a passo da tarefa.
+Os comandos desta tabela são lembretes para usar na pasta `tucanuvem-library`, com a `main` atualizada e sem trabalho pendente. Substitua os nomes de exemplo e `SHA_BOM` antes de executar. Na primeira vez, abra o passo a passo da tarefa.
 
 | Quero | Comandos principais |
 | --- | --- |
@@ -62,7 +62,7 @@ Os comandos desta tabela são lembretes para usar na pasta `margem-library`, com
 **Pare se uma etapa apresentar erro.** Se `git status -sb` listar arquivos que você não esperava, preserve o trabalho antes de continuar. O [guia dos livros](livros.md) inclui a criação dos arquivos e os comandos de restauração.
 
 ```sh
-cd "$HOME/projetos/margem-library"
+cd "$HOME/projetos/tucanuvem-library"
 git status -sb
 ```
 

@@ -41,7 +41,7 @@ export const Route = createRootRoute({
     links: [
       { rel: 'preload', href: displayFont, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
       { rel: 'preload', href: interfaceFont, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
-      { rel: 'icon', href: '/margem.svg', type: 'image/svg+xml' },
+      { rel: 'icon', href: '/tucanuvem.svg', type: 'image/svg+xml' },
     ],
   }),
   component: Root,

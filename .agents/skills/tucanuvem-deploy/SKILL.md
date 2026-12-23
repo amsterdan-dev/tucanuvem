@@ -1,5 +1,5 @@
 ---
-name: margem-deploy
+name: tucanuvem-deploy
 description: Preparar a imagem do leitor Tucanuvem em Docker e verificar a integração com o catálogo de leitura.
 ---
 

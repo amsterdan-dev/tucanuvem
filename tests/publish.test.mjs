@@ -11,7 +11,7 @@ import { buildCatalog, digest } from '../src/library/catalog.server.ts'
 import { get, start, search } from './support/server.mjs'
 
 test('ordena livros pelo título exibido e preserva a sequência de capítulos de cada sumário', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'margem-catalog-'))
+  const root = await mkdtemp(join(tmpdir(), 'tucanuvem-catalog-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   for (const [folder, title] of [['go/a', 'Volume 10'], ['go/b', 'Álgebra'], ['csharp/c', 'Volume 2']]) {
     const dir = join(root, folder)
@@ -29,7 +29,7 @@ test('ordena livros pelo título exibido e preserva a sequência de capítulos d
 })
 
 test('publica só alterações e troca a edição no mesmo servidor após a validação', { timeout: 40_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'margem-test-'))
+  const root = await mkdtemp(join(tmpdir(), 'tucanuvem-test-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const dir = join(root, 'csharp', 'teste')
   const chapter = join(dir, 'pt-br/01.md')

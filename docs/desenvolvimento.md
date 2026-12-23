@@ -8,7 +8,7 @@
 
 Um exemplo simples é alterar o texto exibido quando uma busca não traz resultados. Isso ajuda a aprender a testar o site sem publicar nada.
 
-1. Prepare os dois clones e o acesso local seguindo [Primeiros passos](primeiros-passos.md). Na raiz de `tucanuvem`, confira `git status -sb` e `git -C ../margem-library status -sb`. Com a árvore do site limpa e a `main` sincronizada, abra uma branch local com `git switch -c ajuste-busca`.
+1. Prepare os dois clones e o acesso local seguindo [Primeiros passos](primeiros-passos.md). Na raiz de `tucanuvem`, confira `git status -sb` e `git -C ../tucanuvem-library status -sb`. Com a árvore do site limpa e a `main` sincronizada, abra uma branch local com `git switch -c ajuste-busca`.
 2. Inicie `npm run dev` e entre em [127.0.0.1:3000](http://127.0.0.1:3000) sem senha. Busque um texto inexistente. No editor, abra [catalog.tsx](../src/components/catalog.tsx), encontre “Nenhum livro encontrado”, altere e salve. O Vite recarrega o componente.
 3. Confira o texto novo, clique em **Limpar filtros** e veja se a lista voltou. Repita no celular ou em largura reduzida e com os dois temas. Pare o servidor com Ctrl+C. Confira `git diff -- src/components/catalog.tsx`.
 4. Se era apenas um exercício, desfaça a sua edição no editor, salve, confira `git status -sb` e volte com `git switch main`. Se quer entregar a mudança, siga [como validar e enviar](#entregar-uma-mudança-no-site). Uma alteração de texto em `src/` é código e gera deploy quando chega à `main`.
@@ -50,7 +50,7 @@ A estante abre em **Ordem de leitura**. A [sequência por projeto](../src/compon
 
 Para cada livro novo, [atualize a lista e o guia](livros.md#ordem-de-leitura). Durante uma troca de versões entre o leitor e o acervo, livros ainda sem posição aparecem ao fim da lista, em ordem alfabética.
 
-O [catálogo](../src/components/catalog.tsx) consulta [fauna.ts](../src/components/fauna.ts) para incluir os animais na busca e dar a cada livro uma cor. Consulte `../margem-library/docs/capas/colecao.json` no acervo para obter o projeto, o animal e a cor medida no WebP. Ao incluir uma espécie, confira o nome e a cor na ficha da capa no acervo. Valide a busca pelo animal com e sem acentos, abra o livro e confira se a mesma cor acompanha o céu e os morros no sumário e nos capítulos. As imagens continuam no acervo.
+O [catálogo](../src/components/catalog.tsx) consulta [fauna.ts](../src/components/fauna.ts) para incluir os animais na busca e dar a cada livro uma cor. Consulte `../tucanuvem-library/docs/capas/colecao.json` no acervo para obter o projeto, o animal e a cor medida no WebP. Ao incluir uma espécie, confira o nome e a cor na ficha da capa no acervo. Valide a busca pelo animal com e sem acentos, abra o livro e confira se a mesma cor acompanha o céu e os morros no sumário e nos capítulos. As imagens continuam no acervo.
 
 As [categorias da estante](../src/library/categories.ts) agrupam projetos por assunto. Um projeto pode participar de várias categorias. Ao adicionar um livro, confira os assuntos da ficha e atribua as categorias no leitor. Um projeto sem classificação usa a coleção de origem. O filtro `categoria` tem prioridade sobre o antigo `colecao`, que ainda aceita endereços da coleção completa.
 
@@ -66,7 +66,7 @@ Em 320 × 568 e 568 × 320 px, confira se os oito alvos cabem sem sobreposição
 
 Na conferência local em 1280 × 720 px, com a página parcialmente rolada, o centro do ícone permaneceu em (424, 360) ao alternar entre APIs, Banco de Dados e Todas pelo teclado. Em 320 × 568 e 568 × 320 px, os oito retratos couberam no tema claro. Com as animações pausadas, o menu abriu já na posição final. Ao redimensionar a janela para 390 × 844 px no tema escuro, o fechamento usou a nova posição do ícone.
 
-Para **Favoritos**, a URL guarda `favoritos=true` e o navegador guarda os identificadores dos livros. Marque o coração de uma obra e alterne entre **Favoritos** e **C# e .NET**. Confira que a URL contém apenas `favoritos=true` ou `categoria=csharp` e que a busca permanece ao trocar de opção. Em endereços antigos com os dois filtros, a categoria ou coleção válida tem prioridade sobre **Favoritos**. Links com `salvos=true` passam a usar `favoritos=true`. A chave `margem-shelf` preserva a lista existente.
+Para **Favoritos**, a URL guarda `favoritos=true` e o navegador guarda os identificadores dos livros. Marque o coração de uma obra e alterne entre **Favoritos** e **C# e .NET**. Confira que a URL contém apenas `favoritos=true` ou `categoria=csharp` e que a busca permanece ao trocar de opção. Em endereços antigos com os dois filtros, a categoria ou coleção válida tem prioridade sobre **Favoritos**. Links com `salvos=true` passam a usar `favoritos=true`. O leitor importa a lista existente para `tucanuvem-shelf` se a chave ainda estiver ausente.
 
 Em **Lendo** (`lendo=true`), a estante mostra as obras com marcador neste navegador. Marque um parágrafo e volte à biblioteca. Abra o livro pela ficha e confira se o leitor centraliza o trecho, inclusive na primeira abertura após recarregar a lista. Remova o marcador, volte e confira se a obra saiu de **Lendo**. Sem marcador, o link aponta para o sumário. Uma categoria ou coleção válida tem prioridade sobre as listas pessoais. Se as duas listas estiverem na URL, prevalece **Lendo**.
 
@@ -108,7 +108,7 @@ Os segmentos iniciados com `$` variam por livro. No terminal, use aspas simples 
 
 ## De onde vêm os dados
 
-- **Local** — no modo de desenvolvimento, o leitor monta o catálogo a partir de `BIBLIOTECA_DIR` ou `../margem-library/books`. O índice fica em memória até reiniciar o processo. Os arquivos são lidos do disco. Reinicie após mudar título, sumário, metadados, nomes ou estrutura.
+- **Local** — no modo de desenvolvimento, o leitor monta o catálogo a partir de `BIBLIOTECA_DIR` ou `../tucanuvem-library/books`. O índice fica em memória até reiniciar o processo. Os arquivos são lidos do disco. Reinicie após mudar título, sumário, metadados, nomes ou estrutura.
 - **Railway** — a imagem inicia com `--volume` e exige o diretório `/acervo`. O [leitor do volume](../src/library/volume.server.ts) lê `active` e confere integralmente o catálogo, os capítulos, o índice gzip e os recursos ao carregar uma versão. O [operador](../scripts/volume.mjs) verifica a edição anterior antes de ativar outra.
 - **Atualização** — a cada consulta, o identificador lido seleciona uma edição. Consultas simultâneas da mesma versão compartilham a carga. A troca atômica preserva os pedidos em curso. Se o apontador ou a carga falhar, o servidor recusa a consulta. A próxima pode tentar de novo. Sob `/acervo/`, os hashes dão nome aos objetos e catálogos, mas apenas o catálogo atual é servido.
 - **Busca nos livros** — [search.server.ts](../src/library/search.server.ts) consulta apenas edições públicas do catálogo ativo. O publicador guarda os trechos em um objeto gzip privado, referenciado pelo hash opcional `passagesV1`. A primeira busca textual prepara o índice a partir do objeto já conferido na carga do volume. No disco e em catálogos anteriores, os trechos são extraídos dos capítulos autorizados, com até oito leituras simultâneas. A troca de catálogo invalida esse índice. O navegador recebe no máximo um resultado por capítulo, com uma prévia curta. Não envie o índice inteiro ao cliente.
@@ -137,7 +137,7 @@ O [cache de publicação](../scripts/publication-cache.mjs) trata as regras do c
 ### Leitura, navegação e aparência
 
 - [reader.tsx](../src/components/reader.tsx) organiza a leitura. [chapter-map.tsx](../src/components/chapter-map.tsx) permite escolher outro capítulo. [chapter-outline.tsx](../src/components/chapter-outline.tsx) acompanha a seção durante a rolagem. [chapter-content.tsx](../src/components/chapter-content.tsx) insere o HTML e trata a cópia de código.
-- [site-header.tsx](../src/components/site-header.tsx) reúne a marca que leva à biblioteca e os controles de tema e movimento. [preferences.tsx](../src/components/preferences.tsx) usa `margem-theme` no armazenamento do navegador e restaura a escolha antes da primeira pintura.
+- [site-header.tsx](../src/components/site-header.tsx) reúne a marca que leva à biblioteca e os controles de tema e movimento. [preferences.tsx](../src/components/preferences.tsx) usa `tucanuvem-theme` no armazenamento do navegador e restaura a escolha antes da primeira pintura.
 - Ajuste as variáveis comuns em [theme.css](../src/styles/theme.css) e as regras gerais em [base.css](../src/styles/base.css). Para uma tela, prefira [reader.css](../src/styles/reader.css) ou [catalog.css](../src/styles/catalog.css).
 - Confira teclado, foco ao abrir e fechar painéis, links internos, rolagem para âncoras, voltar pelo navegador, primeiro e último capítulo, código longo e figuras em largura estreita. Trocar de idioma preserva o capítulo quando existe o mesmo identificador. Caso contrário abre o sumário.
 
@@ -166,7 +166,7 @@ O servidor do site usa a versão publicada de `tucanuvem`. A entrega fixa o comm
 1. Na raiz do acervo, consulte o SHA com `node .github/revisao-leitor.mjs`. Identifique se o ajuste afeta o indexador, o formato, os testes ou o publicador usados pelo acervo. Mudanças isoladas de estilo e correções de texto dispensam trocar a revisão.
 2. Em `tucanuvem`, implemente e teste um leitor que continue abrindo o catálogo ativo e aceite o novo. Se mudar a versão do esquema, trate as duas versões explicitamente em `loadEdition`. Verifique também se o publicador consegue ler a versão anterior. Preserve as URLs existentes ou planeje redirecionamentos.
 3. Publique primeiro o leitor compatível, confirme o SHA no domínio e abra um livro antigo. Obtenha o SHA de 40 caracteres com `git rev-parse HEAD` no commit validado. Use esse SHA apenas após confirmar que está disponível no GitHub.
-4. Em `margem-library`, valide com o leitor já implantado. Publique o conteúdo autorizado na main e acompanhe [a entrega](operacao.md#quando-publica). Em mudanças de formato, teste também a recuperação do catálogo anterior.
+4. Em `tucanuvem-library`, valide com o leitor já implantado. Publique o conteúdo autorizado na main e acompanhe [a entrega](operacao.md#quando-publica). Em mudanças de formato, teste também a recuperação do catálogo anterior.
 5. Se surgir incompatibilidade, mantenha um leitor capaz de abrir a versão ativa, interrompa os envios dependentes e consulte [recuperação](diagnostico.md#recuperar-o-leitor-ou-o-acervo).
 
 ## Entregar uma mudança no site

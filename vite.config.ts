@@ -13,7 +13,7 @@ export default defineConfig({
       // Keep the default restrictions and deny direct access to library files and private builds.
       deny: [
         '.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml',
-        '**/*.md', '**/.git/**', '**/biblioteca/**', '**/margem-library/**', '**/margem-arquivo/**', '**/books/**/book.json', '**/.output/**',
+        '**/*.md', '**/.git/**', '**/biblioteca/**', '**/tucanuvem-library/**', '**/tucanuvem-arquivo/**', '**/margem-library/**', '**/margem-arquivo/**', '**/books/**/book.json', '**/.output/**',
       ],
     },
   },
@@ -29,7 +29,7 @@ export default defineConfig({
     nitro(),
     solid({ ssr: true }),
     {
-      name: 'margem:creditos',
+      name: 'tucanuvem:creditos',
       apply: 'build',
       applyToEnvironment: env => env.name === 'client',
       generateBundle: {

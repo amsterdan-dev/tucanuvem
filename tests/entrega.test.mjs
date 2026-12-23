@@ -55,7 +55,7 @@ test('os comandos recusam opções inválidas e o workflow público roda isolado
   for (const args of [['publicar'], ['publicar-site'], ['publicar-site','--simula'], ['validar','--livro','../outro'], ['publicar-livros','--forcar'], ['ativar-livros'], ['publicar-livros','--base']]) {
     assert.notEqual(spawnSync('bash', ['m', ...args]).status, 0)
   }
-  const workflow = readFileSync('.github/workflows/validar-margem.yml', 'utf8')
+  const workflow = readFileSync('.github/workflows/validar-tucanuvem.yml', 'utf8')
   assert.match(workflow, /^  workflow_dispatch:/m)
   assert.match(workflow, /^  pull_request:\n    branches: \[main\]\n    paths:/m)
   assert.match(workflow, /^  contents: read$/m)

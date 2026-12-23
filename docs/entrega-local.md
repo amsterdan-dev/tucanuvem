@@ -2,7 +2,7 @@
 
 [Primeira instalação na Railway](publicacao.md) · [Diagnóstico](diagnostico.md) · [Acessos](operacao.md)
 
-Use Node 26, Git, Bash, tar, flock, Docker com Compose e gzip. A [entrega incremental](operacao.md#quando-publica) ocorre no push do acervo. Para a primeira instalação ou recuperação, use o Console da Railway ou OpenSSH. Execute os comandos na raiz do leitor com o acervo em `../margem-library` ou informe a raiz do acervo em `TUCANUVEM_ACERVO`. O programa usa `books/` dentro desse clone.
+Use Node 26, Git, Bash, tar, flock, Docker com Compose e gzip. A [entrega incremental](operacao.md#quando-publica) ocorre no push do acervo. Para a primeira instalação ou recuperação, use o Console da Railway ou OpenSSH. Execute os comandos na raiz do leitor com o acervo em `../tucanuvem-library` ou informe a raiz do acervo em `TUCANUVEM_ACERVO`. O programa usa `books/` dentro desse clone.
 
 ## Ensaios
 

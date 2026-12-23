@@ -20,6 +20,7 @@ dist/
 .npmrc
 notas.local/
 /biblioteca/
+/tucanuvem-library/
 /margem-library/
 /books/
 **/book.json

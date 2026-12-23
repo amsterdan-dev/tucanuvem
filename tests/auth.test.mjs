@@ -9,7 +9,7 @@ import { renderMarkdown } from '../src/library/markdown.server.ts'
 import { get, post, start, search, serverFunctionPaths } from './support/server.mjs'
 
 async function library(t) {
-  const root = await mkdtemp(join(tmpdir(), 'margem-leitura-'))
+  const root = await mkdtemp(join(tmpdir(), 'tucanuvem-leitura-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   for (const [name, access] of [['Oficial', 'public'], ['Arquivo', undefined], ['Rascunho', 'draft']]) {
     const book = join(root, 'csharp', name.toLowerCase())
@@ -55,7 +55,7 @@ test('a estante e a função de catálogo só exibem obras autorizadas, sem logi
   assert.match(matches, /Exemplo pt-br/)
   assert.match(matches, /Exemplo en/)
   assert.doesNotMatch(matches, /Rascunho|arquivo-1-edicao|privado.md|csharp\/oficial/)
-  assert.equal((await get(base, '/margem-icon-32.png')).status, 200)
+  assert.equal((await get(base, '/tucanuvem-icon-32.png')).status, 200)
 })
 
 test('edições, imagens e downloads respeitam a mesma decisão de leitura', async t => {

@@ -6,7 +6,7 @@ Comece pela pergunta que descreve o problema. Guarde o horário, o caminho do ar
 
 ## O livro não mudou
 
-1. **Salvei no lugar certo?** No terminal, entre em `margem-library`. Execute `git status -sb` e `git log -1 --oneline --stat`. Se o caminho mudou só no computador, ainda falta [validar e enviar](livros.md#4-validar-e-publicar). Se editou uma cópia fora do clone, traga a alteração para o arquivo correto.
+1. **Salvei no lugar certo?** No terminal, entre em `tucanuvem-library`. Execute `git status -sb` e `git log -1 --oneline --stat`. Se o caminho mudou só no computador, ainda falta [validar e enviar](livros.md#4-validar-e-publicar). Se editou uma cópia fora do clone, traga a alteração para o arquivo correto.
 2. **Chegou ao GitHub?** Compare `git rev-parse HEAD` com `git ls-remote origin refs/heads/main` e abra [o histórico](https://github.com/caranguejo-mg/tucanuvem-library/commits/main/). Se outras pessoas publicaram depois, confira os commits posteriores. Evite reenviar por força.
 3. **Executou?** Confira [Publicar livros na Railway](https://github.com/caranguejo-mg/tucanuvem-library/actions/workflows/entregar.yml) para o SHA enviado.
 4. **Passou nos testes?** Confira as etapas de validação, a seleção dos projetos e a confirmação do catálogo.
@@ -52,7 +52,7 @@ O esperado é o host `github.com` e o usuário SSH `git`. GitHub responde com um
 
 ```sh
 git -C tucanuvem ls-remote origin refs/heads/main
-git -C margem-library ls-remote origin refs/heads/main
+git -C tucanuvem-library ls-remote origin refs/heads/main
 ```
 
 - Em outra máquina, crie uma chave própria e cadastre a parte pública na [conta correta](https://github.com/settings/keys) ou siga [a instalação por HTTPS](primeiros-passos.md#em-um-computador-novo). Nenhuma chave pessoal vai para os secrets do Actions.

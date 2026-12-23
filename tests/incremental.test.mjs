@@ -9,14 +9,14 @@ import { publish } from '../scripts/publish.mjs'
 import { disk, loadEdition } from '../src/library/volume.server.ts'
 
 async function setup(t) {
-  const cwd = await mkdtemp(join(tmpdir(), 'margem-incremental-'))
+  const cwd = await mkdtemp(join(tmpdir(), 'tucanuvem-incremental-'))
   t.after(() => rm(cwd, {recursive: true, force: true}))
   const root = join(cwd, 'books')
   const git = (...args) => execFileSync('git', args, {cwd, encoding: 'utf8'}).trim()
   git('init', '-q')
   function commit() {
     git('add', 'books')
-    git('-c', 'user.name=Margem', '-c', 'user.email=teste@example.invalid', '-c', 'commit.gpgSign=false',
+    git('-c', 'user.name=Tucanuvem', '-c', 'user.email=teste@example.invalid', '-c', 'commit.gpgSign=false',
       'commit', '-qm', 'Edição')
     return git('rev-parse', 'HEAD')
   }

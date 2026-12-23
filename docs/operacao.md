@@ -7,7 +7,7 @@
 | Destino | O que conferir |
 | --- | --- |
 | [Railway](https://railway.com/dashboard) | Projeto, ambiente, serviço, commit implantado, montagem de `/acervo`, memória, armazenamento e sondas. |
-| [Código do leitor](https://github.com/caranguejo-mg/tucanuvem) | Programa público e [validação isolada](https://github.com/caranguejo-mg/tucanuvem/actions/workflows/validar-margem.yml). |
+| [Código do leitor](https://github.com/caranguejo-mg/tucanuvem) | Programa público e [validação isolada](https://github.com/caranguejo-mg/tucanuvem/actions/workflows/validar-tucanuvem.yml). |
 | [Acervo público](https://github.com/caranguejo-mg/tucanuvem-library) | Histórico dos originais, testes dos projetos e [revisão do leitor](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/.github/workflows/acervo.yml). |
 
 ## Quando publica

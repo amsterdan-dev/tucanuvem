@@ -1,30 +1,9 @@
 import { createContext, createEffect, createSignal, onCleanup, onMount, useContext, type ParentProps } from 'solid-js'
 import { createForestAudio, type ForestState } from './forest-audio'
 import { readProgress, toggleProgress, type ReadingPlace } from './reading-state'
+import { preferencePrefix, readPreference, savePreference, storage } from './preference-storage'
 
-const storage = {
-  get(key: string) {
-    try { return localStorage.getItem('margem-' + key) } catch { return null }
-  },
-  set(key: string, value: string) {
-    try { localStorage.setItem('margem-' + key, value) } catch { /* Private browsing: keep this session's state. */ }
-  },
-}
-
-export const restorePreferencesScript = `
-  try {
-    if (localStorage.getItem('margem-theme') === 'light') document.documentElement.dataset.theme = 'light';
-    if (localStorage.getItem('margem-motion') === 'off') document.documentElement.dataset.paused = '';
-    if (localStorage.getItem('margem-sound') === 'off') document.documentElement.dataset.muted = '';
-    const [, route, book] = location.pathname.split('/');
-    if (route === 'livros' && book) {
-      const favorites = JSON.parse(localStorage.getItem('margem-shelf') || '[]');
-      if (Array.isArray(favorites) && favorites.includes(book)) document.documentElement.dataset.readerFavorite = '';
-      const reading = JSON.parse(localStorage.getItem('margem-reading') || '{}');
-      if (reading?.[book]?.completed === true) document.documentElement.dataset.readerCompleted = '';
-    }
-  } catch {}
-`
+export { restorePreferencesScript } from './preference-storage'
 
 function preferences() {
   const [light, setLight] = createSignal(false)
@@ -57,9 +36,9 @@ function preferences() {
       setMoving(!media.matches && !document.documentElement.hasAttribute('data-paused'))
     }
     function syncStorage(event: StorageEvent) {
-      if (event.key === 'margem-shelf' || !event.key) restoreBooks()
-      if (event.key === 'margem-reading' || !event.key) setProgress(readProgress(storage.get('reading')))
-      if (event.key === 'margem-sound' || !event.key) applySound(storage.get('sound') !== 'off')
+      if (event.key === preferencePrefix + 'shelf' || !event.key) restoreBooks()
+      if (event.key === preferencePrefix + 'reading' || !event.key) setProgress(readProgress(storage.get('reading')))
+      if (event.key === preferencePrefix + 'sound' || !event.key) applySound(storage.get('sound') !== 'off')
     }
     setLight(document.documentElement.dataset.theme === 'light')
     applySound(storage.get('sound') !== 'off')
@@ -117,10 +96,10 @@ function preferences() {
     },
     importFavorites(ids: string[]) {
       try {
-        const previous: unknown = JSON.parse(localStorage.getItem('margem-shelf') ?? '[]')
+        const previous: unknown = JSON.parse(readPreference('shelf') ?? '[]')
         if (!Array.isArray(previous) || !previous.every(id => typeof id === 'string')) return false
         const merged = [...new Set([...previous, ...shelf(), ...ids])]
-        localStorage.setItem('margem-shelf', JSON.stringify(merged))
+        savePreference('shelf', JSON.stringify(merged))
         setShelf(merged)
         return true
       } catch { return false }

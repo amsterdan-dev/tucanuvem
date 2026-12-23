@@ -2,14 +2,14 @@
 
 [Início](README.md) · [Preparar o computador](primeiros-passos.md) · [Adicionar](#1-adicionar-um-livro) · [Atualizar](#2-atualizar-um-livro) · [Restaurar](#3-restaurar-um-livro) · [Publicar](#4-validar-e-publicar)
 
-Todos os comandos desta página partem da raiz de **`margem-library`**. Escolha uma das tarefas 1, 2 ou 3 e termine na seção 4. Você pode fazer tudo com um editor e o terminal. A edição local dispensa acesso à hospedagem.
+Todos os comandos desta página partem da raiz de **`tucanuvem-library`**. Escolha uma das tarefas 1, 2 ou 3 e termine na seção 4. Você pode fazer tudo com um editor e o terminal. A edição local dispensa acesso à hospedagem.
 
 Uma ficha sem `"access": "public"` fica fora do índice. Use `"access": "draft"` em rascunhos locais. Confira direitos, créditos e anexos antes da publicação. O arquivo privado permanece fora do site.
 
 ## Antes de cada tarefa
 
 ```sh
-cd "$HOME/projetos/margem-library"
+cd "$HOME/projetos/tucanuvem-library"
 git status -sb
 git -C ../tucanuvem status -sb
 ```
@@ -24,13 +24,13 @@ git pull --ff-only origin main
 pwd
 ```
 
-A última linha deve terminar em `/margem-library`. Se mudou o `package-lock.json` do leitor ou se acabou de clonar, execute `npm --prefix ../tucanuvem ci`. A automação usa a [revisão da main confirmada na Railway](operacao.md#quando-publica) que pode diferir da sua cópia. Abra o [guia do próprio acervo](https://github.com/caranguejo-mg/tucanuvem-library#readme) para consultar as convenções junto dos arquivos.
+A última linha deve terminar em `/tucanuvem-library`. Se mudou o `package-lock.json` do leitor ou se acabou de clonar, execute `npm --prefix ../tucanuvem ci`. A automação usa a [revisão da main confirmada na Railway](operacao.md#quando-publica) que pode diferir da sua cópia. Abra o [guia do próprio acervo](https://github.com/caranguejo-mg/tucanuvem-library#readme) para consultar as convenções junto dos arquivos.
 
 ## 1. Adicionar um livro
 
 ### Escolher a pasta
 
-| Categoria no site | Pasta em `margem-library` |
+| Categoria no site | Pasta em `tucanuvem-library` |
 | --- | --- |
 | Go | `books/go/` |
 | C# e .NET | `books/csharp/` |

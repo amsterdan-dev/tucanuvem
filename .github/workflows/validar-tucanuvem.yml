@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - '.github/workflows/validar-margem.yml'
+      - '.github/workflows/validar-tucanuvem.yml'
       - 'src/**'
       - 'package*.json'
       - 'tsconfig.json'

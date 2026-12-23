@@ -11,7 +11,7 @@ test('o envio de livros revalida a main e para antes de enviar uma revisão supe
   const root = mkdtempSync(join(tmpdir(), 'tucanuvem-fluxo-'))
   t.after(() => rmSync(root, {recursive:true, force:true}))
   const site = join(root, 'tucanuvem')
-  const library = join(root, 'margem-library')
+  const library = join(root, 'tucanuvem-library')
   const git = (cwd, ...args) => execFileSync('git', args, {cwd, encoding:'utf8'}).trim()
   const commit = cwd => {
     git(cwd, 'add', '.')
