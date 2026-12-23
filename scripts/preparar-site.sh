@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Executa a própria imagem final em um Compose isolado. Nenhuma chave real.
 set -euo pipefail
+lab_labels=()
+if [[ -n ${TUCANUVEM_LAB_ID:-} ]]; then lab_labels=(--label "io.tucanuvem.lab=$TUCANUVEM_LAB_ID"); fi
 site=$1
 stage=$2
 tools=$3
-project="tucanuvem-ensaio-$$-$RANDOM"
+project="${TUCANUVEM_LAB_ID:-tucanuvem-ensaio-$$-$RANDOM}"
 export LAB_DIR
 LAB_DIR=$(mktemp -d)
 export LAB_UID
@@ -15,7 +17,7 @@ mkdir "$TUCANUVEM_DADOS"
 version=$(cat "$stage/acervo/VERSAO")
 [[ $version =~ ^[0-9a-f]{64}$ ]]
 export TOTAL
-TOTAL=$(docker run --rm --network none --user "$LAB_UID" -v "$stage/acervo:/entrada:ro" "$tools" \
+TOTAL=$(docker run --rm "${lab_labels[@]}" --network none --user "$LAB_UID" -v "$stage/acervo:/entrada:ro" "$tools" \
   node -e "console.log(JSON.parse(require('node:fs').readFileSync('/entrada/catalogs/$version')).books.length)")
 network=()
 if [[ -n ${TUCANUVEM_REDE_ENSAIO:-} ]]; then
@@ -37,7 +39,7 @@ trap cleanup EXIT
 echo 'Compilando a imagem do leitor…'
 docker image tag "$tools" "$LAB_TOOLS"
 docker build -q -t "$TUCANUVEM_IMAGE" "$site"
-if docker run --rm --network none "$TUCANUVEM_IMAGE" >/dev/null 2>"$LAB_DIR/erro" ||
+if docker run --rm "${lab_labels[@]}" --network none "$TUCANUVEM_IMAGE" >/dev/null 2>"$LAB_DIR/erro" ||
    ! grep -q 'Monte /acervo' "$LAB_DIR/erro"; then
   echo 'A imagem precisa recusar a inicialização sem o volume.' >&2
   exit 1

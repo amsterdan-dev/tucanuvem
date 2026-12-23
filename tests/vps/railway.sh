@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Volume descartável gravável pelo operador, com a mesma imagem usada no Compose.
 set -euo pipefail
+lab_labels=()
+if [[ -n ${TUCANUVEM_LAB_ID:-} ]]; then lab_labels=(--label "io.tucanuvem.lab=$TUCANUVEM_LAB_ID"); fi
 image=$1
 package=$2
 version=$(cat "$package/VERSAO")
 revision=$(printf '%040d' 1)
-id=$(docker run --rm -d --network none --user 0 --volume /acervo \
+id=$(docker run --rm "${lab_labels[@]}" -d --network none --user 0 --volume /acervo \
   -e PORT=4917 -e RAILWAY_SERVICE_ID=teste -e RAILWAY_VOLUME_MOUNT_PATH=/acervo \
   -e RAILWAY_PROJECT_NAME=accomplished-hope -e RAILWAY_ENVIRONMENT_NAME=production -e RAILWAY_SERVICE_NAME=tucanuvem \
   -e RAILWAY_GIT_COMMIT_SHA="$revision" "$image")

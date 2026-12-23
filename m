@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
+origin=$PWD
 cd "$(dirname "$0")"
 
 usage() {
   cat <<'HELP'
 Na raiz do leitor, com Git e Docker Compose
   ./m validar [--livro pasta | --todos | --consultar]
+  ./m laboratorio ARQUIVO_COMPOSE SERVICO [comando e argumentos]
+  ./m manutencao [--instalar | --aplicar | --desinstalar]  # sem opção, simula
   ./m preparar-site                 # imagem local e ensaio do leitor
   ./m publicar-livros [--simular | --base PASTA]  # prepara um pacote local
   ./m ativar-livros PASTA INSTANCIA ANTERIOR       # envia por SSH para a Railway
@@ -146,8 +149,21 @@ finish_copy() {
 # O Bash lê a função inteira antes de começar. Uma edição durante os testes
 # não troca o trecho que decide se a revisão pode chegar à produção.
 main() {
+  local manager="$HOME/.local/lib/tucanuvem/laboratorio.py"
+  local -a original=("$@") lab_labels=()
   case ${1:-} in
     ''|ajuda|-h|--help|--ajuda) usage; exit 0 ;;
+    manutencao)
+      shift
+      case "$#:${1:-}" in
+        1:--instalar|1:--desinstalar) exec bash scripts/instalar-manutencao.sh "$@" ;;
+        0:|1:--aplicar) exec /usr/bin/python3 -I scripts/laboratorio.py "$@" ;;
+        *) usage >&2; exit 2 ;;
+      esac ;;
+    laboratorio)
+      [[ $# -ge 3 && $3 =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]] || { usage >&2; exit 2; }
+      command=$1
+      shift ;;
     validar|preparar-site|publicar-livros|ativar-livros) command=$1; shift ;;
     *) usage >&2; exit 2 ;;
   esac
@@ -158,7 +174,7 @@ main() {
   book=
   previous=
   case "$command:$#:${1:-}" in
-    validar:0:) ;;
+    laboratorio:*|validar:0:) ;;
     validar:1:--todos) all=true ;;
     validar:1:--consultar) consult=true ;;
     validar:2:--livro) book=$2; [[ $book =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || fail 'Pasta de livro inválida.' ;;
@@ -172,6 +188,20 @@ main() {
     *) usage >&2; exit 2 ;;
   esac
 
+  if [[ $command != ativar-livros && -f $manager && -z ${TUCANUVEM_LAB_ID:-} && ${GITHUB_ACTIONS:-} != true ]]; then
+    cd "$origin"
+    exec /usr/bin/python3 -I "$manager" executar bash "$reader_root/m" "${original[@]}"
+  fi
+  if [[ -n ${TUCANUVEM_LAB_ID:-} ]]; then
+    [[ $TUCANUVEM_LAB_ID =~ ^tclab-[a-f0-9]{32}$ && ${COMPOSE_PROJECT_NAME:-} == "$TUCANUVEM_LAB_ID" &&
+       -f $HOME/.local/state/tucanuvem/$TUCANUVEM_LAB_ID ]] || fail 'Identificador de laboratório inválido.'
+    lab_labels=(--label "io.tucanuvem.lab=$TUCANUVEM_LAB_ID")
+  fi
+  if [[ $command == laboratorio ]]; then
+    [[ -n ${TUCANUVEM_LAB_ID:-} ]] || fail 'Execute ./m manutencao --instalar para usar a bancada.'
+    cd "$origin"
+    exec bash "$reader_root/scripts/bancada.sh" "$@"
+  fi
   reader=$PWD
   library=$(cd "${TUCANUVEM_ACERVO:-../tucanuvem-library}" && pwd) || fail 'Configure TUCANUVEM_ACERVO com a raiz do acervo.'
   [[ -f $library/.github/selecionar-livros.sh && -d $library/books ]] || fail 'Clone do acervo inválido.'
@@ -218,8 +248,8 @@ main() {
 
   echo 'Preparando ferramentas no Docker…'
   image=$(tar -C "$site" -cf - package.json package-lock.json scripts/entrega.Dockerfile |
-    docker build -q -f scripts/entrega.Dockerfile -)
-  common=(--rm --init --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges -e HOME=/tmp)
+    docker build -q "${lab_labels[@]}" -f scripts/entrega.Dockerfile -)
+  common=(--rm --init "${lab_labels[@]}" --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges -e HOME=/tmp)
   books=(-v "$acervo:/acervo:ro" -e BIBLIOTECA_DIR=/acervo/books)
   if [[ $command != validar ]]; then
     [[ ! -L entrega.local ]] || fail 'Diretório de entrega inválido.'
@@ -234,7 +264,7 @@ main() {
     node .github/modernidade.mjs
   '
   docker run "${common[@]}" --network none "${books[@]}" -w /acervo python:3.13-slim python -B .github/casos/avisos.py
-  covers=$(docker build -q - < "$acervo/docs/capas/Dockerfile")
+  covers=$(docker build -q "${lab_labels[@]}" - < "$acervo/docs/capas/Dockerfile")
   docker run "${common[@]}" --network none "${books[@]}" "$covers" conferir
   echo 'Conferindo tipos, build, leitor e publicador…'
   offline npm run check
@@ -285,4 +315,5 @@ main() {
   fi
   exit 0
 }
+reader_root=$PWD
 main "$@"

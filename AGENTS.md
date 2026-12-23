@@ -37,6 +37,7 @@ Para criar ou revisar livros, leia também [o padrão didático](https://github.
 ## Implementar e conferir
 
 - Prefira [o fluxo local em Docker](docs/entrega-local.md). Execute `./m validar`, acrescente `--livro pasta` para o laboratório e use `./m preparar-site` e `./m publicar-livros --simular` nos ensaios. Não carregue credenciais nos testes.
+- Nos testes descartáveis, siga a [manutenção local](docs/entrega-local.md#manutenção-local). Use o validador ou `./m laboratorio` com cópia temporária e dados fictícios. Preserve o estado do estudante, volumes persistentes e recursos de outros projetos. Nunca execute uma limpeza global do Docker.
 
 - Use Node.js 26 e npm. Na raiz do leitor, execute `npm ci` na instalação inicial ou após mudança do lockfile. Use `npm run dev` sem login e `npm run check` para tipos, build e testes. [Preparação local](docs/primeiros-passos.md).
 - Na raiz do acervo, `npm --prefix ../tucanuvem run check` testa o leitor vizinho. Compare o SHA dele com o resultado de `node .github/revisao-leitor.mjs` na raiz do acervo. Se diferir ou se só houver o acervo, siga a [seção 4 do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md#4-validar-mesmo-com-apenas-este-repositório). Diferencie a conferência local sem rede da validação completa.

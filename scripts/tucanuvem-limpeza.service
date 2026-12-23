@@ -1,0 +1,10 @@
+[Unit]
+Description=Manutenção dos laboratórios Docker da Tucanuvem
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I "%h/.local/lib/tucanuvem/laboratorio.py" --aplicar
+Environment=PATH=/usr/bin:/bin
+NoNewPrivileges=yes
+UMask=0077
+TimeoutStartSec=30min
