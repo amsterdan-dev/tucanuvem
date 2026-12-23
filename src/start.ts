@@ -5,6 +5,12 @@ const freshness = createMiddleware().server(async ({ next, request }) => {
   setResponseHeader('Referrer-Policy', 'no-referrer')
   setResponseHeader('Cache-Control', 'no-store')
   const { pathname } = new URL(request.url)
+  if (pathname === '/_acervo') {
+    const { tucanuvemDelivery } = globalThis as typeof globalThis & {
+      tucanuvemDelivery?: (request: Request) => Promise<Response>
+    }
+    return tucanuvemDelivery ? tucanuvemDelivery(request) : new Response(null, { status: 404 })
+  }
   if (request.method === 'GET' && (pathname === '/health/live' || pathname === '/health/ready')) {
     const headers = { 'Cache-Control': 'no-store' }
     if (pathname === '/health/live') return Response.json({ status: 'ativo' }, { headers })

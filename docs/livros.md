@@ -53,7 +53,7 @@ books/go/
     │   ├── imagens/                 opcional
     │   └── arquivos/                opcional
     ├── en/                          opcional, mesma estrutura
-    └── project/                     privado, exigido em novos livros de programação
+    └── project/                     fora do volume, exigido em novos livros de programação
 ```
 
 ### Criar os três arquivos mínimos
@@ -283,15 +283,11 @@ git status -sb
 
 ### Confirmar o que o leitor recebeu
 
-1. Com autorização de publicação, execute `../tucanuvem/m publicar-livros` na raiz do acervo. Consulte o [guia local](entrega-local.md) para configurar o ambiente ou fazer apenas o ensaio.
-2. Confira o SHA mostrado, os testes dos projetos selecionados e a confirmação do catálogo e do índice. A seleção inclui qualquer arquivo alterado na pasta de um livro de C# com projeto desde a publicação ativa.
-3. Confirme a pasta local e o ID do catálogo. Use `--base PASTA` para selecionar laboratórios desde a versão anterior conferida. Sem base todos os projetos são testados.
-4. Após a [ativação na Railway](publicacao.md#atualizar-e-reverter), recarregue a Tucanuvem e verifique a página exata. Para livro novo, pesquise o título, confira a categoria, entre no primeiro capítulo e volte. Para uma restauração, confira a versão recuperada e a ausência do erro. Para imagem ou anexo, abra o recurso. Não é necessário republicar o site.
-
-Se houver uma validação manual, localize a execução com o GitHub CLI em `margem-library`. Ela não envia arquivos à Railway.
+1. Abra a [execução do acervo](https://github.com/caranguejo-mg/tucanuvem-library/actions/workflows/entregar.yml) do SHA enviado. Confira as pastas, a quantidade de arquivos recebidos e o ID ativo.
+2. Confira a página exata, a busca e os recursos alterados. Para recuperar uma edição ou investigar uma falha, consulte a [operação](operacao.md#quando-publica).
 
 ```sh
-gh run list -R caranguejo-mg/tucanuvem-library -w acervo.yml --commit "$(git rev-parse HEAD)" -L 3
+gh run list -R caranguejo-mg/tucanuvem-library -w entregar.yml --commit "$(git rev-parse HEAD)" -L 3
 ```
 
 [Início](README.md) · [Publicação falhou ou o texto não mudou](diagnostico.md#o-livro-não-mudou) · [Como o volume funciona](operacao.md)

@@ -8,8 +8,8 @@ Comece pela pergunta que descreve o problema. Guarde o horário, o caminho do ar
 
 1. **Salvei no lugar certo?** No terminal, entre em `margem-library`. Execute `git status -sb` e `git log -1 --oneline --stat`. Se o caminho mudou só no computador, ainda falta [validar e enviar](livros.md#4-validar-e-publicar). Se editou uma cópia fora do clone, traga a alteração para o arquivo correto.
 2. **Chegou ao GitHub?** Compare `git rev-parse HEAD` com `git ls-remote origin refs/heads/main` e abra [o histórico](https://github.com/caranguejo-mg/tucanuvem-library/commits/main/). Se outras pessoas publicaram depois, confira os commits posteriores. Evite reenviar por força.
-3. **Executou?** Confira se houve [entrega local](entrega-local.md) depois do push. O Actions do leitor não publica o site nem o acervo.
-4. **Passou nos testes?** Confira as etapas locais, a seleção dos projetos e a confirmação do catálogo.
+3. **Executou?** Confira [Publicar livros na Railway](https://github.com/caranguejo-mg/tucanuvem-library/actions/workflows/entregar.yml) para o SHA enviado.
+4. **Passou nos testes?** Confira as etapas de validação, a seleção dos projetos e a confirmação do catálogo.
 5. **O catálogo mudou?** Compare o ID do novo pacote com o anterior. Verifique se o arquivo está no commit, no idioma e na pasta certos. `project/` não entra no catálogo. Os metadados são processados, então uma alteração sem efeito no resultado pode não mudar o hash.
 6. **O servidor já está usando a versão?** Compare o ID do pacote com a [versão instalada na Railway](publicacao.md#atualizar-e-reverter). Confira idioma, filtros e prontidão.
 
@@ -19,11 +19,11 @@ Comece pela pergunta que descreve o problema. Guarde o horário, o caminho do ar
 
 | Situação | Como interpretar |
 | --- | --- |
-| Só fiz push | O GitHub guarda o commit. A publicação é um passo separado. |
+| Só fiz push | Confira se houve alteração em `books/` na main do acervo e se a revisão do leitor está alinhada. |
 | Alterei um livro e o catálogo é idêntico | Confira a revisão ativa, o filtro e se o livro está em `public`. |
 | Mudou a base durante os testes | Verifique o domínio ou o catálogo antes de reiniciar com as duas branches sincronizadas. |
 | Só mudou documentação no leitor | Confira se há deploy automático da Railway. Para verificar a imagem, use `./m preparar-site`. |
-| O workflow manual só validou | Os dois workflows só validam. A ativação ocorre separadamente pelo Console ou por SSH. |
+| O workflow manual só validou | Em `entregar.yml`, desmarque a opção de só verificar para publicar a main. O fluxo `acervo.yml` continua dedicado à validação. |
 
 ## Erros na validação e no site
 
@@ -35,7 +35,7 @@ Comece pela pergunta que descreve o problema. Guarde o horário, o caminho do ar
 | `destino interno ausente` ou `seção ausente` | Abra a página indicada. Confira nome e capitalização, codificação dos espaços e fragmento após `#`. Veja se a figura, o anexo ou o destino foi incluído no commit. |
 | `Arquivo inválido` ou `Link simbólico` | Revise formatos, nomes, subpastas e arquivos ocultos. Consulte [recursos permitidos](livros.md#capa-figura-anexo-e-projeto-de-estudo). |
 | Testes locais passam e Actions falha | Procure arquivos não selecionados, diferenças de maiúsculas e a revisão `READER_REVISION`. A CI do acervo usa a revisão fixada do leitor. |
-| Checkout privado falha | Confirme sua permissão no acervo. O workflow público do leitor deve baixar apenas o próprio site. |
+| Checkout falha | Confirme sua permissão no acervo. O workflow público do leitor deve baixar apenas o próprio site. |
 | Acesso SSH negado | Confira a chave registrada, a identidade do host e o ID de instância do serviço e do ambiente corretos. |
 | O leitor implantado diverge do pacote | Confira se o serviço veio do GitHub e se a revisão publicada corresponde à do pacote. |
 | A versão ativa mudou | Outra ativação pode ter ocorrido. Verifique a edição no volume antes de preparar outra entrega. |

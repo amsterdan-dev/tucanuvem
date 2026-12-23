@@ -107,15 +107,19 @@ async function bookEdition(root: string, folder: string, language: Language, fil
 
 type ReusableBooks = ReadonlyMap<string, { book: Book; files: Catalog['files'] }>
 
-async function indexCollection(root: string, collection: Collection, files: Catalog['files'], reuse?: ReusableBooks) {
+async function indexCollection(root: string, collection: Collection, files: Catalog['files'], reuse?: ReusableBooks, only?: ReadonlySet<string>) {
   const { directory } = collections[collection]
   const books: Book[] = []
   for (const entry of await entries(join(root, directory))) {
     if (!entry.isDirectory() || entry.name.startsWith('.')) continue
     const base = directory + '/' + entry.name
+    if (only && !only.has(base)) continue
     const { name, edition, publication, access, project } = JSON.parse(await readFile(join(root, base, 'book.json'), 'utf8'))
     // Ignore obras sem autorização antes de percorrer arquivos e edições.
-    if (access !== 'public') continue
+    if (access !== 'public') {
+      if (only && access !== 'draft') throw new Error('Autorização inválida em ' + base)
+      continue
+    }
     if (!name || !/^\d+ª edição$/.test(edition) || !/^\d{4}(?:-\d{2}){0,2}$/.test(publication)) {
       throw new Error('Confira os metadados em ' + base)
     }
@@ -152,15 +156,15 @@ async function indexCollection(root: string, collection: Collection, files: Cata
   return books
 }
 
-export async function buildCatalog(root = localRoot(), reuse?: ReusableBooks): Promise<Catalog> {
+export async function buildCatalog(root = localRoot(), reuse?: ReusableBooks, only?: ReadonlySet<string>): Promise<Catalog> {
   const files: Catalog['files'] = {}
   const books: Book[] = []
   const directories = new Set((await entries(root)).filter(e => e.isDirectory()).map(e => e.name))
   for (const collection of Object.keys(collections) as Collection[]) {
-    if (directories.has(collections[collection].directory)) books.push(...await indexCollection(root, collection, files, reuse))
+    if (directories.has(collections[collection].directory)) books.push(...await indexCollection(root, collection, files, reuse, only))
   }
   books.sort((a, b) => collator.compare(a.summary.title, b.summary.title))
-  if (!books.length || new Set(books.map(b => b.summary.id)).size !== books.length) {
+  if ((!only && !books.length) || new Set(books.map(b => b.summary.id)).size !== books.length) {
     throw new Error('Catálogo vazio ou livro duplicado')
   }
   return { version: 1, books, files }

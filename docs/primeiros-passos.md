@@ -10,7 +10,7 @@
 | --- | --- |
 | Terminal | Janela onde você digita comandos. Cole um bloco de cada vez e leia a saída. |
 | Pasta atual | `pwd` mostra onde você está. `ls` lista os arquivos. `cd pasta` entra em uma pasta. `..` significa a pasta acima. `$HOME` é sua pasta pessoal. |
-| Git e GitHub | Git registra versões no computador. GitHub hospeda o site público e o acervo privado separadamente. |
+| Git e GitHub | Git registra versões no computador. GitHub hospeda os repositórios públicos do leitor e do acervo separadamente. |
 | Repositório e clone | Um repositório reúne arquivos e histórico. Um clone é sua cópia local desse conjunto. |
 | `main` e `origin` | `main` é a linha de versões publicada. `origin` é o nome dado ao repositório remoto no GitHub. |
 | `pull` e `push` | `pull` traz versões do GitHub. `push` envia os commits locais. Só salvar no editor não publica nada. |

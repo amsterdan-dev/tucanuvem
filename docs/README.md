@@ -1,6 +1,6 @@
 # Tucanuvem · comece aqui
 
-A Tucanuvem e o código do leitor são públicos. Os originais, o histórico do acervo e os pacotes são privados. Os links para o acervo exigem permissão. A partir da abertura, só entram livros com `"access": "public"`. Menções à senha e ao login em registros anteriores se referem ao leitor privado.
+A Tucanuvem e o código do leitor são públicos. O Git do acervo também é público. Rascunhos ficam locais e pacotes operacionais ficam fora do Git. A partir da abertura, só entram livros com `"access": "public"`. Menções à senha e ao login em registros anteriores se referem ao leitor privado.
 
 **Quero corrigir um livro.** Se você tem apenas o acervo, comece pelo [guia de edição do acervo](https://github.com/caranguejo-mg/tucanuvem-library#atualizar-um-livro). Para abrir a biblioteca no computador, siga a [preparação com os dois clones](primeiros-passos.md) e o [passo a passo de edição](livros.md#2-atualizar-um-livro). Use o [guia de entrega](entrega-local.md).
 
@@ -31,8 +31,8 @@ O leitor e o acervo têm versões independentes. `tucanuvem` fica em `tucanuvem/
 flowchart LR
   A["Git público do leitor"] --> B["Dockerfile na Railway"]
   B --> C["Tucanuvem · Node"]
-  D["Acervo privado"] --> E["Publicador autorizado"]
-  E -->|pacote via Console ou SSH| O["Operador na Railway"]
+  D["Acervo público"] --> E["Publicador autorizado"]
+  E -->|delta autenticado ou instalação manual| O["Operador na Railway"]
   O -->|ativação| V[("Volume persistente")]
   V -->|somente leitura| C
   N["Navegador"] --> P["Proxy HTTPS"] --> C
@@ -55,7 +55,7 @@ Os comandos desta tabela são lembretes para usar na pasta `margem-library`, com
 | [Adicionar](livros.md#1-adicionar-um-livro) | `mkdir -p books/go/filas-em-go/pt-br`. Prepare `book.json`, `Sumário.md` e um capítulo. Use `git add --` com os três caminhos do exemplo. [Atualize a ordem de leitura](livros.md#ordem-de-leitura) no leitor. |
 | [Atualizar](livros.md#2-atualizar-um-livro) | Defina `arquivo='books/csharp/mymeetings/pt-br/Sumário.md'`, edite com `nano "$arquivo"` e confira `git diff -- "$arquivo"` antes de `git add -- "$arquivo"`. |
 | [Restaurar](livros.md#3-restaurar-um-livro) | Defina `arquivo` como acima. Consulte `git log --follow --oneline -- "$arquivo"` e `git show "SHA_BOM:$arquivo"`. Após confirmar o conteúdo, use `git restore --source=SHA_BOM --staged --worktree -- "$arquivo"`. O guia explica como recuperar o livro inteiro. |
-| [Validar e publicar](livros.md#4-validar-e-publicar) | Confira `git diff --cached` e execute `npm --prefix ../tucanuvem run check`. Se passar, use `git commit -m "Descreva a mudança"` e `git push origin main`. Com autorização, prepare o pacote com `../tucanuvem/m publicar-livros` e siga a [ativação](publicacao.md#atualizar-e-reverter). |
+| [Validar e publicar](livros.md#4-validar-e-publicar) | Confira `git diff --cached` e execute `npm --prefix ../tucanuvem run check`. Se passar, use `git commit -m "Descreva a mudança"` e `git push origin main`. Acompanhe a [ativação automática](operacao.md#quando-publica). |
 
 ### Exemplo completo de correção de um sumário
 
@@ -92,4 +92,4 @@ git push origin main
 git rev-parse --short HEAD
 ```
 
-Com autorização, execute `../tucanuvem/m publicar-livros` e confira o SHA da entrega e a cópia do pacote. Após a ativação autorizada na Railway, confira o resultado no leitor. A publicação dos livros é uma operação separada do Actions do site.
+Acompanhe a [entrega automática](operacao.md#quando-publica) pelo SHA do push e confira a página no leitor. A publicação dos livros é uma operação separada do Actions do site.

@@ -13,6 +13,8 @@ if (process.argv.includes('--volume')) {
   if (process.getuid() === 0) {
     if (mount !== root) throw new Error('O leitor não pode executar como root.')
     chmodSync(root, 0o755)
+    const { startOperator } = await import('./bridge.mjs')
+    startOperator()
     process.setgroups([])
     process.setgid('node')
     process.setuid('node')

@@ -55,20 +55,42 @@ async function current(root) {
 }
 
 export async function activate(root, input, id, expected) {
+  return install(root, disk(input), id, expected)
+}
+
+// A ativação pelo Console e pelo Actions compartilha a trava, o leitor e a troca atômica.
+export async function install(root, load, id, expected, {before, after, rollback = false} = {}) {
   contentId(id)
   if (expected !== 'vazio') contentId(expected)
   const lock = join(root, '.ativando')
   await mkdir(lock)
   try {
     if (await current(root) !== expected) throw new Error('A versão ativa mudou. Confira o destino.')
-    const edition = await loadEdition(disk(input), id)
+    await before?.()
+    const edition = await loadEdition(load, id)
     const written = await saveEdition(root, id, edition)
     await loadEdition(disk(root), id)
     if (await current(root) !== expected) throw new Error('A versão ativa mudou durante a instalação.')
-    await atomicWrite(root, 'active', id + '\n')
-    await syncDir(root)
+    if (id !== expected) await atomicWrite(root, 'active', id + '\n')
+    try {
+      await syncDir(root)
+      await after?.()
+    } catch (error) {
+      if (rollback && expected !== 'vazio' && expected !== id && await current(root) === id) {
+        await loadEdition(disk(root), expected)
+        await atomicWrite(root, 'active', expected + '\n')
+        await syncDir(root)
+      }
+      throw error
+    }
     return { anterior: expected, ativa: await activeId(root), gravados: written }
   } finally { await rmdir(lock) }
+}
+
+export async function receipt(root, active, source) {
+  if (!/^[a-f0-9]{40}$/.test(source)) throw new Error('Revisão inválida')
+  await atomicWrite(root, '.origem', JSON.stringify({ active: contentId(active), source }))
+  await syncDir(root)
 }
 
 if (import.meta.main) {

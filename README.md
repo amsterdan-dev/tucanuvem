@@ -1,14 +1,14 @@
 # Tucanuvem · leitor
 
-A Tucanuvem é uma biblioteca pública feita com TanStack Start, SolidJS e TypeScript. Este repositório, `tucanuvem`, contém o site, o leitor Markdown e o código que gera e publica o catálogo. Os livros e os projetos ficam no repositório privado [`tucanuvem-library`](https://github.com/caranguejo-mg/tucanuvem-library).
+A Tucanuvem é uma biblioteca pública feita com TanStack Start, SolidJS e TypeScript. Este repositório, `tucanuvem`, contém o site, o leitor Markdown e o código que gera e publica o catálogo. Os livros e os projetos ficam no repositório público [`tucanuvem-library`](https://github.com/caranguejo-mg/tucanuvem-library).
 
 Veja [como manter a identidade, os créditos e as páginas públicas](docs/direitos.md).
 
 **[Ordem de leitura](docs/ordem-de-leitura.md).** A biblioteca abre na sequência recomendada, dos fundamentos aos sistemas distribuídos. Sempre que um livro entrar no catálogo, [atualize a sequência e gere o guia](docs/livros.md#ordem-de-leitura) antes da publicação.
 
-**Publicação explícita.** Revise autoria, licenças e cada arquivo antes de definir `"access": "public"` na ficha. Os rascunhos devem permanecer locais com `"access": "draft"`. O leitor recusa catálogos antigos sem autorização. Mantenha privados o histórico do acervo e os pacotes de entrega.
+**Publicação explícita.** Revise autoria, licenças e cada arquivo antes de definir `"access": "public"` na ficha. Os rascunhos devem permanecer locais com `"access": "draft"`. O leitor recusa catálogos antigos sem autorização. O Git do acervo é público. Nunca faça push de um rascunho, mesmo com a marca draft. Mantenha os pacotes operacionais fora do Git.
 
-**Para editar um livro, trabalhe em `tucanuvem-library`.** O GitHub guarda as revisões. No leitor, execute `./m validar` com Docker. Confira [como ensaiar e publicar pelo computador](docs/entrega-local.md). Push e pull request não solicitam publicação nos workflows atuais.
+**Para editar um livro, trabalhe em `tucanuvem-library`.** O GitHub guarda as revisões. No leitor, execute `./m validar` com Docker. Confira [como ensaiar e publicar pelo computador](docs/entrega-local.md). Um push em `books/` na main aciona a [entrega incremental](docs/operacao.md#quando-publica).
 
 ## [Manual da Tucanuvem e resumo da migração](docs/README.md)
 
@@ -24,7 +24,7 @@ Veja [como manter a identidade, os créditos e as páginas públicas](docs/direi
 A [instalação na Railway](docs/publicacao.md) usa o [Dockerfile](Dockerfile) e um volume persistente em `/acervo`. A configuração de [produção](.railway/railway.ts) é aplicada pelo CLI. Consulte o guia para a primeira carga privada antes de configurar o domínio.
 
 1. `./m preparar-site` valida o leitor com o acervo e testa a imagem localmente. A imagem contém apenas o programa.
-2. `./m publicar-livros` prepara um pacote local das edições públicas e confere o catálogo, os hashes e a busca. Os originais e `project/` continuam no Git privado.
+2. `./m publicar-livros` prepara um pacote local das edições públicas e confere o catálogo, os hashes e a busca. Os originais e `project/` ficam no repositório público do acervo.
 3. `./m ativar-livros PASTA INSTANCIA ANTERIOR` transfere a edição autorizada por SSH. A [opção `--console`](docs/publicacao.md#pelo-console) prepara um arquivo e uma instrução para o painel da Railway. O operador verifica a versão que será substituída e instala a nova no volume. O servidor lê os livros sem permissão de escrita.
 
 ## Desenvolvimento local
@@ -45,7 +45,7 @@ O comando usa o último commit. Para conferir edições ainda sem commit com Nod
 
 A [verificação pública](.github/workflows/validar-margem.yml) roda em solicitações de mudança para `main` que afetem os caminhos listados no arquivo ou por disparo manual. Há uma tarefa com limite de cinco minutos. Ela confere os tipos e testa a busca, a exclusão de rascunhos e o publicador com dados fictícios. Nenhuma credencial do acervo ou de produção deve ser cadastrada aqui. Em contribuições externas, use apenas esse ensaio isolado até revisar o código.
 
-### Com acesso ao acervo privado
+### Com os dois repositórios
 
 Para validar tudo com Git, Bash e Docker, use os clones vizinhos e execute `./m validar` na pasta do leitor. Para obter a imagem pronta e testar a recuperação após falha no armazenamento, use `./m preparar-site`. O procedimento abaixo é uma alternativa para editar o site com recarga automática.
 
@@ -75,7 +75,7 @@ Para conferir o build local, execute `npm run build` e depois `npm start`.
 
 ### Validação manual
 
-A Railway compila o leitor do GitHub. A preparação dos livros acontece no computador do responsável. O GitHub Actions do leitor só verifica o código.
+A Railway compila o leitor do GitHub. O Actions do acervo testa e entrega as mudanças nos livros. O GitHub Actions do leitor só verifica o código.
 
 ## Como trabalhar nos livros
 
@@ -84,7 +84,7 @@ Na raiz do leitor, execute `cd ../margem-library`. A pasta `books/` dentro do ac
 1. Confira `git status -sb`. Com a árvore limpa, execute `git switch main` e `git pull --ff-only origin main`.
 2. Escolha a operação na tabela. Substitua os campos entre `<` e `>` pelos caminhos e commits reais.
 3. Revise `git diff --cached` e `git diff --cached --check`. Com os clones lado a lado, rode `npm --prefix ../tucanuvem run check`. Para reproduzir a revisão fixa da automação ou trabalhar sem clone vizinho, veja as [opções de validação do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md#4-validar-mesmo-com-apenas-este-repositório).
-4. Com autorização de entrega, faça commit e push no acervo. Prepare o pacote e siga a [ativação na Railway](docs/publicacao.md#atualizar-e-reverter). Confira a página afetada.
+4. Com autorização de entrega, faça commit e push no acervo. Acompanhe a [entrega automática](docs/operacao.md#quando-publica). Confira a página afetada.
 
 | Operação | O que fazer no acervo |
 | --- | --- |

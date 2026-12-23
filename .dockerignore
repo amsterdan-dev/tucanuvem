@@ -11,6 +11,9 @@
 !scripts/start.mjs
 !scripts/health.mjs
 !scripts/volume.mjs
+!scripts/bridge.mjs
+!scripts/operator.mjs
+!scripts/delta.mjs
 !scripts/receber.sh
 **/.env*
 **/.npmrc

@@ -14,7 +14,7 @@ O ensaio pode conter alterações locais. A entrega usa exclusivamente uma pasta
 
 ## Primeira instalação
 
-1. Com autorização, disponibilize no GitHub a revisão testada do leitor. No clone privado, adote o SHA completo em `READER_REVISION` de `.github/workflows/acervo.yml`. Valide e envie essa mudança com autorização. Confira as duas branches `main` limpas e sincronizadas. Na raiz do leitor, rode `./m publicar-livros` e guarde a pasta indicada e o ID do catálogo.
+1. Com autorização, disponibilize no GitHub a revisão testada do leitor. No clone do acervo, adote o SHA completo em `READER_REVISION` de `.github/workflows/acervo.yml`. Valide e envie essa mudança com autorização. Confira as duas branches `main` limpas e sincronizadas. Na raiz do leitor, rode `./m publicar-livros` e guarde a pasta indicada e o ID do catálogo.
 2. Em **New Project**, crie um **Empty Project** dedicado. Deixe o serviço sem domínio público até a conferência. Autorize na Railway o acesso ao repositório público `caranguejo-mg/tucanuvem`. O clone privado permanece fora da plataforma.
 3. Configure pelo painel ou pelo [CLI da Railway](https://docs.railway.com/cli/config). O arquivo TypeScript é avaliado pelo CLI. Conectar o GitHub sozinho não cria o volume.
 
@@ -81,6 +81,8 @@ O operador precisa de UID 0. O receptor exige a [revisão GitHub](https://docs.r
 
 ## Atualizar e reverter
 
+Use a [entrega incremental](operacao.md#quando-publica) nas atualizações comuns. Os procedimentos abaixo descrevem a operação manual.
+
 Para outra edição, confirme o ID ativo pelo operador. Com o pacote local que corresponde a esse ID, execute na raiz do leitor, dentro de uma janela autorizada.
 
 ```sh
@@ -103,4 +105,4 @@ novo='entrega.local/volume-NOVO'
 ssh -T "$instancia@ssh.railway.com" 'cd /app && node operacao/scripts/volume.mjs conferir && node scripts/health.mjs'
 ```
 
-Confira a página alterada e a busca. Para reverter texto, restaure os arquivos autorizados no Git privado e prepare uma nova edição. Confira a autorização vigente antes de qualquer recuperação. Para reverter código, escolha um leitor compatível com o catálogo instalado. Preserve o volume e a hospedagem anterior até verificar o resultado.
+Confira a página alterada e a busca. Para reverter texto, restaure os arquivos autorizados no Git do acervo e prepare uma nova edição. Confira a autorização vigente antes de qualquer recuperação. Para reverter código, escolha um leitor compatível com o catálogo instalado. Preserve o volume e a hospedagem anterior até verificar o resultado.

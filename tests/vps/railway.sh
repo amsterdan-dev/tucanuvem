@@ -7,6 +7,7 @@ version=$(cat "$package/VERSAO")
 revision=$(printf '%040d' 1)
 id=$(docker run --rm -d --network none --user 0 --volume /acervo \
   -e PORT=4917 -e RAILWAY_SERVICE_ID=teste -e RAILWAY_VOLUME_MOUNT_PATH=/acervo \
+  -e RAILWAY_PROJECT_NAME=accomplished-hope -e RAILWAY_ENVIRONMENT_NAME=production -e RAILWAY_SERVICE_NAME=tucanuvem \
   -e RAILWAY_GIT_COMMIT_SHA="$revision" "$image")
 trap 'docker stop -t 5 "$id" >/dev/null || true' EXIT
 run() { docker exec -i "$id" "$@"; }
@@ -30,6 +31,14 @@ if tar -C "$package" -cf - catalogs | receive "$revision" 2>/dev/null; then exit
 run test ! -e /acervo/active
 tar -C "$package" -cf - catalogs objects | receive "$revision"
 run node scripts/health.mjs
+run node --input-type=module - "$version" <<'JS'
+import assert from 'node:assert/strict'
+const url = 'http://127.0.0.1:4917/_acervo'
+const response = await fetch(url)
+assert.equal(response.status, 200)
+assert.equal((await response.json()).active, process.argv[2])
+assert.equal((await fetch(url, {method:'POST',body:'{}'})).status, 401)
+JS
 docker exec --user node "$id" node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { accessSync, constants } from 'node:fs'
