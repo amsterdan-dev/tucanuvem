@@ -2,9 +2,9 @@
 
 A Tucanuvem e o código do leitor são públicos. O Git do acervo também é público. Rascunhos ficam locais e pacotes operacionais ficam fora do Git. A partir da abertura, só entram livros com `"access": "public"`. Menções à senha e ao login em registros anteriores se referem ao leitor privado.
 
-**Quero corrigir um livro.** Se você tem apenas o acervo, comece pelo [guia de edição do acervo](https://github.com/caranguejo-mg/tucanuvem-library#atualizar-um-livro). Para abrir a biblioteca no computador, siga a [preparação com os dois clones](primeiros-passos.md) e o [passo a passo de edição](livros.md#2-atualizar-um-livro). Use o [guia de entrega](entrega-local.md).
+**Quero corrigir um livro.** Se você tem apenas o acervo, comece pelo [guia de edição do acervo](https://github.com/amsterdan-dev/tucanuvem-library#atualizar-um-livro). Para abrir a biblioteca no computador, siga a [preparação com os dois clones](primeiros-passos.md) e o [passo a passo de edição](livros.md#2-atualizar-um-livro). Use o [guia de entrega](entrega-local.md).
 
-[Preparar a imagem do leitor](publicacao.md) · [Ver os livros no GitHub](https://github.com/caranguejo-mg/tucanuvem-library/tree/main/books) · [Acompanhar validações](https://github.com/caranguejo-mg/tucanuvem-library/actions/workflows/acervo.yml) · [Painéis e credenciais](operacao.md) · [Instruções para agentes](../AGENTS.md)
+[Preparar a imagem do leitor](publicacao.md) · [Ver os livros no GitHub](https://github.com/amsterdan-dev/tucanuvem-library/tree/main/books) · [Acompanhar validações](https://github.com/amsterdan-dev/tucanuvem-library/actions/workflows/acervo.yml) · [Painéis e credenciais](operacao.md) · [Instruções para agentes](../AGENTS.md)
 
 ## Escolha a tarefa
 
@@ -21,7 +21,7 @@ A Tucanuvem e o código do leitor são públicos. O Git do acervo também é pú
 | Compilar e testar o leitor em Docker | [Publicação do site](publicacao.md) |
 | Localizar os painéis, configurar serviços ou trocar uma credencial | [Operação da Tucanuvem](operacao.md) |
 | Resolver uma falha ou voltar para uma versão que funcionava | [Diagnóstico e recuperação](diagnostico.md) |
-| Orientar um agente com pouco contexto | [Instruções do site](../AGENTS.md) · [Instruções do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md) · [Roteiros técnicos](agentes.md) |
+| Orientar um agente com pouco contexto | [Instruções do site](../AGENTS.md) · [Instruções do acervo](https://github.com/amsterdan-dev/tucanuvem-library/blob/main/AGENTS.md) · [Roteiros técnicos](agentes.md) |
 
 ## O que mudou na migração
 

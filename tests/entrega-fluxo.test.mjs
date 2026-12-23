@@ -21,7 +21,7 @@ test('o envio de livros revalida a main e para antes de enviar uma revisão supe
   for (const [dir, repo] of [[site, 'tucanuvem'], [library, 'tucanuvem-library']]) {
     mkdirSync(dir)
     git(dir, 'init', '-q', '-b', 'main')
-    git(dir, 'remote', 'add', 'origin', 'https://github.com/caranguejo-mg/' + repo + '.git')
+    git(dir, 'remote', 'add', 'origin', 'https://github.com/amsterdan-dev/' + repo + '.git')
   }
   writeFileSync(join(site, '.gitignore'), '*.local\n')
   mkdirSync(join(site, 'scripts'))
@@ -122,6 +122,11 @@ echo ativado >> "$LOG"
   result = run(build, {STALE:'sim'})
   assert.match(result.stderr, /diverge da remota/)
   assert.equal(readFileSync(log, 'utf8'), 'validar\nteste rastro\n')
+  git(library, 'remote', 'set-url', 'origin', 'git@github-amsterdan:outro/tucanuvem-library.git')
+  assert.match(run(build).stderr, /Origem inesperada em tucanuvem-library/)
+  git(library, 'remote', 'set-url', 'origin', 'git@github-amsterdan:amsterdan-dev/tucanuvem-library.git')
+  git(site, 'remote', 'set-url', 'origin', 'git@github-amsterdan:amsterdan-dev/tucanuvem.git')
+  assert.equal(run(build).status, 0)
   writeFileSync(join(site, 'novo'), 'pendente')
   assert.match(run(build).stderr, /alterações locais/)
 })

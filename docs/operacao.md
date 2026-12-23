@@ -7,12 +7,12 @@
 | Destino | O que conferir |
 | --- | --- |
 | [Railway](https://railway.com/dashboard) | Projeto, ambiente, serviço, commit implantado, montagem de `/acervo`, memória, armazenamento e sondas. |
-| [Código do leitor](https://github.com/caranguejo-mg/tucanuvem) | Programa público e [validação isolada](https://github.com/caranguejo-mg/tucanuvem/actions/workflows/validar-tucanuvem.yml). |
-| [Acervo público](https://github.com/caranguejo-mg/tucanuvem-library) | Histórico dos originais, testes dos projetos e [revisão do leitor](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/.github/workflows/acervo.yml). |
+| [Código do leitor](https://github.com/amsterdan-dev/tucanuvem) | Programa público e [validação isolada](https://github.com/amsterdan-dev/tucanuvem/actions/workflows/validar-tucanuvem.yml). |
+| [Acervo público](https://github.com/amsterdan-dev/tucanuvem-library) | Histórico dos originais, testes dos projetos e [revisão do leitor](https://github.com/amsterdan-dev/tucanuvem-library/blob/main/.github/workflows/acervo.yml). |
 
 ## Quando publica
 
-O push na main do leitor atualiza o programa pela integração da Railway. Um push autorizado em `books/**` na main do acervo aciona [Publicar livros na Railway](https://github.com/caranguejo-mg/tucanuvem-library/actions/workflows/entregar.yml). Mudanças apenas em documentação externa aos livros e pull requests ficam fora da entrega.
+O push na main do leitor atualiza o programa pela integração da Railway. Um push autorizado em `books/**` na main do acervo aciona [Publicar livros na Railway](https://github.com/amsterdan-dev/tucanuvem-library/actions/workflows/entregar.yml). Mudanças apenas em documentação externa aos livros e pull requests ficam fora da entrega.
 
 1. A seleção compara o commit com a última versão ativada. Um push posterior inclui o trabalho de uma execução que falhou. O primeiro ponto de partida é o par de revisões conferido após a instalação pelo Console.
 2. Um job sem permissão de entrega confere os livros alterados e seus laboratórios. O segundo job recebe um [token OIDC do GitHub](https://docs.github.com/en/actions/reference/security/oidc) vinculado ao SHA-256 do pacote. O operador verifica assinatura, validade, repositório e proprietário por ID, workflow, evento, branch e commit. Somente o operador pode escrever no volume.
@@ -21,7 +21,7 @@ O push na main do leitor atualiza o programa pela integração da Railway. Um pu
 
 Em **Run workflow**, mantenha a verificação marcada para ensaiar a identidade sem alterar a edição. Desmarque para entregar mudanças pendentes da main. O workflow `acervo.yml` continua disponível para validação completa manual. O limite de cada envio automático é 16 MiB compactados. Para instalação inicial, recuperação ou lotes maiores, use o [Console](publicacao.md#pelo-console). Depois de uma intervenção manual, confirme a nova base em `.github/planejar.mjs` do acervo.
 
-A integração exige o serviço e o ambiente de produção identificados em [bridge.mjs](../scripts/bridge.mjs), domínio HTTPS e o volume em `/acervo`. A cada entrega, o [planejador](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/.github/planejar.mjs) consulta o SHA completo da main oficial do leitor com `git ls-remote` e compara com o valor informado pela Railway. Os dois jobs usam o mesmo SHA. Se o deploy estiver pendente, aguarde a conclusão e repita a entrega. Se a versão mudar durante os testes, o envio é recusado. Atualizações do site dispensam commits de alinhamento e execuções adicionais no acervo. A validação manual fixa a main do leitor no início e independe da disponibilidade da Railway. Preserve as restrições de origem de [operator.mjs](../scripts/operator.mjs). Nunca adicione segredos de longa duração ao workflow.
+A integração exige o serviço e o ambiente de produção identificados em [bridge.mjs](../scripts/bridge.mjs), domínio HTTPS e o volume em `/acervo`. A cada entrega, o [planejador](https://github.com/amsterdan-dev/tucanuvem-library/blob/main/.github/planejar.mjs) consulta o SHA completo da main oficial do leitor com `git ls-remote` e compara com o valor informado pela Railway. Os dois jobs usam o mesmo SHA. Se o deploy estiver pendente, aguarde a conclusão e repita a entrega. Se a versão mudar durante os testes, o envio é recusado. Atualizações do site dispensam commits de alinhamento e execuções adicionais no acervo. A validação manual fixa a main do leitor no início e independe da disponibilidade da Railway. Preserve as restrições de origem de [operator.mjs](../scripts/operator.mjs). Nunca adicione segredos de longa duração ao workflow.
 
 ## Quem tem acesso a quê
 

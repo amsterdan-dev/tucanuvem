@@ -6,7 +6,7 @@ import { applyDelta, status } from './delta.mjs'
 
 const issuer = 'https://token.actions.githubusercontent.com'
 const keys = createRemoteJWKSet(new URL(issuer + '/.well-known/jwks'))
-const repo = 'caranguejo-mg/tucanuvem-library'
+const repo = 'amsterdan-dev/tucanuvem-library'
 const workflow = repo + '/.github/workflows/entregar.yml@refs/heads/main'
 const root = '/acervo'
 const reader = process.env.RAILWAY_GIT_COMMIT_SHA

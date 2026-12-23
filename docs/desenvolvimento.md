@@ -2,7 +2,7 @@
 
 [Início](README.md) · [Instalação](primeiros-passos.md) · [Livros](livros.md) · [Produção](operacao.md) · [Roteiros de verificação](agentes.md)
 
-**Se o erro está no texto de um único livro**, confira antes o Markdown no [acervo](https://github.com/caranguejo-mg/tucanuvem-library/tree/main/books). Se todos os capítulos com determinada construção estão errados, reproduza com um exemplo pequeno e investigue o leitor.
+**Se o erro está no texto de um único livro**, confira antes o Markdown no [acervo](https://github.com/amsterdan-dev/tucanuvem-library/tree/main/books). Se todos os capítulos com determinada construção estão errados, reproduza com um exemplo pequeno e investigue o leitor.
 
 ## Primeira mudança no site
 
@@ -196,6 +196,6 @@ git commit -m "Esclarece a mensagem de busca sem resultados"
 git push -u origin ajuste-busca
 ```
 
-Abra [New pull request](https://github.com/caranguejo-mg/tucanuvem/compare), escolha `main` como base e `ajuste-busca` como comparação. Inclua o resultado de `./m validar` no pedido de revisão. Depois do merge, sincronize a `main` e [prepare a imagem do leitor](publicacao.md).
+Abra [New pull request](https://github.com/amsterdan-dev/tucanuvem/compare), escolha `main` como base e `ajuste-busca` como comparação. Inclua o resultado de `./m validar` no pedido de revisão. Depois do merge, sincronize a `main` e [prepare a imagem do leitor](publicacao.md).
 
 [Voltar ao início](README.md) · [Diagnóstico](diagnostico.md)

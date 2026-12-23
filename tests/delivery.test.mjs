@@ -96,7 +96,7 @@ test('a troca rejeita bytes incorretos e desfaz uma atualização se falhar a so
 test('identidade do GitHub vinculada ao pacote, à main e ao workflow de entrega', async () => {
   const {privateKey, publicKey} = await generateKeyPair('RS256')
   const sha = '9'.repeat(64)
-  const repository = 'caranguejo-mg/tucanuvem-library'
+  const repository = 'amsterdan-dev/tucanuvem-library'
   const sign = overrides => new SignJWT({
     repository, repository_id:'1499815417', repository_owner_id:'334107585', ref:'refs/heads/main',
     workflow_ref:repository + '/.github/workflows/entregar.yml@refs/heads/main', workflow_sha:reader,
@@ -106,7 +106,10 @@ test('identidade do GitHub vinculada ao pacote, à main e ao workflow de entrega
   const token = await sign({})
   assert.equal(await authorize(token,sha,publicKey), reader)
   await assert.rejects(authorize(token,'8'.repeat(64),publicKey))
-  for (const override of [{ref:'refs/heads/outra'}, {workflow_ref:'outro'}, {repository_id:'1'}, {event_name:'pull_request'}]) {
+  for (const override of [
+    {repository:'outro/tucanuvem-library'}, {repository_owner_id:'1'}, {repository_id:'1'},
+    {ref:'refs/heads/outra'}, {workflow_ref:'outro'}, {event_name:'pull_request'},
+  ]) {
     await assert.rejects(authorize(await sign(override),sha,publicKey))
   }
   const post = bridge(() => assert.fail('sem identidade'))

@@ -4,7 +4,7 @@ import { defineRailway, github, project, service, volume } from 'railway/iac'
 export function configurar(sonda: '/health/ready' | '/health/live') {
   const acervo = volume('acervo')
   const leitor = service('tucanuvem', {
-    source: github('caranguejo-mg/tucanuvem', { branch: 'main' }),
+    source: github('amsterdan-dev/tucanuvem', { branch: 'main' }),
     build: { builder: 'DOCKERFILE', dockerfilePath: 'Dockerfile' },
     volumeMounts: { '/acervo': acervo },
     replicas: 1,

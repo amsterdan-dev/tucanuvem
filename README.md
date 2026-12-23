@@ -1,6 +1,6 @@
 # Tucanuvem · leitor
 
-A Tucanuvem é uma biblioteca pública feita com TanStack Start, SolidJS e TypeScript. Este repositório, `tucanuvem`, contém o site, o leitor Markdown e o código que gera e publica o catálogo. Os livros e os projetos ficam no repositório público [`tucanuvem-library`](https://github.com/caranguejo-mg/tucanuvem-library).
+A Tucanuvem é uma biblioteca pública feita com TanStack Start, SolidJS e TypeScript. Este repositório, `tucanuvem`, contém o site, o leitor Markdown e o código que gera e publica o catálogo. Os livros e os projetos ficam no repositório público [`tucanuvem-library`](https://github.com/amsterdan-dev/tucanuvem-library).
 
 Veja [como manter a identidade, os créditos e as páginas públicas](docs/direitos.md).
 
@@ -15,7 +15,7 @@ Veja [como manter a identidade, os créditos e as páginas públicas](docs/direi
 | Para quem vai trabalhar por conta própria | Para quem vai usar um agente |
 | --- | --- |
 | [Primeiro acesso e exercício local](docs/primeiros-passos.md) · [Adicionar, atualizar e restaurar livros](docs/livros.md) | [Instruções iniciais](AGENTS.md) · [Procedimentos de teste e entrega](docs/agentes.md) |
-| [Entender e alterar o leitor](docs/desenvolvimento.md) · [Acessos à Railway e ao GitHub](docs/operacao.md) · [Resolver problemas](docs/diagnostico.md) | Para trabalhar só com os livros, abra o [AGENTS.md do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md). Ele inclui a validação sem clone do site. |
+| [Entender e alterar o leitor](docs/desenvolvimento.md) · [Acessos à Railway e ao GitHub](docs/operacao.md) · [Resolver problemas](docs/diagnostico.md) | Para trabalhar só com os livros, abra o [AGENTS.md do acervo](https://github.com/amsterdan-dev/tucanuvem-library/blob/main/AGENTS.md). Ele inclui a validação sem clone do site. |
 
 [Trabalhar nos livros](#como-trabalhar-nos-livros) · [Desenvolvimento local](#desenvolvimento-local) · [Configuração de produção](#configura%C3%A7%C3%A3o-de-produ%C3%A7%C3%A3o)
 
@@ -52,8 +52,8 @@ Para validar tudo com Git, Bash e Docker, use os clones vizinhos e execute `./m 
 Para rodar o leitor com o acervo local, use Node.js 26 e Git com acesso aos dois repositórios. Em uma instalação nova, clone as duas pastas lado a lado a partir do mesmo diretório.
 
 ```sh
-git clone https://github.com/caranguejo-mg/tucanuvem.git tucanuvem
-git clone https://github.com/caranguejo-mg/tucanuvem-library.git tucanuvem-library
+git clone https://github.com/amsterdan-dev/tucanuvem.git tucanuvem
+git clone https://github.com/amsterdan-dev/tucanuvem-library.git tucanuvem-library
 cd tucanuvem
 npm ci
 test -f .env.local || cp .env.example .env.local
@@ -79,18 +79,18 @@ A Railway compila o leitor do GitHub. O Actions do acervo testa e entrega as mud
 
 ## Como trabalhar nos livros
 
-Na raiz do leitor, execute `cd ../tucanuvem-library`. A pasta `books/` dentro do acervo contém as categorias. O [guia do acervo](https://github.com/caranguejo-mg/tucanuvem-library#readme) traz exemplos completos e comandos de Git.
+Na raiz do leitor, execute `cd ../tucanuvem-library`. A pasta `books/` dentro do acervo contém as categorias. O [guia do acervo](https://github.com/amsterdan-dev/tucanuvem-library#readme) traz exemplos completos e comandos de Git.
 
 1. Confira `git status -sb`. Com a árvore limpa, execute `git switch main` e `git pull --ff-only origin main`.
 2. Escolha a operação na tabela. Substitua os campos entre `<` e `>` pelos caminhos e commits reais.
-3. Revise `git diff --cached` e `git diff --cached --check`. Com os clones lado a lado, rode `npm --prefix ../tucanuvem run check`. Para reproduzir a revisão registrada pela automação ou trabalhar sem clone vizinho, veja as [opções de validação do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md#4-validar-mesmo-com-apenas-este-repositório).
+3. Revise `git diff --cached` e `git diff --cached --check`. Com os clones lado a lado, rode `npm --prefix ../tucanuvem run check`. Para reproduzir a revisão registrada pela automação ou trabalhar sem clone vizinho, veja as [opções de validação do acervo](https://github.com/amsterdan-dev/tucanuvem-library/blob/main/AGENTS.md#4-validar-mesmo-com-apenas-este-repositório).
 4. Com autorização de entrega, faça commit e push no acervo. Acompanhe a [entrega automática](docs/operacao.md#quando-publica). Confira a página afetada.
 
 | Operação | O que fazer no acervo |
 | --- | --- |
-| [Adicionar um livro](https://github.com/caranguejo-mg/tucanuvem-library#adicionar-um-livro) | Crie `books/<categoria>/<livro>/book.json` e uma pasta `pt-br/` ou `en/` com `Sumário.md` e pelo menos um capítulo. O catálogo ordena os livros automaticamente pelo título exibido. Selecione os novos arquivos com `git add`. |
-| [Atualizar um livro](https://github.com/caranguejo-mg/tucanuvem-library#atualizar-um-livro) | Edite a pasta do idioma, confira os links relativos e selecione os arquivos alterados com `git add`. Preserve os metadados e os nomes dos capítulos para manter as URLs. |
-| [Restaurar um livro](https://github.com/caranguejo-mg/tucanuvem-library#restaurar-um-livro) | Consulte `git log --oneline -- <caminho>`. Para desfazer um commit inteiro, use `git revert --no-commit <SHA>`. Para recuperar um arquivo, use `git restore --source=<SHA-bom> --staged --worktree -- <caminho>`. |
+| [Adicionar um livro](https://github.com/amsterdan-dev/tucanuvem-library#adicionar-um-livro) | Crie `books/<categoria>/<livro>/book.json` e uma pasta `pt-br/` ou `en/` com `Sumário.md` e pelo menos um capítulo. O catálogo ordena os livros automaticamente pelo título exibido. Selecione os novos arquivos com `git add`. |
+| [Atualizar um livro](https://github.com/amsterdan-dev/tucanuvem-library#atualizar-um-livro) | Edite a pasta do idioma, confira os links relativos e selecione os arquivos alterados com `git add`. Preserve os metadados e os nomes dos capítulos para manter as URLs. |
+| [Restaurar um livro](https://github.com/amsterdan-dev/tucanuvem-library#restaurar-um-livro) | Consulte `git log --oneline -- <caminho>`. Para desfazer um commit inteiro, use `git revert --no-commit <SHA>`. Para recuperar um arquivo, use `git restore --source=<SHA-bom> --staged --worktree -- <caminho>`. |
 
 ## Configuração de produção
 

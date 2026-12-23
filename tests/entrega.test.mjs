@@ -19,7 +19,7 @@ test('a Railway usa o leitor público, um único volume e a sonda do catálogo',
   const { resources } = await railway({})
   assert.deepEqual(resources.map(r => r.type), ['service', 'volume'])
   const [reader, volume] = resources
-  assert.equal(reader.source.repo, 'caranguejo-mg/tucanuvem')
+  assert.equal(reader.source.repo, 'amsterdan-dev/tucanuvem')
   assert.equal(reader.build.dockerfilePath, 'Dockerfile')
   const dockerfile = readFileSync(reader.build.dockerfilePath, 'utf8')
   assert.doesNotMatch(dockerfile, /^\s*RUN\s+(?:--\S+\s+)*--network\b/im,

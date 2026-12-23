@@ -1,6 +1,6 @@
 # Tucanuvem · marca, créditos e privacidade
 
-[Início](README.md) · [Guia editorial de direitos](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/docs/direitos/README.md) · [Pesquisa do nome](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/docs/direitos/marca.md)
+[Início](README.md) · [Guia editorial de direitos](https://github.com/amsterdan-dev/tucanuvem-library/blob/main/docs/direitos/README.md) · [Pesquisa do nome](https://github.com/amsterdan-dev/tucanuvem-library/blob/main/docs/direitos/marca.md)
 
 ## Marca pública
 
@@ -47,4 +47,4 @@ git diff -- public/licencas.txt
 npm run check
 ```
 
-O [teste de distribuição](../tests/licencas.test.mjs) compara o arquivo gerado ao versionado, verifica a resposta de leitura pública, os links do rodapé e os avisos do cliente. O teste de acesso verifica a marca na estante e nos capítulos. Validar em conjunto com o [inventário do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/docs/direitos/inventario.json). A verificação local não altera o site ativo, o volume nem o registro de marca.
+O [teste de distribuição](../tests/licencas.test.mjs) compara o arquivo gerado ao versionado, verifica a resposta de leitura pública, os links do rodapé e os avisos do cliente. O teste de acesso verifica a marca na estante e nos capítulos. Validar em conjunto com o [inventário do acervo](https://github.com/amsterdan-dev/tucanuvem-library/blob/main/docs/direitos/inventario.json). A verificação local não altera o site ativo, o volume nem o registro de marca.

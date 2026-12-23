@@ -24,7 +24,7 @@ git pull --ff-only origin main
 pwd
 ```
 
-A última linha deve terminar em `/tucanuvem-library`. Se mudou o `package-lock.json` do leitor ou se acabou de clonar, execute `npm --prefix ../tucanuvem ci`. A automação usa a [revisão da main confirmada na Railway](operacao.md#quando-publica) que pode diferir da sua cópia. Abra o [guia do próprio acervo](https://github.com/caranguejo-mg/tucanuvem-library#readme) para consultar as convenções junto dos arquivos.
+A última linha deve terminar em `/tucanuvem-library`. Se mudou o `package-lock.json` do leitor ou se acabou de clonar, execute `npm --prefix ../tucanuvem ci`. A automação usa a [revisão da main confirmada na Railway](operacao.md#quando-publica) que pode diferir da sua cópia. Abra o [guia do próprio acervo](https://github.com/amsterdan-dev/tucanuvem-library#readme) para consultar as convenções junto dos arquivos.
 
 ## 1. Adicionar um livro
 
@@ -132,7 +132,7 @@ Inclua separadamente os recursos que realmente criou. [Vá para a validação](#
 
 ### Corrigir um sumário ou capítulo
 
-Exemplo com o [MyMeetings](https://github.com/caranguejo-mg/tucanuvem-library/tree/main/books/csharp/mymeetings/pt-br). Para corrigir um capítulo, troque apenas o caminho da primeira linha. Liste os nomes com `ls 'books/csharp/mymeetings/pt-br'`.
+Exemplo com o [MyMeetings](https://github.com/amsterdan-dev/tucanuvem-library/tree/main/books/csharp/mymeetings/pt-br). Para corrigir um capítulo, troque apenas o caminho da primeira linha. Liste os nomes com `ls 'books/csharp/mymeetings/pt-br'`.
 
 ```sh
 arquivo='books/csharp/mymeetings/pt-br/Sumário.md'
@@ -283,11 +283,11 @@ git status -sb
 
 ### Confirmar o que o leitor recebeu
 
-1. Abra a [execução do acervo](https://github.com/caranguejo-mg/tucanuvem-library/actions/workflows/entregar.yml) do SHA enviado. Confira as pastas, a quantidade de arquivos recebidos e o ID ativo.
+1. Abra a [execução do acervo](https://github.com/amsterdan-dev/tucanuvem-library/actions/workflows/entregar.yml) do SHA enviado. Confira as pastas, a quantidade de arquivos recebidos e o ID ativo.
 2. Confira a página exata, a busca e os recursos alterados. Para recuperar uma edição ou investigar uma falha, consulte a [operação](operacao.md#quando-publica).
 
 ```sh
-gh run list -R caranguejo-mg/tucanuvem-library -w entregar.yml --commit "$(git rev-parse HEAD)" -L 3
+gh run list -R amsterdan-dev/tucanuvem-library -w entregar.yml --commit "$(git rev-parse HEAD)" -L 3
 ```
 
 [Início](README.md) · [Publicação falhou ou o texto não mudou](diagnostico.md#o-livro-não-mudou) · [Como o volume funciona](operacao.md)

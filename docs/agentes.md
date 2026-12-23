@@ -90,9 +90,9 @@ JS
 
 ## Projetos de estudo
 
-Estes projetos têm dependências e testes separados. Os comandos vêm do [workflow do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/.github/workflows/acervo.yml). Execute cada bloco a partir de `tucanuvem-library`. Confira Docker e o SDK escolhido pelo `global.json` de cada projeto, hoje .NET SDK 10.0.405 com `latestFeature`. Não use serviços ou dados de produção nos testes.
+Estes projetos têm dependências e testes separados. Os comandos vêm do [workflow do acervo](https://github.com/amsterdan-dev/tucanuvem-library/blob/main/.github/workflows/acervo.yml). Execute cada bloco a partir de `tucanuvem-library`. Confira Docker e o SDK escolhido pelo `global.json` de cada projeto, hoje .NET SDK 10.0.405 com `latestFeature`. Não use serviços ou dados de produção nos testes.
 
-**[eShopOnWeb](https://github.com/caranguejo-mg/tucanuvem-library/tree/main/books/csharp/eshop-on-web/project)** usa testes .NET com PostgreSQL descartável. O workflow usa Node 26 para a interface. O README próprio também descreve o ambiente de desenvolvimento e a geração do contrato da API.
+**[eShopOnWeb](https://github.com/amsterdan-dev/tucanuvem-library/tree/main/books/csharp/eshop-on-web/project)** usa testes .NET com PostgreSQL descartável. O workflow usa Node 26 para a interface. O README próprio também descreve o ambiente de desenvolvimento e a geração do contrato da API.
 
 ```sh
 (
@@ -106,7 +106,7 @@ Estes projetos têm dependências e testes separados. Os comandos vêm do [workf
 )
 ```
 
-**[MyMeetings](https://github.com/caranguejo-mg/tucanuvem-library/tree/main/books/csharp/mymeetings/project)** usa Bash, Docker com Compose e Make. Confira `build.sh`, `Makefile` e `scripts/test-web.sh` antes de rodar em uma máquina compartilhada. O teste web usa Chromium em um ambiente de teste.
+**[MyMeetings](https://github.com/amsterdan-dev/tucanuvem-library/tree/main/books/csharp/mymeetings/project)** usa Bash, Docker com Compose e Make. Confira `build.sh`, `Makefile` e `scripts/test-web.sh` antes de rodar em uma máquina compartilhada. O teste web usa Chromium em um ambiente de teste.
 
 ```sh
 (
@@ -118,7 +118,7 @@ Estes projetos têm dependências e testes separados. Os comandos vêm do [workf
 )
 ```
 
-Confira os artefatos gerados no Git. `project/` não é distribuído aos leitores. Se a tarefa inclui um pacote, gere e revise o `.tar.gz` separadamente antes de incluí-lo em `arquivos/`. No acervo, siga o [roteiro de validação dos livros](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/docs/validacao.md). Mudanças em capítulos, anexos ou projetos de C# selecionam as provas dos respectivos livros. Com `projects=true` na execução manual, todos os projetos de C# entram na seleção sem acesso ao volume.
+Confira os artefatos gerados no Git. `project/` não é distribuído aos leitores. Se a tarefa inclui um pacote, gere e revise o `.tar.gz` separadamente antes de incluí-lo em `arquivos/`. No acervo, siga o [roteiro de validação dos livros](https://github.com/amsterdan-dev/tucanuvem-library/blob/main/docs/validacao.md). Mudanças em capítulos, anexos ou projetos de C# selecionam as provas dos respectivos livros. Com `projects=true` na execução manual, todos os projetos de C# entram na seleção sem acesso ao volume.
 
 ## Filtros de publicação
 

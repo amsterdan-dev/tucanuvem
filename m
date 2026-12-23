@@ -30,7 +30,7 @@ check_main() {
   [[ -z $status ]] || fail "Há alterações locais em $name. Confira git status ou use --simular."
   remote=$(git -C "$repo" remote get-url origin)
   case ${remote%.git} in
-    "https://github.com/caranguejo-mg/$name"|"git@github.com:caranguejo-mg/$name"|"git@github-amsterdan:caranguejo-mg/$name") ;;
+    "https://github.com/amsterdan-dev/$name"|"git@github.com:amsterdan-dev/$name"|"git@github-amsterdan:amsterdan-dev/$name") ;;
     *) fail "Origem inesperada em $name." ;;
   esac
   latest=$(GIT_TERMINAL_PROMPT=0 git -C "$repo" ls-remote --exit-code origin refs/heads/main 2>/dev/null) ||

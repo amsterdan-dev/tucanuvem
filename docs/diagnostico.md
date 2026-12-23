@@ -7,8 +7,8 @@ Comece pela pergunta que descreve o problema. Guarde o horário, o caminho do ar
 ## O livro não mudou
 
 1. **Salvei no lugar certo?** No terminal, entre em `tucanuvem-library`. Execute `git status -sb` e `git log -1 --oneline --stat`. Se o caminho mudou só no computador, ainda falta [validar e enviar](livros.md#4-validar-e-publicar). Se editou uma cópia fora do clone, traga a alteração para o arquivo correto.
-2. **Chegou ao GitHub?** Compare `git rev-parse HEAD` com `git ls-remote origin refs/heads/main` e abra [o histórico](https://github.com/caranguejo-mg/tucanuvem-library/commits/main/). Se outras pessoas publicaram depois, confira os commits posteriores. Evite reenviar por força.
-3. **Executou?** Confira [Publicar livros na Railway](https://github.com/caranguejo-mg/tucanuvem-library/actions/workflows/entregar.yml) para o SHA enviado.
+2. **Chegou ao GitHub?** Compare `git rev-parse HEAD` com `git ls-remote origin refs/heads/main` e abra [o histórico](https://github.com/amsterdan-dev/tucanuvem-library/commits/main/). Se outras pessoas publicaram depois, confira os commits posteriores. Evite reenviar por força.
+3. **Executou?** Confira [Publicar livros na Railway](https://github.com/amsterdan-dev/tucanuvem-library/actions/workflows/entregar.yml) para o SHA enviado.
 4. **Passou nos testes?** Confira as etapas de validação, a seleção dos projetos e a confirmação do catálogo.
 5. **O catálogo mudou?** Compare o ID do novo pacote com o anterior. Verifique se o arquivo está no commit, no idioma e na pasta certos. `project/` não entra no catálogo. Os metadados são processados, então uma alteração sem efeito no resultado pode não mudar o hash.
 6. **O servidor já está usando a versão?** Compare o ID do pacote com a [versão instalada na Railway](publicacao.md#atualizar-e-reverter). Confira idioma, filtros e prontidão.

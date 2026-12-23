@@ -47,8 +47,8 @@ Entre na conta com acesso aos dois repositórios. Para HTTPS, use `gh auth login
 ```sh
 mkdir -p "$HOME/projetos"
 cd "$HOME/projetos"
-git clone https://github.com/caranguejo-mg/tucanuvem.git tucanuvem
-git clone https://github.com/caranguejo-mg/tucanuvem-library.git tucanuvem-library
+git clone https://github.com/amsterdan-dev/tucanuvem.git tucanuvem
+git clone https://github.com/amsterdan-dev/tucanuvem-library.git tucanuvem-library
 ```
 
 Os exemplos pressupõem duas pastas vizinhas. Só quem mantém o acervo precisa do segundo clone.
