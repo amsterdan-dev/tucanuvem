@@ -11,20 +11,20 @@ Uma ficha sem `"access": "public"` fica fora do índice. Use `"access": "draft"`
 ```sh
 cd "$HOME/projetos/margem-library"
 git status -sb
-git -C ../books status -sb
+git -C ../tucanuvem status -sb
 ```
 
 Pare se houver mudanças desconhecidas. Se ambas as pastas estiverem limpas e sem commits locais pendentes, use a versão mais recente de cada uma.
 
 ```sh
-git -C ../books switch main
-git -C ../books pull --ff-only origin main
+git -C ../tucanuvem switch main
+git -C ../tucanuvem pull --ff-only origin main
 git switch main
 git pull --ff-only origin main
 pwd
 ```
 
-A última linha deve terminar em `/margem-library`. Se mudou o `package-lock.json` do leitor ou se acabou de clonar, execute `npm --prefix ../books ci`. A automação usa uma [revisão fixa do leitor](operacao.md#quando-publica) que pode diferir da sua cópia. Abra o [guia do próprio acervo](https://github.com/caranguejo-mg/tucanuvem-library#readme) para consultar as convenções junto dos arquivos.
+A última linha deve terminar em `/margem-library`. Se mudou o `package-lock.json` do leitor ou se acabou de clonar, execute `npm --prefix ../tucanuvem ci`. A automação usa uma [revisão fixa do leitor](operacao.md#quando-publica) que pode diferir da sua cópia. Abra o [guia do próprio acervo](https://github.com/caranguejo-mg/tucanuvem-library#readme) para consultar as convenções junto dos arquivos.
 
 ## 1. Adicionar um livro
 
@@ -255,12 +255,12 @@ git status -sb
 git diff --cached --stat
 git diff --cached --check
 git diff --cached
-npm --prefix ../books run check
+npm --prefix ../tucanuvem run check
 ```
 
 - Confira se a lista contém **só** o que deseja publicar. Para tirar um arquivo da seleção sem apagar a edição, use `git restore --staged -- "caminho-do-arquivo"`. Se ainda faltam arquivos, selecione-os e repita a revisão.
 - O Git verifica também espaços no fim de linhas. No Markdown, confira se a quebra de linha foi intencional. A suíte lê o disco, inclusive arquivos novos ainda fora do Git. O GitHub receberá apenas o que entrar no commit.
-- Procure o resumo dos testes sem falhas. Para visualizar primeiro, rode `npm --prefix ../books run dev`, abra [o site local](http://127.0.0.1:3000) e depois pare com Ctrl+C. Se algo falhar, use o [diagnóstico](diagnostico.md).
+- Procure o resumo dos testes sem falhas. Para visualizar primeiro, rode `npm --prefix ../tucanuvem run dev`, abra [o site local](http://127.0.0.1:3000) e depois pare com Ctrl+C. Se algo falhar, use o [diagnóstico](diagnostico.md).
 
 ### Publicar o que você conferiu
 
@@ -276,7 +276,7 @@ git status -sb
 
 ### Confirmar o que o leitor recebeu
 
-1. Com autorização de publicação, execute `../books/m publicar-livros` na raiz do acervo. Consulte o [guia local](entrega-local.md) para configurar o ambiente ou fazer apenas o ensaio.
+1. Com autorização de publicação, execute `../tucanuvem/m publicar-livros` na raiz do acervo. Consulte o [guia local](entrega-local.md) para configurar o ambiente ou fazer apenas o ensaio.
 2. Confira o SHA mostrado, os testes dos projetos selecionados e a confirmação do catálogo e do índice. A seleção inclui qualquer arquivo alterado na pasta de um livro de C# com projeto desde a publicação ativa.
 3. Confirme a pasta local e o ID do catálogo. Use `--base PASTA` para selecionar laboratórios desde a versão anterior conferida. Sem base todos os projetos são testados.
 4. Após a [ativação na Railway](publicacao.md#atualizar-e-reverter), recarregue a Tucanuvem e verifique a página exata. Para livro novo, pesquise o título, confira a categoria, entre no primeiro capítulo e volte. Para uma restauração, confira a versão recuperada e a ausência do erro. Para imagem ou anexo, abra o recurso. Não é necessário republicar o site.

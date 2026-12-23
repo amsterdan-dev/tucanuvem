@@ -9,9 +9,12 @@ Na raiz do leitor, com Git e Docker Compose
   ./m preparar-site                 # imagem local e ensaio do leitor
   ./m publicar-livros [--simular | --base PASTA]  # prepara um pacote local
   ./m ativar-livros PASTA INSTANCIA ANTERIOR       # envia por SSH para a Railway
+  ./m ativar-livros --console PASTA PROJETO AMBIENTE SERVICO ANTERIOR
+      # prepara arquivo e instrução para o Console da Railway, sem envio
 
-Apenas ativar-livros escreve no volume remoto. ANTERIOR é o ID do catálogo
-ativo ou vazio na primeira instalação. Consulte docs/publicacao.md.
+Use o ID do catálogo ativo em ANTERIOR ou vazio na primeira instalação.
+Com --console, a ativação só ocorre ao executar a instrução na Railway.
+Consulte docs/publicacao.md.
 HELP
 }
 fail() { echo "$*" >&2; exit 1; }
@@ -82,15 +85,45 @@ sums() {
   find . -type f ! -path ./SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
 }
 
+console_bundle() (
+  local kit=$1 project=$2 environment=$3 service=$4 expected=$5 id=$6
+  local name archive digest
+  for name in "$project" "$environment" "$service"; do
+    [[ $name =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$ ]] || fail 'Nome inválido para o destino do Console.'
+  done
+  umask 077
+  archive=$(mktemp "$reader/entrega.local/tucanuvem-XXXXXXXX.tar.gz")
+  trap 'rm -f -- "$archive"' EXIT
+  tar -C "$kit/acervo" --format=ustar --sort=name --owner=0 --group=0 --numeric-owner \
+    -czf "$archive" catalogs objects
+  check_package "$kit"
+  check_heads
+  digest=$(sha256sum "$archive" | cut -d' ' -f1)
+  name=${archive##*/}
+  trap - EXIT
+  printf 'Arquivo para enviar pelo Console a /tmp/ · %s\n' "$archive"
+  printf 'Pendente de envio e ativação em %s / %s / %s. Execute após Upload no Console.\n' "$project" "$environment" "$service"
+  cat <<CMD
+(set -eo pipefail; test "\$RAILWAY_PROJECT_NAME" = "$project"; test "\$RAILWAY_ENVIRONMENT_NAME" = "$environment"; test "\$RAILWAY_SERVICE_NAME" = "$service"; cd /tmp; test -f "$name"; test ! -L "$name"; echo "$digest  $name" | sha256sum -c -; gzip -dc "$name" | sh /app/operacao/scripts/receber.sh $id $expected $reader_sha; node /app/scripts/health.mjs; unlink "$name"; echo "Catálogo pronto")
+CMD
+)
+
 activate_railway() {
-  local kit=$1 instance=$2 expected=$3 id
-  [[ $instance =~ ^[a-zA-Z0-9][a-zA-Z0-9-]{0,99}$ &&
-     ( $expected == vazio || $expected =~ ^[a-f0-9]{64}$ ) ]] || fail 'Confira a instância e o catálogo anterior.'
+  local kit expected id instance
+  kit=$(cd "$1" && pwd -P)
+  if $console; then expected=$5; else expected=$3; fi
+  [[ $expected == vazio || $expected =~ ^[a-f0-9]{64}$ ]] || fail 'Confira o catálogo anterior.'
   check_package "$kit"
   [[ $(cat "$kit/ORIGEM") == "$library_sha" && $(cat "$kit/LEITOR") == "$reader_sha" ]] ||
     fail 'As revisões mudaram. Prepare o pacote novamente.'
   if [[ -f $kit/BASE && $(cat "$kit/BASE") != "$expected" ]]; then fail 'O pacote foi preparado para outra base.'; fi
   id=$(cat "$kit/acervo/VERSAO")
+  if $console; then
+    console_bundle "$kit" "$2" "$3" "$4" "$expected" "$id"
+    return
+  fi
+  instance=$2
+  [[ $instance =~ ^[a-zA-Z0-9][a-zA-Z0-9-]{0,99}$ ]] || fail 'Confira a instância.'
   echo "Ativando $id em $instance na Railway…"
   tar -C "$kit/acervo" -cf - catalogs objects |
     ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes "$instance@ssh.railway.com" \
@@ -119,6 +152,7 @@ main() {
     *) usage >&2; exit 2 ;;
   esac
   real=false
+  console=false
   all=false
   consult=false
   book=
@@ -130,7 +164,9 @@ main() {
     validar:2:--livro) book=$2; [[ $book =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || fail 'Pasta de livro inválida.' ;;
     publicar-livros:0:) real=true ;;
     publicar-livros:2:--base) real=true; previous=$(cd "$2" && pwd -P) ;;
+    ativar-livros:3:--console) usage >&2; exit 2 ;;
     ativar-livros:3:*) real=true ;;
+    ativar-livros:6:--console) real=true; console=true; shift ;;
     preparar-site:0:) ;;
     publicar-livros:1:--simular) ;;
     *) usage >&2; exit 2 ;;
@@ -146,7 +182,7 @@ main() {
     flock -n 9 || fail 'Já existe uma publicação em andamento neste clone.'
     check_heads
     if [[ $command == ativar-livros ]]; then
-      activate_railway "$(cd "$1" && pwd -P)" "$2" "$3"
+      activate_railway "$@"
       exit 0
     fi
   fi

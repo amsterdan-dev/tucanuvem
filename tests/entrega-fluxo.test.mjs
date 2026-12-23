@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import test from 'node:test'
 
 // O Git e os dois históricos são reais. Substituímos só o transporte remoto e
@@ -10,7 +10,7 @@ import test from 'node:test'
 test('o envio de livros revalida a main e para antes de enviar uma revisão superada', t => {
   const root = mkdtempSync(join(tmpdir(), 'tucanuvem-fluxo-'))
   t.after(() => rmSync(root, {recursive:true, force:true}))
-  const site = join(root, 'books')
+  const site = join(root, 'tucanuvem')
   const library = join(root, 'margem-library')
   const git = (cwd, ...args) => execFileSync('git', args, {cwd, encoding:'utf8'}).trim()
   const commit = cwd => {
@@ -42,7 +42,7 @@ test('o envio de livros revalida a main e para antes de enviar uma revisão supe
 set -eu
 if [[ " $* " == *" ls-remote "* ]]; then
   sha=$("$GIT" -C "$2" rev-parse HEAD)
-  if [[ -f $LOG && $STALE == sim ]]; then sha=desatualizado; fi
+  if [[ $STALE == sempre || ( -f $LOG && $STALE == sim ) ]]; then sha=desatualizado; fi
   printf '%s\\trefs/heads/main\\n' "$sha"
 else
   exec "$GIT" "$@"
@@ -89,13 +89,34 @@ echo ativado >> "$LOG"
   const install = ['ativar-livros', kit, 'instancia', 'vazio']
   assert.equal(run(install).status, 0)
   assert.equal(readFileSync(log, 'utf8'), 'catalogs/\nobjects/\nativado\n')
+  const dashboard = ['ativar-livros', '--console', relative(site, kit), 'meu_projeto', 'production', 'tucanuvem', 'vazio']
+  result = run(dashboard)
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /Pendente de envio e ativação/)
+  assert.match(result.stdout, /RAILWAY_PROJECT_NAME/)
+  assert.match(result.stdout, /RAILWAY_ENVIRONMENT_NAME/)
+  assert.match(result.stdout, /RAILWAY_SERVICE_NAME/)
+  assert.ok(result.stdout.includes('vazio ' + revision))
+  const file = result.stdout.match(/Arquivo para enviar pelo Console a .* · (.+)/)[1]
+  assert.equal(statSync(file).mode & 0o777, 0o600)
+  assert.equal(spawnSync('bash', ['-n'], {input:result.stdout.trim().split('\n').at(-1)}).status, 0)
+  assert.throws(() => readFileSync(log), {code:'ENOENT'})
+  const sum = execFileSync('sha256sum', [file], {encoding:'utf8'}).split(' ')[0]
+  assert.ok(result.stdout.includes(sum))
+  assert.equal(execFileSync('tar', ['tzf',file], {encoding:'utf8'}), 'catalogs/\nobjects/\n')
+  assert.match(run(dashboard, {STALE:'sempre'}).stderr, /diverge da remota/)
+  assert.equal(run(dashboard.slice(0,4)).status, 2)
+  assert.match(run([...dashboard.slice(0,-1), 'id']).stderr, /catálogo anterior/)
+  assert.notEqual(run([...dashboard.slice(0,5), 'a;b', 'vazio']).status, 0)
   assert.notEqual(run(['ativar-livros', kit, 'outra@instancia', 'vazio']).status, 0)
   result = run([...build, '--base', kit])
   assert.equal(result.status, 0, result.stderr)
   const next = result.stdout.match(/Material local em (.+)/)[1]
   assert.match(run(['ativar-livros', next, 'instancia', 'vazio']).stderr, /outra base/)
+  assert.match(run([...dashboard.slice(0,2), next, ...dashboard.slice(3)]).stderr, /outra base/)
   writeFileSync(join(kit, 'acervo/objects/extra'), 'alterado')
   assert.match(run(install).stderr, /Pacote alterado/)
+  assert.match(run(dashboard).stderr, /Pacote alterado/)
   result = run(build, {STALE:'sim'})
   assert.match(result.stderr, /diverge da remota/)
   assert.equal(readFileSync(log, 'utf8'), 'validar\nteste rastro\n')

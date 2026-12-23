@@ -1,6 +1,6 @@
 # Tucanuvem · instruções para agentes
 
-**Clones locais.** O repositório `tucanuvem` fica em `books/` e `tucanuvem-library` em `margem-library/`. A pasta de conteúdo é `margem-library/books/`.
+**Clones locais.** O repositório `tucanuvem` fica em `tucanuvem/` e `tucanuvem-library` em `margem-library/`. A pasta de conteúdo é `margem-library/books/`.
 
 **Marca pública e assinatura editorial.** Use Tucanuvem no leitor e nas edições próprias. Preserve os nomes técnicos dos repositórios, das skills `margem-*`, do armazenamento local e do domínio ativo até uma migração autorizada. Referências a Margem em auditorias e entregas antigas são históricas. Consulte o [guia de direitos e identidade](docs/direitos.md).
 
@@ -25,9 +25,9 @@ Para criar ou revisar livros, leia também [o padrão didático](https://github.
 | --- | --- | --- |
 | Adicionar, corrigir, traduzir ou restaurar livro | `margem-library/books/<categoria>/<pasta>/` | [Receitas com comandos](docs/livros.md) e [conferência do catálogo](docs/agentes.md#alterar-livros) |
 | Editar eShopOnWeb ou MyMeetings como software | `margem-library/books/csharp/<pasta>/project/` | [Testes dos projetos](docs/agentes.md#projetos-de-estudo). Confirme se o pedido é sobre o projeto ou sobre o texto. |
-| Busca, interface, Markdown, rotas, acesso público | `books/src/` e `books/tests/` | [Mapa e receitas](docs/desenvolvimento.md) e [testes](docs/agentes.md#testes-por-área) |
-| Novo idioma, categoria, tipo de arquivo ou formato de catálogo | Leitor em `books`, depois revisão fixa e conteúdo em `margem-library` | [Compatibilidade](docs/desenvolvimento.md#compatibilidade) |
-| Publicador de livros | `books/scripts/publish.mjs` e `books/src/library/`. O [workflow do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/.github/workflows/acervo.yml) usa `READER_REVISION`. | [Railway e acessos](docs/operacao.md) e [testes técnicos](docs/agentes.md) |
+| Busca, interface, Markdown, rotas, acesso público | `tucanuvem/src/` e `tucanuvem/tests/` | [Mapa e receitas](docs/desenvolvimento.md) e [testes](docs/agentes.md#testes-por-área) |
+| Novo idioma, categoria, tipo de arquivo ou formato de catálogo | Leitor em `tucanuvem`, depois revisão fixa e conteúdo em `margem-library` | [Compatibilidade](docs/desenvolvimento.md#compatibilidade) |
+| Publicador de livros | `tucanuvem/scripts/publish.mjs` e `tucanuvem/src/library/`. O [workflow do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/.github/workflows/acervo.yml) usa `READER_REVISION`. | [Railway e acessos](docs/operacao.md) e [testes técnicos](docs/agentes.md) |
 | Preparação do leitor | [Dockerfile](Dockerfile), [Railway](.railway/railway.ts), [Compose](compose.yaml), [ensaio](scripts/preparar-site.sh) | [Contrato da imagem](docs/publicacao.md) e [testes](docs/agentes.md#testes-por-área) |
 | Senha, tokens, SSH, falha de produção | Primeiro identifique serviço, consumidor e escopo | [Painéis e rotação](docs/operacao.md), [diagnóstico](docs/diagnostico.md) |
 | Manuais | README e `docs/` do repositório correspondente | Preserve os atalhos, teste os comandos em cópias descartáveis e confira as âncoras. |
@@ -37,7 +37,7 @@ Para criar ou revisar livros, leia também [o padrão didático](https://github.
 - Prefira [o fluxo local em Docker](docs/entrega-local.md). Execute `./m validar`, acrescente `--livro pasta` para o laboratório e use `./m preparar-site` e `./m publicar-livros --simular` nos ensaios. Não carregue credenciais nos testes.
 
 - Use Node.js 26 e npm. Na raiz do leitor, execute `npm ci` na instalação inicial ou após mudança do lockfile. Use `npm run dev` sem login e `npm run check` para tipos, build e testes. [Preparação local](docs/primeiros-passos.md).
-- Na raiz do acervo, `npm --prefix ../books run check` testa o leitor vizinho. Compare o SHA dele com `READER_REVISION`. Se diferir ou se só houver o acervo, siga a [seção 4 do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md#4-validar-mesmo-com-apenas-este-repositório). Diferencie a conferência local sem rede da validação completa.
+- Na raiz do acervo, `npm --prefix ../tucanuvem run check` testa o leitor vizinho. Compare o SHA dele com `READER_REVISION`. Se diferir ou se só houver o acervo, siga a [seção 4 do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md#4-validar-mesmo-com-apenas-este-repositório). Diferencie a conferência local sem rede da validação completa.
 - Para interface, leia [PRODUCT.md](PRODUCT.md) e [DESIGN.md](DESIGN.md). Preserve os dois temas, uso no celular e acessibilidade. Use TypeScript estrito, SolidJS e as rotas do TanStack Start. `src/routeTree.gen.ts` é gerado pelo Vite. Mantenha arquivos privados e credenciais no servidor e teste acesso sem sessão.
 - Para conteúdo, preserve `book.json`, nomes de arquivo, acentos, URLs, outras línguas e `project/` fora do escopo. Use cópias temporárias nos ensaios. Somente com autorização específica de publicação e restauração, siga a [seção 8 do acervo para o teste real de MyMeetings](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md#8-teste-reversível-do-mymeetings).
 - Para operações, nunca exiba valores de secrets, senhas, cookies ou chaves, inclusive em logs. Preserve o acervo e os pacotes privados. O Actions do site usa apenas `npm run check:site`, com dados fictícios. Não adicione credenciais nem use código de contribuições sem revisão em operações privilegiadas. O processo HTTP lê `/acervo` sem escrita e sem credenciais. Preparação, transferência e ativação exigem escopo próprio. Não grave `active` à mão, não apague objetos para corrigir texto e preserve hashes, controle da versão anterior e autorização de publicação.

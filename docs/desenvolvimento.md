@@ -8,7 +8,7 @@
 
 Um exemplo simples é alterar o texto exibido quando uma busca não traz resultados. Isso ajuda a aprender a testar o site sem publicar nada.
 
-1. Prepare os dois clones e o acesso local seguindo [Primeiros passos](primeiros-passos.md). Na raiz de `books`, confira `git status -sb` e `git -C ../margem-library status -sb`. Com a árvore do site limpa e a `main` sincronizada, abra uma branch local com `git switch -c ajuste-busca`.
+1. Prepare os dois clones e o acesso local seguindo [Primeiros passos](primeiros-passos.md). Na raiz de `tucanuvem`, confira `git status -sb` e `git -C ../margem-library status -sb`. Com a árvore do site limpa e a `main` sincronizada, abra uma branch local com `git switch -c ajuste-busca`.
 2. Inicie `npm run dev` e entre em [127.0.0.1:3000](http://127.0.0.1:3000) sem senha. Busque um texto inexistente. No editor, abra [catalog.tsx](../src/components/catalog.tsx), encontre “Nenhum livro encontrado”, altere e salve. O Vite recarrega o componente.
 3. Confira o texto novo, clique em **Limpar filtros** e veja se a lista voltou. Repita no celular ou em largura reduzida e com os dois temas. Pare o servidor com Ctrl+C. Confira `git diff -- src/components/catalog.tsx`.
 4. Se era apenas um exercício, desfaça a sua edição no editor, salve, confira `git status -sb` e volte com `git switch main`. Se quer entregar a mudança, siga [como validar e enviar](#entregar-uma-mudança-no-site). Uma alteração de texto em `src/` é código e gera deploy quando chega à `main`.
@@ -153,17 +153,17 @@ Para acrescentar livro a uma categoria já conhecida, basta o acervo. Para criar
 
 ## Compatibilidade
 
-O servidor do site usa a versão publicada de `books`. A automação do acervo usa o commit completo indicado em `READER_REVISION`. Um push no leitor não altera essa referência.
+O servidor do site usa a versão publicada de `tucanuvem`. A automação do acervo usa o commit completo indicado em `READER_REVISION`. Um push no leitor não altera essa referência.
 
 1. Descubra a revisão em uso em [acervo.yml](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/.github/workflows/acervo.yml). Identifique se o ajuste afeta o indexador, o formato, os testes ou o publicador usados pelo acervo. Mudanças isoladas de estilo e correções de texto dispensam trocar a revisão.
-2. Em `books`, implemente e teste um leitor que continue abrindo o catálogo ativo e aceite o novo. Se mudar a versão do esquema, trate as duas versões explicitamente em `loadEdition`. Verifique também se o publicador consegue ler a versão anterior. Preserve as URLs existentes ou planeje redirecionamentos.
+2. Em `tucanuvem`, implemente e teste um leitor que continue abrindo o catálogo ativo e aceite o novo. Se mudar a versão do esquema, trate as duas versões explicitamente em `loadEdition`. Verifique também se o publicador consegue ler a versão anterior. Preserve as URLs existentes ou planeje redirecionamentos.
 3. Publique primeiro o leitor compatível, confirme o SHA no domínio e abra um livro antigo. Obtenha o SHA de 40 caracteres com `git rev-parse HEAD` no commit validado. Use esse SHA apenas após confirmar que está disponível no GitHub.
-4. Em `margem-library`, atualize `READER_REVISION` no workflow, valide com esse leitor e, após o push autorizado, execute `../books/m publicar-livros`. Só então publique o conteúdo que depende dela. Em mudanças de formato, teste também a recuperação do catálogo anterior.
+4. Em `margem-library`, atualize `READER_REVISION` no workflow, valide com esse leitor e, após o push autorizado, execute `../tucanuvem/m publicar-livros`. Só então publique o conteúdo que depende dela. Em mudanças de formato, teste também a recuperação do catálogo anterior.
 5. Se surgir incompatibilidade, mantenha um leitor capaz de abrir a versão ativa, interrompa os envios dependentes e consulte [recuperação](diagnostico.md#recuperar-o-leitor-ou-o-acervo).
 
 ## Entregar uma mudança no site
 
-Na raiz de `books`, instale com `npm ci` após clonar ou quando o lockfile mudar. Para alterar uma dependência, use npm na raiz, revise `package.json` e `package-lock.json` juntos e repita a instalação limpa. Preserve os demais pacotes. Para mudanças de workflow, confira também as permissões e os [testes dos filtros](agentes.md#filtros-de-publicação).
+Na raiz de `tucanuvem`, instale com `npm ci` após clonar ou quando o lockfile mudar. Para alterar uma dependência, use npm na raiz, revise `package.json` e `package-lock.json` juntos e repita a instalação limpa. Preserve os demais pacotes. Para mudanças de workflow, confira também as permissões e os [testes dos filtros](agentes.md#filtros-de-publicação).
 
 ```sh
 git status -sb

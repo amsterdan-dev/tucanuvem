@@ -23,7 +23,7 @@ Comece pela pergunta que descreve o problema. Guarde o horário, o caminho do ar
 | Alterei um livro e o catálogo é idêntico | Confira a revisão ativa, o filtro e se o livro está em `public`. |
 | Mudou a base durante os testes | Verifique o domínio ou o catálogo antes de reiniciar com as duas branches sincronizadas. |
 | Só mudou documentação no leitor | Confira se há deploy automático da Railway. Para verificar a imagem, use `./m preparar-site`. |
-| O workflow manual só validou | Os dois workflows só validam. A ativação ocorre separadamente por SSH. |
+| O workflow manual só validou | Os dois workflows só validam. A ativação ocorre separadamente pelo Console ou por SSH. |
 
 ## Erros na validação e no site
 
@@ -51,7 +51,7 @@ Para HTTPS, verifique a conta com `gh auth status` em um terminal privado. Para 
 O esperado é o host `github.com` e o usuário SSH `git`. GitHub responde com uma saudação à conta esperada e informa que não fornece um shell. Esse teste pode encerrar com código 1 mesmo com autenticação bem-sucedida. Confirme a leitura dos repositórios com comandos independentes.
 
 ```sh
-git -C books ls-remote origin refs/heads/main
+git -C tucanuvem ls-remote origin refs/heads/main
 git -C margem-library ls-remote origin refs/heads/main
 ```
 
@@ -63,7 +63,7 @@ git -C margem-library ls-remote origin refs/heads/main
 | O que deu errado | Caminho de recuperação |
 | --- | --- |
 | Texto, sumário, metadados ou figura publicados errados | Recupere apenas os caminhos afetados na `main` do acervo. Valide, envie e confira o [catálogo](livros.md#3-restaurar-um-livro). |
-| Código quebrou o site | Identifique o commit do leitor, confirme que desfazê-lo mantém a leitura do catálogo atual e faça uma correção ou reversão revisada em `books`. Execute a [entrega autorizada](entrega-local.md) e confira a revisão no domínio. |
+| Código quebrou o site | Identifique o commit do leitor, confirme que desfazê-lo mantém a leitura do catálogo atual e faça uma correção ou reversão revisada em `tucanuvem`. Execute a [entrega autorizada](entrega-local.md) e confira a revisão no domínio. |
 | Perda dos dados do leitor | [Recupere uma cópia](entrega-local.md#recuperar-uma-versão) no computador, transfira e confirme o ID no novo volume. |
 | Recuperação da aplicação | Restaure o deploy anterior na Railway somente após conferir a compatibilidade com o catálogo. Confira as duas [sondas](publicacao.md) e abra um capítulo. |
 | Mudança incompatível de formato | Primeiro recupere um leitor capaz de ler o catálogo que está ativo. Depois alinhe o publicador fixado e a versão do conteúdo. Veja [compatibilidade](desenvolvimento.md#compatibilidade). |

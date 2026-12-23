@@ -24,12 +24,12 @@ Nas instruções, texto como `SHA_DA_VERSAO_BOA` deve ser substituído. Copie o 
 
 ## 1. Encontrar as duas pastas
 
-Os repositórios no GitHub se chamam `tucanuvem` e `tucanuvem-library`. Mantemos os clones nas pastas `books/` e `margem-library/` para que os comandos e o caminho padrão do leitor continuem funcionando. Na máquina já configurada, confira primeiro o que existe.
+Os repositórios no GitHub se chamam `tucanuvem` e `tucanuvem-library`. Mantemos os clones nas pastas `tucanuvem/` e `margem-library/` para que os comandos e o caminho padrão do leitor continuem funcionando. Na máquina já configurada, confira primeiro o que existe.
 
 ```sh
 cd "$HOME/projetos"
 pwd
-git -C books status -sb
+git -C tucanuvem status -sb
 git -C margem-library status -sb
 git --version
 node --version
@@ -47,7 +47,7 @@ Entre na conta com acesso aos dois repositórios. Para HTTPS, use `gh auth login
 ```sh
 mkdir -p "$HOME/projetos"
 cd "$HOME/projetos"
-git clone https://github.com/caranguejo-mg/tucanuvem.git books
+git clone https://github.com/caranguejo-mg/tucanuvem.git tucanuvem
 git clone https://github.com/caranguejo-mg/tucanuvem-library.git margem-library
 ```
 
@@ -55,7 +55,7 @@ Os exemplos pressupõem duas pastas vizinhas. Só quem mantém o acervo precisa 
 
 ```text
 projetos/
-├── books/                     programa, package.json e testes
+├── tucanuvem/                 programa, package.json e testes
 └── margem-library/            histórico dos livros
     └── books/                 categorias como go/ e csharp/
 ```
@@ -66,25 +66,25 @@ Com os dois clones na `main`, sem alterações pendentes, atualize cada cópia. 
 
 ```sh
 cd "$HOME/projetos"
-git -C books pull --ff-only origin main
+git -C tucanuvem pull --ff-only origin main
 git -C margem-library pull --ff-only origin main
-cd books
+cd tucanuvem
 npm ci
 ```
 
-`npm ci` instala as dependências descritas em `package-lock.json` e recria `node_modules/`. Use na primeira instalação e depois de mudanças nas dependências. Para o acervo, execute os scripts do leitor com `npm --prefix ../books` a partir de `margem-library/`. Os arquivos dentro das pastas `project/` servem aos projetos de estudo e têm instalações próprias.
+`npm ci` instala as dependências descritas em `package-lock.json` e recria `node_modules/`. Use na primeira instalação e depois de mudanças nas dependências. Para o acervo, execute os scripts do leitor com `npm --prefix ../tucanuvem` a partir de `margem-library/`. Os arquivos dentro das pastas `project/` servem aos projetos de estudo e têm instalações próprias.
 
-**Se você quer apenas validar os livros**, rode `npm run check` na raiz de `books`. A conferência usa a biblioteca vizinha e um acervo temporário de teste.
+**Se você quer apenas validar os livros**, rode `npm run check` na raiz de `tucanuvem`. A conferência usa a biblioteca vizinha e um acervo temporário de teste.
 
 ## 3. Abrir a biblioteca local
 
-Na raiz de `books`, rode `npm run dev`. Abra [a Tucanuvem local](http://127.0.0.1:3000) e procure Radar. Não é preciso configurar senha. Use outro terminal para editar. Pare o processo com Ctrl+C. Reinicie após mudanças em sumários ou metadados.
+Na raiz de `tucanuvem`, rode `npm run dev`. Abra [a Tucanuvem local](http://127.0.0.1:3000) e procure Radar. Não é preciso configurar senha. Use outro terminal para editar. Pare o processo com Ctrl+C. Reinicie após mudanças em sumários ou metadados.
 
 Se o leitor abrir os livros errados, verifique se o terminal ou `.env.local` define `BIBLIOTECA_DIR` ou `TUCANUVEM_STORAGE`. A configuração normal local deixa ambos ausentes. Um caminho alternativo deve apontar para a pasta das categorias. Se estiver usando testes, defina `BIBLIOTECA_DIR` no terminal, pois o comando de teste não carrega `.env.local` por padrão.
 
 ## Ensaio local
 
-Este exercício usa uma pasta temporária fora do Git. A cópia usa `public` para aparecer no leitor. Cadastre um livro de verdade em `draft` no acervo. Pode fazê-lo mesmo com receio de publicar por engano. Pare o servidor anterior, permaneça em `books` e use o mesmo terminal até terminar. O comando `mkdir` cria a estrutura e os blocos entre os marcadores gravam arquivos de exemplo somente nessa pasta.
+Este exercício usa uma pasta temporária fora do Git. A cópia usa `public` para aparecer no leitor. Cadastre um livro de verdade em `draft` no acervo. Pode fazê-lo mesmo com receio de publicar por engano. Pare o servidor anterior, permaneça em `tucanuvem` e use o mesmo terminal até terminar. O comando `mkdir` cria a estrutura e os blocos entre os marcadores gravam arquivos de exemplo somente nessa pasta.
 
 ```sh
 treino=$(mktemp -d)

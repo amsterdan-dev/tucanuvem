@@ -2,7 +2,7 @@
 
 [Primeira instalação na Railway](publicacao.md) · [Diagnóstico](diagnostico.md) · [Acessos](operacao.md)
 
-Use Node 26, Git, Bash, tar, flock, Docker com Compose e, para a entrega remota, OpenSSH. Execute os comandos na raiz do leitor com o acervo em `../margem-library` ou informe a raiz privada em `TUCANUVEM_ACERVO`. O programa usa `books/` dentro desse clone.
+Use Node 26, Git, Bash, tar, flock, Docker com Compose e gzip. Para a entrega, use o Console da Railway ou OpenSSH. Execute os comandos na raiz do leitor com o acervo em `../margem-library` ou informe a raiz privada em `TUCANUVEM_ACERVO`. O programa usa `books/` dentro desse clone.
 
 ## Ensaios
 
@@ -19,8 +19,8 @@ As prévias trabalham em cópias descartáveis, inclusive com mudanças locais e
 
 1. Confira as duas origens, os commits locais e o escopo autorizado. As branches `main` devem estar limpas e sincronizadas com o GitHub. O comando verifica se o publicador corresponde à revisão fixada em `READER_REVISION` no acervo. Em caso de diferença siga a [compatibilidade](desenvolvimento.md#compatibilidade).
 2. Execute `./m publicar-livros` para testar todos os projetos e gerar um pacote local. Em atualizações, `./m publicar-livros --base entrega.local/volume-ANTERIOR` usa a origem Git do pacote ativo para selecionar os laboratórios desde essa versão, inclusive exclusões e renomeações. Confirme que a base é a instalada. Sem histórico comum, todos os projetos voltam à seleção.
-3. Confira os resultados, o catálogo, o SHA dos dois clones e a soma de `SHA256SUMS`. Guarde uma cópia privada independente. `LEITOR` e `ORIGEM` identificam as revisões. `BASE`, quando existe, fixa a versão a substituir. `acervo/VERSAO` identifica o catálogo que foi reaberto e verificado no disco. Somente a pasta `volume-…` serve para entrega.
-4. A [ativação autorizada](publicacao.md#instalar-os-livros) usa `./m ativar-livros PASTA INSTANCIA ANTERIOR`. O comando confere revisões e somas, envia apenas `catalogs/` e `objects/` por SSH e exige que a instância tenha a revisão correta. O [receptor](../scripts/receber.sh) usa uma pasta temporária. O [operador](../scripts/volume.mjs) compara a edição anterior, confere os objetos, reaproveita os idênticos, relê o destino e só então troca `active` atomicamente sob trava. Não há rota HTTP de escrita.
+3. Confira os resultados, o catálogo, o SHA dos dois clones e a soma de `SHA256SUMS`. Os originais no GitHub privado permitem reconstruir a entrega. Guardar o pacote privado é opcional e permite usar `--base`. `LEITOR` e `ORIGEM` identificam as revisões. `BASE`, quando existe, fixa a versão a substituir. `acervo/VERSAO` identifica o catálogo que foi reaberto e verificado no disco. Somente a pasta `volume-…` serve para entrega.
+4. A [ativação autorizada](publicacao.md#instalar-os-livros) aceita SSH ou [Console](publicacao.md#pelo-console). Ambos os caminhos conferem revisões e somas e transferem apenas `catalogs/` e `objects/`. Com `--console`, a preparação local termina antes do envio. O [receptor](../scripts/receber.sh) usa uma pasta temporária. O [operador](../scripts/volume.mjs) compara a edição anterior, confere os objetos, reaproveita os idênticos, relê o destino e só então troca `active` atomicamente sob trava. Não há rota HTTP de escrita.
 5. Compare o ID ativo com a versão preparada, confira a prontidão, a página e a busca. Registre o resultado em local privado.
 
 ## Recuperar uma versão

@@ -18,7 +18,7 @@ O GitHub Actions só valida. A conexão da Railway com a `main` do leitor pode d
 
 - O navegador recebe as rotas públicas de leitura. Os originais, o histórico e `project/` ficam no acervo privado.
 - A Railway recebe apenas o repositório público do leitor. A imagem não contém o acervo ou chaves de acesso. O programa lê os arquivos do volume sem permissão de escrita.
-- O operador autenticado por [SSH](https://docs.railway.com/cli/ssh) pode instalar a edição. Restrinja o acesso ao projeto, cadastre apenas a chave pública e mantenha a privada no computador do responsável. Revalide as permissões da equipe e remova acessos dispensados somente com autorização. Não grave tokens em logs, no Git, no serviço ou no Actions.
+- O operador autenticado pelo [Console](publicacao.md#pelo-console) ou por [SSH](https://docs.railway.com/cli/ssh) pode instalar a edição. Restrinja o acesso ao projeto, cadastre apenas a chave pública e mantenha a privada no computador do responsável. Revalide as permissões da equipe e remova acessos dispensados somente com autorização. Não grave tokens em logs, no Git, no serviço ou no Actions.
 
 ## Como o volume guarda os livros
 
@@ -33,4 +33,4 @@ Uma retirada entra em vigor na próxima consulta ao leitor depois da ativação.
 
 ## Cópias de segurança
 
-Preserve os originais no Git privado e uma cópia independente dos pacotes conferidos e de suas somas. A [Railway oferece backups de volumes](https://docs.railway.com/volumes/backups). Verifique custo e retenção antes de ativar um agendamento. Teste a recuperação em ambiente isolado e confira as autorizações atuais antes de liberar leitura pública.
+O GitHub privado é o backup dos originais já enviados. Guarde o trabalho em andamento antes de trocar de máquina. O Git não registra a configuração da Railway nem o estado do volume. Para [recriar o catálogo](entrega-local.md#recuperar-uma-versão), use as revisões aprovadas dos dois repositórios. Uma cópia privada do pacote e de suas somas é opcional. A [Railway oferece backups de volumes](https://docs.railway.com/volumes/backups). Verifique custo e retenção antes de ativar um agendamento. Teste a recuperação em ambiente isolado e confira as autorizações atuais antes de liberar leitura pública.

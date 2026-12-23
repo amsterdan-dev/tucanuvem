@@ -23,7 +23,7 @@ A [instalação na Railway](docs/publicacao.md) usa o [Dockerfile](Dockerfile) e
 
 1. `./m preparar-site` valida o leitor com o acervo e testa a imagem localmente. A imagem contém apenas o programa.
 2. `./m publicar-livros` prepara um pacote local das edições públicas e confere o catálogo, os hashes e a busca. Os originais e `project/` continuam no Git privado.
-3. `./m ativar-livros PASTA INSTANCIA ANTERIOR` transfere a edição autorizada por SSH. O operador verifica a versão que será substituída e instala a nova no volume. O servidor lê os livros sem permissão de escrita.
+3. `./m ativar-livros PASTA INSTANCIA ANTERIOR` transfere a edição autorizada por SSH. A [opção `--console`](docs/publicacao.md#pelo-console) prepara um arquivo e uma instrução para o painel da Railway. O operador verifica a versão que será substituída e instala a nova no volume. O servidor lê os livros sem permissão de escrita.
 
 ## Desenvolvimento local
 
@@ -50,9 +50,9 @@ Para validar tudo com Git, Bash e Docker, use os clones vizinhos e execute `./m 
 Para rodar o leitor com o acervo local, use Node.js 26 e Git com acesso aos dois repositórios. Em uma instalação nova, clone as duas pastas lado a lado a partir do mesmo diretório.
 
 ```sh
-git clone https://github.com/caranguejo-mg/tucanuvem.git books
+git clone https://github.com/caranguejo-mg/tucanuvem.git tucanuvem
 git clone https://github.com/caranguejo-mg/tucanuvem-library.git margem-library
-cd books
+cd tucanuvem
 npm ci
 test -f .env.local || cp .env.example .env.local
 ```
@@ -67,7 +67,7 @@ Abra [127.0.0.1:3000](http://127.0.0.1:3000). O leitor usa `../margem-library/bo
 
 ### Validar o leitor e o acervo
 
-Em `books`, execute `npm run check`. A suíte verifica os tipos, gera o build, testa a separação entre livros publicados e privados e percorre as edições, os links, as âncoras e os arquivos. Também simula uma publicação interrompida e uma atualização sem reiniciar o servidor. A suíte usa volumes temporários, sem credenciais.
+Em `tucanuvem`, execute `npm run check`. A suíte verifica os tipos, gera o build, testa a separação entre livros publicados e privados e percorre as edições, os links, as âncoras e os arquivos. Também simula uma publicação interrompida e uma atualização sem reiniciar o servidor. A suíte usa volumes temporários, sem credenciais.
 
 Para conferir o build local, execute `npm run build` e depois `npm start`.
 
@@ -81,7 +81,7 @@ Na raiz do leitor, execute `cd ../margem-library`. A pasta `books/` dentro do ac
 
 1. Confira `git status -sb`. Com a árvore limpa, execute `git switch main` e `git pull --ff-only origin main`.
 2. Escolha a operação na tabela. Substitua os campos entre `<` e `>` pelos caminhos e commits reais.
-3. Revise `git diff --cached` e `git diff --cached --check`. Com os clones lado a lado, rode `npm --prefix ../books run check`. Para reproduzir a revisão fixa da automação ou trabalhar sem clone vizinho, veja as [opções de validação do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md#4-validar-mesmo-com-apenas-este-repositório).
+3. Revise `git diff --cached` e `git diff --cached --check`. Com os clones lado a lado, rode `npm --prefix ../tucanuvem run check`. Para reproduzir a revisão fixa da automação ou trabalhar sem clone vizinho, veja as [opções de validação do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md#4-validar-mesmo-com-apenas-este-repositório).
 4. Com autorização de entrega, faça commit e push no acervo. Prepare o pacote e siga a [ativação na Railway](docs/publicacao.md#atualizar-e-reverter). Confira a página afetada.
 
 | Operação | O que fazer no acervo |
@@ -92,7 +92,7 @@ Na raiz do leitor, execute `cd ../margem-library`. A pasta `books/` dentro do ac
 
 ## Configuração de produção
 
-O [contrato do contêiner](docs/publicacao.md) descreve o volume da Railway, a primeira carga, o isolamento e as sondas. O [publicador de livros](docs/entrega-local.md) prepara um pacote local. A ativação por SSH exige autorização. Não coloque credenciais no Git nem no build.
+O [contrato do contêiner](docs/publicacao.md) descreve o volume da Railway, a primeira carga, o isolamento e as sondas. O [publicador de livros](docs/entrega-local.md) prepara um pacote local. A ativação pelo Console ou por SSH exige autorização. Não coloque credenciais no Git nem no build.
 
 ### Quando mudar o formato do acervo
 

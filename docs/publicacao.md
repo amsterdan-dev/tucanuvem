@@ -22,7 +22,7 @@ O ensaio pode conter alterações locais. A entrega usa exclusivamente uma pasta
 
 Adicione um serviço pelo **GitHub Repository** do leitor, branch `main`. Use o Dockerfile da raiz e o comando padrão da imagem. Anexe um [volume](https://docs.railway.com/volumes) chamado `acervo` em `/acervo`. Configure uma única réplica e a variável `RAILWAY_RUN_UID=0` para o inicializador e o operador. Mantenha `PORT` automático. Não configure uma etapa de pré-deploy. O volume só existe na inicialização.
 
-Na primeira carga privada, selecione **Healthcheck Path** `/health/live` para que o serviço vazio fique acessível por SSH. Aplique as alterações. Se houve uma tentativa anterior sem o volume, refaça o deploy com a montagem correta. Prossiga para [instalar os livros](#instalar-os-livros).
+Na primeira carga privada, selecione **Healthcheck Path** `/health/live` para que o serviço vazio fique acessível pelo Console ou por SSH. Aplique as alterações. Se houve uma tentativa anterior sem o volume, refaça o deploy com a montagem correta. Prossiga para [instalar os livros](#instalar-os-livros).
 
 ### Pelo CLI
 
@@ -38,6 +38,24 @@ Com autorização e o plano conferido, execute `railway config apply --file .rai
 
 ### Instalar os livros
 
+Escolha um dos caminhos a seguir. Use `vazio` somente na primeira instalação. Para [atualizar](#atualizar-e-reverter), informe o ID ativo de 64 caracteres. Os dois caminhos exigem o mesmo commit do leitor na Railway e no pacote.
+
+#### Pelo Console
+
+1. No painel, abra o serviço no ambiente correto e clique em **Console**. Confira o projeto, o ambiente, o serviço, a montagem em `/acervo` e o commit. Para uma atualização, confira o catálogo com `cd /app && node operacao/scripts/volume.mjs conferir`.
+2. Na raiz do leitor **no computador**, substitua os nomes e a pasta pelos valores da sua entrega. O comando só prepara a transferência.
+
+```sh
+pacote='entrega.local/volume-IDENTIFICADOR'
+./m ativar-livros --console "$pacote" meu-projeto production tucanuvem vazio
+```
+
+3. No gerenciador de arquivos do Console, abra `/tmp`. Em **Upload**, envie apenas o arquivo `.tar.gz` indicado. Preserve o nome. Aguarde o fim do envio.
+4. Revise e execute no Bash do Console a linha gerada para essa transferência. Ela confere o destino, o SHA-256 e o commit, aciona o mesmo receptor do SSH e verifica a prontidão. A cópia temporária do arquivo é removida após o sucesso.
+5. Compare o ID ativo com o resultado local de `cat "$pacote/acervo/VERSAO"`. Se a conexão cair, confira o ID antes de repetir a operação. Nunca escreva diretamente em `active`.
+
+#### Por SSH
+
 Cadastre sua chave pública no [SSH da Railway](https://docs.railway.com/cli/ssh). No serviço, use **Copy Service Instance ID** na paleta de comandos. Esse ID identifica a instância do ambiente escolhido. Use uma chave carregada no agente SSH ou configurada para o host. Confirme a identidade de `ssh.railway.com` por um canal confiável na primeira conexão. O envio exige um host já reconhecido.
 
 ```sh
@@ -48,7 +66,9 @@ ssh -T "$instancia@ssh.railway.com" 'id -u && test -d /acervo'
 ssh -T "$instancia@ssh.railway.com" 'cd /app && node operacao/scripts/volume.mjs conferir && node scripts/health.mjs'
 ```
 
-Confira que o operador tem UID 0 antes de enviar. O receptor exige a [revisão GitHub](https://docs.railway.com/variables/reference) da imagem igual à do pacote. Compare `ativa` com `cat "$pacote/acervo/VERSAO"`. O último comando precisa sair com sucesso.
+#### Depois da instalação
+
+O operador precisa de UID 0. O receptor exige a [revisão GitHub](https://docs.railway.com/variables/reference) da imagem igual à do pacote. Compare `ativa` com `cat "$pacote/acervo/VERSAO"`. O último comando precisa sair com sucesso.
 
 **Passe o healthcheck para `/health/ready`**, com timeout de 300 segundos. No painel aplique essa mudança ou use `railway config plan` e, após revisão, `railway config apply` com [railway.ts](../.railway/railway.ts). Verifique a sonda e o catálogo após o reinício. Só então gere o domínio da Railway, teste HTTPS, estante, capítulo, busca, capa e anexo. A mudança do domínio ativo é uma operação separada.
 
@@ -68,7 +88,14 @@ anterior='entrega.local/volume-ANTERIOR'
 ./m publicar-livros --base "$anterior"
 ```
 
-Anote a nova pasta e confirme que o catálogo em uso continua igual. Se não tiver a base local, use `./m publicar-livros` para uma validação completa e informe o ID conferido no servidor no último argumento da ativação.
+Anote a nova pasta e confirme que o catálogo em uso continua igual. Para o [Console](#pelo-console), prepare a transferência abaixo e repita o envio e a conferência.
+
+```sh
+novo='entrega.local/volume-NOVO'
+./m ativar-livros --console "$novo" meu-projeto production tucanuvem "$(cat "$anterior/acervo/VERSAO")"
+```
+
+Para SSH, use os comandos seguintes. Se não tiver a base local, use `./m publicar-livros` para uma validação completa e informe o ID conferido no servidor no último argumento da ativação.
 
 ```sh
 novo='entrega.local/volume-NOVO'
