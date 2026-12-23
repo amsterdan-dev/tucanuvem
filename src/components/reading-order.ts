@@ -4,32 +4,36 @@ import type { BookSummary } from '../library/model.ts'
 // with node scripts/reading-order.mjs whenever the public catalog changes.
 export const readingStages = [
   {
-    topic: 'Fundamentos de C#, redes e dados',
-    projects: ['Circula', 'Sonda', 'Radar', 'Escala'],
+    topic: 'Fundamentos',
+    projects: ['Circula', 'Sonda', 'Pauta', 'Almoxarifado'],
   },
   {
-    topic: 'Construção, testes e segurança de APIs',
-    projects: ['Pauta', 'Almoxarifado', 'Tarifa', 'Expedição', 'Arquivo', 'Cofre'],
+    topic: 'Testes e organização do código',
+    projects: ['Expedição', 'Tarifa', 'Cotador', 'Reembolsos'],
   },
   {
-    topic: 'Modelagem e organização do código',
-    projects: ['Cotador', 'Oficina', 'Reembolsos', 'Balcão'],
+    topic: 'Concorrência e segurança',
+    projects: ['Radar', 'Escala', 'Arquivo', 'Cofre', 'Balcão'],
   },
   {
-    topic: 'Processamento assíncrono, eventos e arquitetura',
-    projects: ['Esteira', 'Avisos', 'Doca', 'Ingressos', 'Encontros'],
+    topic: 'Domínio e operação',
+    projects: ['Oficina', 'Esteira', 'Avisos', 'Vitrine', 'Virada'],
   },
   {
-    topic: 'Contratos de APIs e aplicações com vários clientes',
-    projects: ['Conector', 'Galeria', 'Central', 'Condomínio'],
+    topic: 'Eventos e consistência',
+    projects: ['Ingressos', 'Razão', 'Encontros'],
   },
   {
-    topic: 'Operação e infraestrutura',
-    projects: ['Vitrine', 'Virada', 'Pátio', 'Travessa'],
+    topic: 'APIs e dados especializados',
+    projects: ['Conector', 'Galeria', 'Placar', 'Central', 'Acervo', 'Condomínio'],
   },
   {
-    topic: 'Sistemas distribuídos, consistência e evolução',
-    projects: ['Viagem', 'Placar', 'Acervo', 'Frota', 'Rastro', 'Razão', 'Legado'],
+    topic: 'Evolução e infraestrutura',
+    projects: ['Legado', 'Viagem', 'Pátio', 'Travessa', 'Frota'],
+  },
+  {
+    topic: 'Arquitetura e sistemas intensivos em dados',
+    projects: ['Doca', 'Rastro'],
   },
 ] as const
 

@@ -18,7 +18,7 @@ export async function readingGuide() {
     '',
     'A [biblioteca](https://tucanuvem.up.railway.app/) abre nesta sequência. Comece pelo primeiro livro se estiver aprendendo C#. Se já domina um assunto, vá direto à etapa que quer praticar. Cada projeto funciona por conta própria.',
     '',
-    'A sequência parte de uma requisição HTTP, passa pelo código que a processa e chega às transações no banco. Depois de construir e testar APIs, você vai organizar o código, integrar serviços e operar sistemas que precisam continuar funcionando durante falhas.',
+    'Você começa com C#, acompanha uma requisição HTTP e constrói uma API com banco de dados. Depois, aprende a testar e organizar o código, proteger operações concorrentes e integrar serviços. Na última etapa, pode usar a saída do capítulo 35 de Doca no capítulo 40 de Rastro para acompanhar uma carga.',
     '',
     '**Manutenção obrigatória.** Ao incluir um livro, coloque o projeto na [lista do leitor](../src/components/reading-order.ts) conforme os conhecimentos que ele exige. Depois rode `node scripts/reading-order.mjs` e `npm run check` na raiz do leitor. O comando gera este guia a partir das fichas públicas. Veja [como atualizar a sequência](livros.md#ordem-de-leitura).',
   ]
