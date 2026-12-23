@@ -200,11 +200,15 @@ main() {
     git init -q "$acervo"
     git -C "$acervo" fetch -q --no-tags "$library" "$library_sha"
     git -C "$acervo" checkout -q --detach "$library_sha"
+    # check_heads fixa as duas mains antes dos testes e as reconfere ao final.
+    # Acervos antigos também exigem compatibilidade com o SHA declarado.
     pinned=$(sed -n 's/^  READER_REVISION: //p' "$acervo/.github/workflows/acervo.yml")
-    [[ $pinned =~ ^[a-f0-9]{40}$ ]] || fail 'READER_REVISION inválida no acervo.'
-    git diff --quiet "$pinned" "$reader_sha" -- \
-      package.json package-lock.json src/library scripts/{publish,publication-cache,volume}.mjs ||
-      fail 'O publicador diverge da revisão fixa. Confira READER_REVISION no acervo.'
+    if [[ -n $pinned || ! -f $acervo/.github/revisao-leitor.mjs ]]; then
+      [[ $pinned =~ ^[a-f0-9]{40}$ ]] || fail 'READER_REVISION inválida no acervo.'
+      git diff --quiet "$pinned" "$reader_sha" -- \
+        package.json package-lock.json src/library scripts/{publish,publication-cache,volume}.mjs ||
+        fail 'O publicador diverge da revisão fixa do acervo antigo.'
+    fi
     echo "Leitor $reader_sha · acervo $library_sha"
   else
     echo 'Prévia local. Sem credenciais, push ou publicação.'

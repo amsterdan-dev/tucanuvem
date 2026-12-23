@@ -83,7 +83,7 @@ Na raiz do leitor, execute `cd ../margem-library`. A pasta `books/` dentro do ac
 
 1. Confira `git status -sb`. Com a árvore limpa, execute `git switch main` e `git pull --ff-only origin main`.
 2. Escolha a operação na tabela. Substitua os campos entre `<` e `>` pelos caminhos e commits reais.
-3. Revise `git diff --cached` e `git diff --cached --check`. Com os clones lado a lado, rode `npm --prefix ../tucanuvem run check`. Para reproduzir a revisão fixa da automação ou trabalhar sem clone vizinho, veja as [opções de validação do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md#4-validar-mesmo-com-apenas-este-repositório).
+3. Revise `git diff --cached` e `git diff --cached --check`. Com os clones lado a lado, rode `npm --prefix ../tucanuvem run check`. Para reproduzir a revisão registrada pela automação ou trabalhar sem clone vizinho, veja as [opções de validação do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md#4-validar-mesmo-com-apenas-este-repositório).
 4. Com autorização de entrega, faça commit e push no acervo. Acompanhe a [entrega automática](docs/operacao.md#quando-publica). Confira a página afetada.
 
 | Operação | O que fazer no acervo |
@@ -98,4 +98,4 @@ O [contrato do contêiner](docs/publicacao.md) descreve o volume da Railway, a p
 
 ### Quando mudar o formato do acervo
 
-As [categorias e os idiomas](src/library/model.ts), o [catálogo](src/library/catalog.server.ts), o [leitor de volumes](src/library/volume.server.ts) e a [seleção da fonte de leitura](src/library/source.server.ts) ficam neste repositório. Para mudar o validador, o formato ou o publicador, valide aqui e disponibilize a revisão no GitHub. Se o formato mudar, publique primeiro um leitor compatível com o catálogo ativo e o novo. Depois atualize `READER_REVISION` no workflow do acervo para o SHA completo validado. Uma correção de texto não exige mudar essa revisão.
+As [categorias e os idiomas](src/library/model.ts), o [catálogo](src/library/catalog.server.ts), o [leitor de volumes](src/library/volume.server.ts) e a [seleção da fonte de leitura](src/library/source.server.ts) ficam neste repositório. Para mudar o validador, o formato ou o publicador, valide aqui e disponibilize a revisão no GitHub. Se o formato mudar, publique primeiro um leitor compatível com o catálogo ativo e o novo. A entrega do acervo fixa o SHA da main do leitor automaticamente e exige que ele já esteja implantado na Railway.

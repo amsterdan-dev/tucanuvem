@@ -24,7 +24,7 @@ git pull --ff-only origin main
 pwd
 ```
 
-A última linha deve terminar em `/margem-library`. Se mudou o `package-lock.json` do leitor ou se acabou de clonar, execute `npm --prefix ../tucanuvem ci`. A automação usa uma [revisão fixa do leitor](operacao.md#quando-publica) que pode diferir da sua cópia. Abra o [guia do próprio acervo](https://github.com/caranguejo-mg/tucanuvem-library#readme) para consultar as convenções junto dos arquivos.
+A última linha deve terminar em `/margem-library`. Se mudou o `package-lock.json` do leitor ou se acabou de clonar, execute `npm --prefix ../tucanuvem ci`. A automação usa a [revisão da main confirmada na Railway](operacao.md#quando-publica) que pode diferir da sua cópia. Abra o [guia do próprio acervo](https://github.com/caranguejo-mg/tucanuvem-library#readme) para consultar as convenções junto dos arquivos.
 
 ## 1. Adicionar um livro
 

@@ -31,7 +31,8 @@ test('o envio de livros revalida a main e para antes de enviar uma revisão supe
   const revision = commit(site)
   mkdirSync(join(library, 'books/csharp/rastro/project'), {recursive:true})
   mkdirSync(join(library, '.github/workflows'), {recursive:true})
-  writeFileSync(join(library, '.github/workflows/acervo.yml'), '  READER_REVISION: ' + revision)
+  writeFileSync(join(library, '.github/workflows/acervo.yml'), 'name: Validar acervo\n')
+  writeFileSync(join(library, '.github/revisao-leitor.mjs'), '// resolução na CI\n')
   writeFileSync(join(library, '.github/selecionar-livros.sh'), 'printf \'shop=false\\nmeetings=false\\nlivros=["rastro"]\\n\'')
   writeFileSync(join(library, '.github/validar-livro.sh'), 'echo "teste $1" >> "$LOG"')
   writeFileSync(join(library, 'books/csharp/rastro/project/teste'), 'projeto')
@@ -86,6 +87,7 @@ echo ativado >> "$LOG"
   assert.equal(result.status, 0, result.stderr)
   assert.equal(readFileSync(log, 'utf8'), 'validar\nteste rastro\npacote\n')
   const kit = result.stdout.match(/Material local em (.+)/)[1]
+  assert.equal(readFileSync(join(kit, 'LEITOR'), 'utf8').trim(), revision)
   const install = ['ativar-livros', kit, 'instancia', 'vazio']
   assert.equal(run(install).status, 0)
   assert.equal(readFileSync(log, 'utf8'), 'catalogs/\nobjects/\nativado\n')

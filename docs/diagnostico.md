@@ -34,7 +34,7 @@ Comece pela pergunta que descreve o problema. Guarde o horário, o caminho do ar
 | Livro duplicado ou capítulos com identificadores repetidos | Acentos, maiúsculas e pontuação podem virar o mesmo identificador. Verifique os três campos de identidade e os nomes dos capítulos. Corrija colisões e links em conjunto. |
 | `destino interno ausente` ou `seção ausente` | Abra a página indicada. Confira nome e capitalização, codificação dos espaços e fragmento após `#`. Veja se a figura, o anexo ou o destino foi incluído no commit. |
 | `Arquivo inválido` ou `Link simbólico` | Revise formatos, nomes, subpastas e arquivos ocultos. Consulte [recursos permitidos](livros.md#capa-figura-anexo-e-projeto-de-estudo). |
-| Testes locais passam e Actions falha | Procure arquivos não selecionados, diferenças de maiúsculas e a revisão `READER_REVISION`. A CI do acervo usa a revisão fixada do leitor. |
+| Testes locais passam e Actions falha | Procure arquivos não selecionados, diferenças de maiúsculas e o SHA registrado no início da execução. Se a Railway ainda estiver implantando a main do leitor, aguarde e repita a entrega. |
 | Checkout falha | Confirme sua permissão no acervo. O workflow público do leitor deve baixar apenas o próprio site. |
 | Acesso SSH negado | Confira a chave registrada, a identidade do host e o ID de instância do serviço e do ambiente corretos. |
 | O leitor implantado diverge do pacote | Confira se o serviço veio do GitHub e se a revisão publicada corresponde à do pacote. |

@@ -161,12 +161,12 @@ Para acrescentar livro a uma categoria já conhecida, basta o acervo. Para criar
 
 ## Compatibilidade
 
-O servidor do site usa a versão publicada de `tucanuvem`. A automação do acervo usa o commit completo indicado em `READER_REVISION`. Um push no leitor não altera essa referência.
+O servidor do site usa a versão publicada de `tucanuvem`. A entrega fixa o commit da main oficial do leitor a cada execução e exige que a Railway esteja servindo essa versão.
 
-1. Descubra a revisão em uso em [acervo.yml](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/.github/workflows/acervo.yml). Identifique se o ajuste afeta o indexador, o formato, os testes ou o publicador usados pelo acervo. Mudanças isoladas de estilo e correções de texto dispensam trocar a revisão.
+1. Na raiz do acervo, consulte o SHA com `node .github/revisao-leitor.mjs`. Identifique se o ajuste afeta o indexador, o formato, os testes ou o publicador usados pelo acervo. Mudanças isoladas de estilo e correções de texto dispensam trocar a revisão.
 2. Em `tucanuvem`, implemente e teste um leitor que continue abrindo o catálogo ativo e aceite o novo. Se mudar a versão do esquema, trate as duas versões explicitamente em `loadEdition`. Verifique também se o publicador consegue ler a versão anterior. Preserve as URLs existentes ou planeje redirecionamentos.
 3. Publique primeiro o leitor compatível, confirme o SHA no domínio e abra um livro antigo. Obtenha o SHA de 40 caracteres com `git rev-parse HEAD` no commit validado. Use esse SHA apenas após confirmar que está disponível no GitHub.
-4. Em `margem-library`, atualize `READER_REVISION` no workflow, valide com esse leitor e, após o push autorizado, execute `../tucanuvem/m publicar-livros`. Só então publique o conteúdo que depende dela. Em mudanças de formato, teste também a recuperação do catálogo anterior.
+4. Em `margem-library`, valide com o leitor já implantado. Publique o conteúdo autorizado na main e acompanhe [a entrega](operacao.md#quando-publica). Em mudanças de formato, teste também a recuperação do catálogo anterior.
 5. Se surgir incompatibilidade, mantenha um leitor capaz de abrir a versão ativa, interrompa os envios dependentes e consulte [recuperação](diagnostico.md#recuperar-o-leitor-ou-o-acervo).
 
 ## Entregar uma mudança no site

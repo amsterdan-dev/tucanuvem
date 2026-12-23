@@ -20,12 +20,12 @@ do
   git -C "$pasta" diff --stat
   git -C "$pasta" diff --cached --stat
 done
-fixada=$(awk '$1 == "READER_REVISION:" {print $2}' ../margem-library/.github/workflows/acervo.yml)
+fixada=$(node ../margem-library/.github/revisao-leitor.mjs)
 git show -s --format='%H %s' "$fixada"
 git diff --stat "$fixada" HEAD -- src/library scripts/publish.mjs scripts/publication-cache.mjs tests package.json package-lock.json
 ```
 
-Se faltar o commit, confira o repositório, faça `git fetch origin main` e verifique novamente. Um SHA válido do leitor tem 40 dígitos hexadecimais. Se o diff afetar a tarefa, reproduza também com a revisão fixada. Uma edição de livro não requer atualizar o SHA. Para uma mudança de contrato siga [a sequência entre os dois repositórios](desenvolvimento.md#compatibilidade).
+A consulta à main exige acesso ao GitHub. Para repetir uma execução antiga, use o SHA que ela registrou. Se faltar o commit, confira o repositório, faça `git fetch origin main` e verifique novamente. Um SHA válido do leitor tem 40 dígitos hexadecimais. Se o diff afetar a tarefa, reproduza também com a revisão da main no início da execuçãoda. Uma edição de livro não requer atualizar o SHA. Para uma mudança de contrato siga [a sequência entre os dois repositórios](desenvolvimento.md#compatibilidade).
 
 ## Testes por área
 
@@ -42,13 +42,13 @@ Na raiz de `tucanuvem`, use `npm ci` quando necessário, depois `npm run check`.
 
 Os [testes de acesso](../tests/auth.test.mjs) criam um acervo temporário com livros públicos, rascunhos e fichas sem autorização. [server.mjs](../tests/support/server.mjs) isola o ambiente do build local. A suíte de catálogo percorre o acervo real.
 
-Para repetir a validação do acervo com **a revisão fixa** sem trocar a branch do usuário, volte à raiz de `tucanuvem`, confira que o commit é confiável e use um diretório temporário privado. O acervo lido ainda é o do disco. Mudanças locais também entram na validação.
+Para repetir a validação do acervo com **a revisão da main no início da execução** sem trocar a branch do usuário, volte à raiz de `tucanuvem`, confira que o commit é confiável e use um diretório temporário privado. O acervo lido ainda é o do disco. Mudanças locais também entram na validação.
 
 ```sh
 (
   set -eo pipefail
   umask 077
-  fixada=$(awk '$1 == "READER_REVISION:" {print $2}' ../margem-library/.github/workflows/acervo.yml)
+  fixada=$(node ../margem-library/.github/revisao-leitor.mjs)
   printf '%s\n' "$fixada" | grep -Eq '^[0-9a-f]{40}$'
   git cat-file -e "$fixada^{commit}"
   export BIBLIOTECA_DIR="$(cd ../margem-library/books && pwd)"

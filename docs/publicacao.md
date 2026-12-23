@@ -14,7 +14,7 @@ O ensaio pode conter alterações locais. A entrega usa exclusivamente uma pasta
 
 ## Primeira instalação
 
-1. Com autorização, disponibilize no GitHub a revisão testada do leitor. No clone do acervo, adote o SHA completo em `READER_REVISION` de `.github/workflows/acervo.yml`. Valide e envie essa mudança com autorização. Confira as duas branches `main` limpas e sincronizadas. Na raiz do leitor, rode `./m publicar-livros` e guarde a pasta indicada e o ID do catálogo.
+1. Com autorização, disponibilize no GitHub a revisão testada do leitor. O [fluxo automático](operacao.md#quando-publica) descobre o SHA do leitor a cada entrega após a primeira instalação. Confira as duas branches `main` limpas e sincronizadas. Na raiz do leitor, rode `./m publicar-livros` e guarde a pasta indicada e o ID do catálogo.
 2. Em **New Project**, crie um **Empty Project** dedicado. Deixe o serviço sem domínio público até a conferência. Autorize na Railway o acesso ao repositório público `caranguejo-mg/tucanuvem`. O clone privado permanece fora da plataforma.
 3. Configure pelo painel ou pelo [CLI da Railway](https://docs.railway.com/cli/config). O arquivo TypeScript é avaliado pelo CLI. Conectar o GitHub sozinho não cria o volume.
 
