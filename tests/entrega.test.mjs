@@ -21,6 +21,9 @@ test('a Railway usa o leitor público, um único volume e a sonda do catálogo',
   const [reader, volume] = resources
   assert.equal(reader.source.repo, 'caranguejo-mg/tucanuvem')
   assert.equal(reader.build.dockerfilePath, 'Dockerfile')
+  const dockerfile = readFileSync(reader.build.dockerfilePath, 'utf8')
+  assert.doesNotMatch(dockerfile, /^\s*RUN\s+(?:--\S+\s+)*--network\b/im,
+    'A Railway rejeita a opção --network nas instruções RUN')
   assert.equal(reader.deploy.healthcheckPath, '/health/ready')
   const initial = await instalar({})
   assert.equal(initial.resources[0].deploy.healthcheckPath, '/health/live')
