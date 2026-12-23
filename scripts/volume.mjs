@@ -72,10 +72,11 @@ export async function activate(root, input, id, expected) {
 }
 
 if (import.meta.main) {
-  const [action, id, expected] = process.argv.slice(2)
+  const [action, id, expected, input = '/entrada'] = process.argv.slice(2)
   const root = '/acervo'
   if (action === 'ativar') {
-    console.log(await activate(root, '/entrada', id, expected))
+    process.umask(0o022)
+    console.log(await activate(root, input, id, expected))
   } else if (action === 'conferir') {
     const active = await activeId(root)
     const { catalog, objects } = await loadEdition(disk(root), active)

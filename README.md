@@ -4,7 +4,7 @@ A Tucanuvem é uma biblioteca pública feita com TanStack Start, SolidJS e TypeS
 
 Veja [como manter a identidade, os créditos e as páginas públicas](docs/direitos.md).
 
-**Publicação explícita.** Revise autoria, licenças e cada arquivo antes de definir `"access": "public"` na ficha. Os rascunhos devem permanecer locais com `"access": "draft"`. O leitor recusa catálogos antigos sem autorização. Mantenha privados o histórico do acervo e o R2.
+**Publicação explícita.** Revise autoria, licenças e cada arquivo antes de definir `"access": "public"` na ficha. Os rascunhos devem permanecer locais com `"access": "draft"`. O leitor recusa catálogos antigos sem autorização. Mantenha privados o histórico do acervo e os pacotes de entrega.
 
 **Para editar um livro, trabalhe em `tucanuvem-library`.** O GitHub guarda as revisões. No leitor, execute `./m validar` com Docker. Confira [como ensaiar e publicar pelo computador](docs/entrega-local.md). Push e pull request não solicitam publicação nos workflows atuais.
 
@@ -13,28 +13,23 @@ Veja [como manter a identidade, os créditos e as páginas públicas](docs/direi
 | Para quem vai trabalhar por conta própria | Para quem vai usar um agente |
 | --- | --- |
 | [Primeiro acesso e exercício local](docs/primeiros-passos.md) · [Adicionar, atualizar e restaurar livros](docs/livros.md) | [Instruções iniciais](AGENTS.md) · [Procedimentos de teste e entrega](docs/agentes.md) |
-| [Entender e alterar o leitor](docs/desenvolvimento.md) · [Acessos ao R2 e GitHub](docs/operacao.md) · [Resolver problemas](docs/diagnostico.md) | Para trabalhar só com os livros, abra o [AGENTS.md do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md). Ele inclui a validação sem clone do site. |
+| [Entender e alterar o leitor](docs/desenvolvimento.md) · [Acessos à Railway e ao GitHub](docs/operacao.md) · [Resolver problemas](docs/diagnostico.md) | Para trabalhar só com os livros, abra o [AGENTS.md do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md). Ele inclui a validação sem clone do site. |
 
 [Trabalhar nos livros](#como-trabalhar-nos-livros) · [Desenvolvimento local](#desenvolvimento-local) · [Configuração de produção](#configura%C3%A7%C3%A3o-de-produ%C3%A7%C3%A3o)
 
 ## Arquitetura em produção
 
-A versão para a VPS tem dois caminhos independentes. O [leitor em Docker](docs/publicacao.md) serve a edição local em HTTP na porta interna 3000. O publicador usa o R2 privado para guardar cópias recuperáveis. O navegador só acessa a Tucanuvem.
+A [instalação na Railway](docs/publicacao.md) usa o [Dockerfile](Dockerfile) e um volume persistente em `/acervo`. A configuração de [produção](.railway/railway.ts) é aplicada pelo CLI. Consulte o guia para a primeira carga privada antes de configurar o domínio.
 
-1. No computador do responsável, `./m preparar-site` valida o leitor e gera um pacote de ensaio em `entrega.local/`. A imagem não contém livros ou credenciais.
-2. Com autorização, `./m publicar-livros` testa os projetos afetados e guarda a edição pública em `backups/v1/`. O publicador relê o material, confere os hashes e entrega uma cópia local da versão salva. A hospedagem anterior mantém seus objetos separados na raiz do bucket.
-3. Na VPS, o operador recebe a cópia verificada. Confere a versão anterior e a nova antes de trocar o apontador local de forma atômica. Essa etapa é independente da atualização do backup.
-4. O servidor lê o volume em modo somente leitura. Cada consulta observa a versão ativa e usa um conjunto íntegro de arquivos. Somente edições com `"access": "public"` entram na estante, nos recursos e na busca. As respostas usam `no-store`.
-
-A pasta `project/` de cada livro fica no Git privado. Para oferecer um exemplo aos leitores, o autor prepara um anexo em `arquivos/` na pasta do idioma.
-
-A imagem contém somente o leitor compilado e seu ambiente de execução. Mantenha o acervo e o bucket privados. Deixe `r2.dev` desativado.
+1. `./m preparar-site` valida o leitor com o acervo e testa a imagem localmente. A imagem contém apenas o programa.
+2. `./m publicar-livros` prepara um pacote local das edições públicas e confere o catálogo, os hashes e a busca. Os originais e `project/` continuam no Git privado.
+3. `./m ativar-livros PASTA INSTANCIA ANTERIOR` transfere a edição autorizada por SSH. O operador verifica a versão que será substituída e instala a nova no volume. O servidor lê os livros sem permissão de escrita.
 
 ## Desenvolvimento local
 
 ### Só com o repositório público
 
-O leitor pode ser testado sem acesso ao acervo, ao R2 ou a qualquer conta. Na raiz de uma cópia limpa, rode com Docker e Git em um terminal Bash ou Zsh.
+O leitor pode ser testado sem acesso ao acervo ou a qualquer conta. Na raiz de uma cópia limpa, rode com Docker e Git em um terminal Bash ou Zsh.
 
 ```sh
 git archive HEAD | docker run --rm -i -w /tmp/site node:26-bookworm-slim sh -ec '
@@ -62,7 +57,7 @@ npm ci
 test -f .env.local || cp .env.example .env.local
 ```
 
-Não é necessário configurar login. Deixe as variáveis `R2_*` sem definir para usar os livros locais.
+Não é necessário configurar login. Use o acervo local sem variáveis de produção.
 
 ```sh
 npm run dev
@@ -72,13 +67,13 @@ Abra [127.0.0.1:3000](http://127.0.0.1:3000). O leitor usa `../margem-library/bo
 
 ### Validar o leitor e o acervo
 
-Em `books`, execute `npm run check`. A suíte verifica os tipos, gera o build, testa a separação entre livros publicados e privados e percorre as edições, os links, as âncoras e os arquivos. Também simula uma publicação interrompida e uma atualização sem reiniciar o servidor. A validação local usa credenciais temporárias de teste e dispensa acesso ao R2 de produção.
+Em `books`, execute `npm run check`. A suíte verifica os tipos, gera o build, testa a separação entre livros publicados e privados e percorre as edições, os links, as âncoras e os arquivos. Também simula uma publicação interrompida e uma atualização sem reiniciar o servidor. A suíte usa volumes temporários, sem credenciais.
 
 Para conferir o build local, execute `npm run build` e depois `npm start`.
 
 ### Validação manual
 
-A compilação da imagem, os testes com os livros e a publicação ficam no computador do responsável. O GitHub Actions do leitor só verifica o código.
+A Railway compila o leitor do GitHub. A preparação dos livros acontece no computador do responsável. O GitHub Actions do leitor só verifica o código.
 
 ## Como trabalhar nos livros
 
@@ -87,7 +82,7 @@ Na raiz do leitor, execute `cd ../margem-library`. A pasta `books/` dentro do ac
 1. Confira `git status -sb`. Com a árvore limpa, execute `git switch main` e `git pull --ff-only origin main`.
 2. Escolha a operação na tabela. Substitua os campos entre `<` e `>` pelos caminhos e commits reais.
 3. Revise `git diff --cached` e `git diff --cached --check`. Com os clones lado a lado, rode `npm --prefix ../books run check`. Para reproduzir a revisão fixa da automação ou trabalhar sem clone vizinho, veja as [opções de validação do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/AGENTS.md#4-validar-mesmo-com-apenas-este-repositório).
-4. Com autorização de entrega, faça o commit e o push no acervo. Execute `../books/m publicar-livros`, confira o catálogo confirmado e [interprete o resultado](https://github.com/caranguejo-mg/tucanuvem-library#interpretar-o-resultado). Depois da [ativação na VPS](docs/publicacao.md#atualizar-e-reverter), confira a página afetada.
+4. Com autorização de entrega, faça commit e push no acervo. Prepare o pacote e siga a [ativação na Railway](docs/publicacao.md#atualizar-e-reverter). Confira a página afetada.
 
 | Operação | O que fazer no acervo |
 | --- | --- |
@@ -97,8 +92,8 @@ Na raiz do leitor, execute `cd ../margem-library`. A pasta `books/` dentro do ac
 
 ## Configuração de produção
 
-O [contrato do contêiner](docs/publicacao.md) descreve o volume local, o isolamento e as sondas. O [publicador de livros](docs/entrega-local.md) usa uma credencial fora do servidor e só roda com autorização de publicação. Não coloque credenciais no Git nem no build.
+O [contrato do contêiner](docs/publicacao.md) descreve o volume da Railway, a primeira carga, o isolamento e as sondas. O [publicador de livros](docs/entrega-local.md) prepara um pacote local. A ativação por SSH exige autorização. Não coloque credenciais no Git nem no build.
 
 ### Quando mudar o formato do acervo
 
-As [categorias e os idiomas](src/library/model.ts), o [catálogo](src/library/catalog.server.ts), o [cliente R2](src/library/r2.server.ts) e a [seleção da fonte de leitura](src/library/source.server.ts) ficam neste repositório. Para mudar o validador, o formato ou o publicador, valide aqui e disponibilize a revisão no GitHub. Se o formato mudar, publique primeiro um leitor compatível com o catálogo ativo e o novo. Depois atualize `READER_REVISION` no workflow do acervo para o SHA completo validado. Uma correção de texto não exige mudar essa revisão.
+As [categorias e os idiomas](src/library/model.ts), o [catálogo](src/library/catalog.server.ts), o [leitor de volumes](src/library/volume.server.ts) e a [seleção da fonte de leitura](src/library/source.server.ts) ficam neste repositório. Para mudar o validador, o formato ou o publicador, valide aqui e disponibilize a revisão no GitHub. Se o formato mudar, publique primeiro um leitor compatível com o catálogo ativo e o novo. Depois atualize `READER_REVISION` no workflow do acervo para o SHA completo validado. Uma correção de texto não exige mudar essa revisão.

@@ -7,12 +7,11 @@ usage() {
 Na raiz do leitor, com Git e Docker Compose
   ./m validar [--livro pasta | --todos | --consultar]
   ./m preparar-site                 # imagem local e ensaio do leitor
-  ./m publicar-livros [--simular]   # backup e cópia verificada, sem ativar a VPS
-  ./m restaurar-livros ID           # cópia local de um backup, sem escrita no R2
+  ./m publicar-livros [--simular | --base PASTA]  # prepara um pacote local
+  ./m ativar-livros PASTA INSTANCIA ANTERIOR       # envia por SSH para a Railway
 
-Validar, preparar e simular usam os arquivos locais sem credenciais de publicação.
-Publicar ou restaurar exige a main limpa e sincronizada nos dois clones. Não faz push.
-Consulte docs/entrega-local.md antes da primeira publicação.
+Apenas ativar-livros escreve no volume remoto. ANTERIOR é o ID do catálogo
+ativo ou vazio na primeira instalação. Consulte docs/publicacao.md.
 HELP
 }
 fail() { echo "$*" >&2; exit 1; }
@@ -68,18 +67,41 @@ reader_run() {
   ' bash "$@"
 }
 offline() { reader_run --network none "${books[@]}" -- "$@"; }
-live() {
-  $real || fail 'Operação indisponível em ensaio.'
-  local -a mounts=()
-  if [[ $1 != base-livros ]]; then mounts=("${books[@]}" -e GIT_OPTIONAL_LOCKS=0 -v "$stage/acervo:/saida"); fi
-  reader_run -i "${mounts[@]}" -- node scripts/entrega.mjs "$@" < "$config"
+# Apenas pacotes de entrega gerados por este leitor. Recuse arquivos extras,
+# links e alterações antes de encaminhar qualquer dado ao operador remoto.
+check_package() (
+  cd "$1"
+  [[ $PWD == "$reader"/entrega.local/volume-* && -f LEITOR && -f ORIGEM && -f acervo/VERSAO ]] ||
+    fail 'Use um pacote local de entrega.'
+  [[ -z $(find . ! -type f ! -type d -print -quit) ]] || fail 'Arquivo irregular no pacote.'
+  [[ $(cat LEITOR) =~ ^[0-9a-f]{40}$ && $(cat ORIGEM) =~ ^[0-9a-f]{40}$ &&
+     $(cat acervo/VERSAO) =~ ^[0-9a-f]{64}$ ]] || fail 'Identificação inválida.'
+  sums | cmp - SHA256SUMS || fail 'Pacote alterado.'
+)
+sums() {
+  find . -type f ! -path ./SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
+}
+
+activate_railway() {
+  local kit=$1 instance=$2 expected=$3 id
+  [[ $instance =~ ^[a-zA-Z0-9][a-zA-Z0-9-]{0,99}$ &&
+     ( $expected == vazio || $expected =~ ^[a-f0-9]{64}$ ) ]] || fail 'Confira a instância e o catálogo anterior.'
+  check_package "$kit"
+  [[ $(cat "$kit/ORIGEM") == "$library_sha" && $(cat "$kit/LEITOR") == "$reader_sha" ]] ||
+    fail 'As revisões mudaram. Prepare o pacote novamente.'
+  if [[ -f $kit/BASE && $(cat "$kit/BASE") != "$expected" ]]; then fail 'O pacote foi preparado para outra base.'; fi
+  id=$(cat "$kit/acervo/VERSAO")
+  echo "Ativando $id em $instance na Railway…"
+  tar -C "$kit/acervo" -cf - catalogs objects |
+    ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes "$instance@ssh.railway.com" \
+      "sh /app/operacao/scripts/receber.sh $id $expected $reader_sha"
 }
 
 finish_copy() {
   local dest="$reader/entrega.local/$1-${stage##*-}"
   [[ -f $stage/acervo/VERSAO && $(cat "$stage/acervo/VERSAO") =~ ^[0-9a-f]{64}$ ]] ||
     fail 'Material sem identificação do catálogo.'
-  (cd "$stage" && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS &&
+  (cd "$stage" && sums > SHA256SUMS &&
     sha256sum --quiet -c SHA256SUMS)
   mv -T "$stage" "$dest"
   stage=
@@ -93,25 +115,23 @@ finish_copy() {
 main() {
   case ${1:-} in
     ''|ajuda|-h|--help|--ajuda) usage; exit 0 ;;
-    validar|preparar-site|publicar-site|publicar-livros|restaurar-livros) command=$1; shift ;;
+    validar|preparar-site|publicar-livros|ativar-livros) command=$1; shift ;;
     *) usage >&2; exit 2 ;;
   esac
   real=false
   all=false
   consult=false
   book=
+  previous=
   case "$command:$#:${1:-}" in
     validar:0:) ;;
     validar:1:--todos) all=true ;;
     validar:1:--consultar) consult=true ;;
     validar:2:--livro) book=$2; [[ $book =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || fail 'Pasta de livro inválida.' ;;
     publicar-livros:0:) real=true ;;
-    restaurar-livros:1:*)
-      real=true
-      requested=$1
-      [[ $requested =~ ^[a-f0-9]{64}$ ]] || fail 'Informe o SHA-256 completo do catálogo.'
-      ;;
-    preparar-site:0:|publicar-site:1:--simular) command=preparar-site ;;
+    publicar-livros:2:--base) real=true; previous=$(cd "$2" && pwd -P) ;;
+    ativar-livros:3:*) real=true ;;
+    preparar-site:0:) ;;
     publicar-livros:1:--simular) ;;
     *) usage >&2; exit 2 ;;
   esac
@@ -121,15 +141,14 @@ main() {
   [[ -f $library/.github/selecionar-livros.sh && -d $library/books ]] || fail 'Clone do acervo inválido.'
   reader_sha=$(git rev-parse HEAD)
   library_sha=$(git -C "$library" rev-parse HEAD)
-  config=${XDG_CONFIG_HOME:-"$HOME/.config"}/tucanuvem/livros.env
-
-  if [[ $command == restaurar-livros ]]; then config=${config%/*}/restaurar.env; fi
   if $real; then
-    [[ -f $config && ! -L $config && -O $config && $(stat -c %a "$config") == 600 ]] ||
-      fail "Configure $config em arquivo pessoal com permissão 600. Consulte docs/entrega-local.md."
     exec 9<"$reader"
     flock -n 9 || fail 'Já existe uma publicação em andamento neste clone.'
     check_heads
+    if [[ $command == ativar-livros ]]; then
+      activate_railway "$(cd "$1" && pwd -P)" "$2" "$3"
+      exit 0
+    fi
   fi
 
   temp=$(mktemp -d)
@@ -148,7 +167,7 @@ main() {
     pinned=$(sed -n 's/^  READER_REVISION: //p' "$acervo/.github/workflows/acervo.yml")
     [[ $pinned =~ ^[a-f0-9]{40}$ ]] || fail 'READER_REVISION inválida no acervo.'
     git diff --quiet "$pinned" "$reader_sha" -- \
-      package.json package-lock.json src/library scripts/{publish,publication-cache,entrega,volume}.mjs ||
+      package.json package-lock.json src/library scripts/{publish,publication-cache,volume}.mjs ||
       fail 'O publicador diverge da revisão fixa. Confira READER_REVISION no acervo.'
     echo "Leitor $reader_sha · acervo $library_sha"
   else
@@ -168,12 +187,6 @@ main() {
     stage=$(mktemp -d "$reader/entrega.local/.preparando-XXXXXXXX")
     mkdir "$stage/acervo"
   fi
-  if [[ $command == restaurar-livros ]]; then
-    live restaurar "$requested"
-    check_heads
-    finish_copy recuperacao
-    exit 0
-  fi
   echo 'Conferindo seleção, direitos, capítulos, projetos, versões e capas…'
   docker run "${common[@]}" --network none "${books[@]}" -w /acervo "$image" bash -ec '
     bash .github/testar-selecao.sh
@@ -187,7 +200,7 @@ main() {
   offline npm run check
 
   if [[ $command == preparar-site || $command == publicar-livros && $real == false ]]; then
-    reader_run --network none "${books[@]}" -v "$stage/acervo:/saida" -- node scripts/entrega.mjs simular-livros
+    reader_run --network none "${books[@]}" -v "$stage/acervo:/saida" -- node scripts/publish.mjs
     if [[ $command == preparar-site ]]; then
       bash "$site/scripts/preparar-site.sh" "$site" "$stage" "$image"
       finish_copy ensaio
@@ -202,21 +215,15 @@ main() {
     (cd "$acervo" && bash .github/contratos.sh)
   fi
   if $real; then
-    checkpoint=$(live base-livros)
-    [[ $checkpoint =~ ^([a-f0-9]{40})\ ([a-f0-9]{64})$ ]] || fail 'Base do acervo inválida.'
-    base=${BASH_REMATCH[1]}
-    tag=${BASH_REMATCH[2]}
-    if git -C "$acervo" cat-file -e "$base^{commit}" 2>/dev/null; then
-      needed=$(cd "$acervo" && bash .github/precisa-publicar.sh "$base" HEAD)
-      if [[ $needed == false ]]; then
-        echo "Sem mudanças publicáveis desde $base. Conferindo a cópia já armazenada."
-        check_heads
-        live conferir-base "$tag"
-        finish_copy backup
-        exit 0
-      fi
-    else
-      echo 'Sem base Git comum com o R2. Todos os projetos serão testados.'
+    base=0000000000000000000000000000000000000000
+    mounts=()
+    args=("$library_sha")
+    if [[ -n $previous ]]; then
+      check_package "$previous"
+      base=$(cat "$previous/ORIGEM")
+      cp "$previous/acervo/VERSAO" "$stage/BASE"
+      mounts=(-v "$previous/acervo:/base:ro")
+      args+=("$(cat "$stage/BASE")" "$base")
     fi
     selection=$(cd "$acervo" && bash .github/selecionar-livros.sh "$base" HEAD)
     echo "$selection"
@@ -225,9 +232,12 @@ main() {
     git -C "$acervo" archive HEAD | tar -xf - -C "$temp/provas"
     (cd "$temp/provas" && bash "$site/scripts/projetos.sh" --selecao "$selection")
     check_heads
-    echo "Publicando o acervo $library_sha no R2…"
-    live livros "$library_sha" "$tag"
-    finish_copy backup
+    reader_run --network none "${books[@]}" "${mounts[@]}" -e GIT_OPTIONAL_LOCKS=0 \
+      -v "$stage/acervo:/saida" -- node scripts/publish.mjs "${args[@]}"
+    check_heads
+    echo "$library_sha" > "$stage/ORIGEM"
+    echo "$reader_sha" > "$stage/LEITOR"
+    finish_copy volume
   elif $all || [[ -n $book ]]; then
     (cd "$acervo" && bash "$site/scripts/projetos.sh" "${book:-todos}")
   else

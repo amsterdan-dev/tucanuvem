@@ -27,7 +27,7 @@ O [rodapé e a área de contato](../src/components/expediente.tsx) ligam as trê
 - **Navegador.** `margem-theme`, `margem-motion`, `margem-sound`, `margem-search-shortcut` e `margem-shelf` guardam preferências e livros salvos. Confira a [implementação](../src/components/preferences.tsx). Recarregar a página deve manter os salvos na mesma origem. Limpar dados do site remove as escolhas.
 - **Sons da mata.** As [mixagens](../public/sons/) são servidas pelo próprio site. Preserve os autores, links, licenças e a descrição das adaptações nos [créditos](../src/routes/creditos.tsx) ao trocar qualquer gravação.
 - **Busca.** O endereço da estante pode revelar consultas e filtros. A busca de passagens envia a consulta ao servidor. A política `no-referrer` reduz o compartilhamento do endereço em navegações. O histórico do navegador e os registros de quem processa a requisição continuam sendo considerações distintas.
-- **Infraestrutura.** Na VPS o servidor lê os livros no disco local. O computador do responsável usa o Cloudflare R2 para os backups privados. Antes de publicar em outra hospedagem, confira localização, finalidade dos registros, acesso, retenção e exclusão. Atualize a página pública conforme o serviço efetivo.
+- **Infraestrutura.** Na Railway o servidor lê os livros do volume persistente. Os pacotes de recuperação são privados. Antes de publicar em outra hospedagem, confira localização, finalidade dos registros, acesso, retenção e exclusão. Atualize a página pública conforme o serviço efetivo.
 - **Atendimento.** Registrar apenas o necessário para localizar o livro ou a operação. Distinguir correção editorial, dúvida de autoria e exercício de direitos de dados. Responder em canal privado. Rever a necessidade de conservar os registros após resolver o pedido.
 
 O leitor não registra termos de busca nos eventos de saúde. A política de logs do ambiente e dos provedores deve ser confirmada separadamente.
@@ -47,4 +47,4 @@ git diff -- public/licencas.txt
 npm run check
 ```
 
-O [teste de distribuição](../tests/licencas.test.mjs) compara o arquivo gerado ao versionado, verifica a resposta de leitura pública, os links do rodapé e os avisos do cliente. O teste de acesso verifica a marca na estante e nos capítulos. Validar em conjunto com o [inventário do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/docs/direitos/inventario.json). A verificação local não altera o site ativo, o R2 nem o registro de marca.
+O [teste de distribuição](../tests/licencas.test.mjs) compara o arquivo gerado ao versionado, verifica a resposta de leitura pública, os links do rodapé e os avisos do cliente. O teste de acesso verifica a marca na estante e nos capítulos. Validar em conjunto com o [inventário do acervo](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/docs/direitos/inventario.json). A verificação local não altera o site ativo, o volume nem o registro de marca.

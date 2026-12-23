@@ -29,14 +29,14 @@ Se faltar o commit, confira o repositório, faça `git fetch origin main` e veri
 
 ## Testes por área
 
-Na raiz de `books`, use `npm ci` quando necessário, depois `npm run check`. Para trabalhar com o acervo local, use um terminal sem `TEST_R2`, `TUCANUVEM_STORAGE` ou variáveis de produção. Confira se `BIBLIOTECA_DIR` aponta à raiz das categorias se configurada. O teste real abre portas efêmeras locais e usa Git. Execute novamente após a última alteração de código.
+Na raiz de `books`, use `npm ci` quando necessário, depois `npm run check`. Para trabalhar com o acervo local, use um terminal sem `TUCANUVEM_STORAGE` ou variáveis de produção. Confira se `BIBLIOTECA_DIR` aponta à raiz das categorias se configurada. O teste real abre portas efêmeras locais e usa Git. Execute novamente após a última alteração de código.
 
 | Alvo | Comando | O que observar |
 | --- | --- | --- |
 | Tipos, incluindo rotas | `npm run typecheck` | `tsc --noEmit` com saída zero. Regenere rotas pelo Vite se mexeu nos arquivos de rota. |
 | Acesso público, funções de leitura e recursos | `npm run test:auth` | Gera build. Verifica leitura anônima, recusa de rascunhos e obras sem autorização, CSRF, figuras e anexos. |
 | Links e catálogo | `npm run build` e `node --test tests/library.test.mjs` | Páginas, âncoras, MIME e recursos. Links externos ficam fora da verificação. |
-| Publicador e cache | `npm run build` e `node --test tests/publish.test.mjs tests/incremental.test.mjs tests/volume.test.mjs` | Armazenamento simulado, Git temporário, ETag, retomada após falha, retirada de rascunhos e comparação com um índice completo. Não comprova uma gravação real. |
+| Publicador e cache | `npm run build` e `node --test tests/publish.test.mjs tests/incremental.test.mjs tests/volume.test.mjs` | Volume descartável, Git temporário, versão anterior, retomada após falha, retirada de rascunhos e comparação com um índice completo. Não comprova uma gravação real. |
 | Imagem do leitor | `./m preparar-site` | Saúde com e sem catálogo, leitura, busca, falha e recuperação, imagem sem originais. |
 | Integração completa | `npm run check` | Tipos, build e todos os `tests/*.test.mjs` em série. Exija código de saída zero e confira os totais. |
 
@@ -53,7 +53,7 @@ Para repetir a validação do acervo com **a revisão fixa** sem trocar a branch
   git cat-file -e "$fixada^{commit}"
   export BIBLIOTECA_DIR="$(cd ../margem-library/books && pwd)"
   test -d "$BIBLIOTECA_DIR"
-  unset TEST_R2 TUCANUVEM_STORAGE R2_ENDPOINT
+  unset TUCANUVEM_STORAGE TUCANUVEM_VOLUME
   copia=$(mktemp -d)
   printf 'Cópia temporária do leitor em %s\n' "$copia"
   git archive "$fixada" | tar -x -C "$copia"
@@ -118,15 +118,15 @@ Estes projetos têm dependências e testes separados. Os comandos vêm do [workf
 )
 ```
 
-Confira os artefatos gerados no Git. `project/` não é distribuído aos leitores. Se a tarefa inclui um pacote, gere e revise o `.tar.gz` separadamente antes de incluí-lo em `arquivos/`. No acervo, siga o [roteiro de validação dos livros](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/docs/validacao.md). Mudanças em capítulos, anexos ou projetos de C# selecionam as provas dos respectivos livros. Com `projects=true` na execução manual, todos os projetos de C# entram na seleção e o R2 pode ser atualizado.
+Confira os artefatos gerados no Git. `project/` não é distribuído aos leitores. Se a tarefa inclui um pacote, gere e revise o `.tar.gz` separadamente antes de incluí-lo em `arquivos/`. No acervo, siga o [roteiro de validação dos livros](https://github.com/caranguejo-mg/tucanuvem-library/blob/main/docs/validacao.md). Mudanças em capítulos, anexos ou projetos de C# selecionam as provas dos respectivos livros. Com `projects=true` na execução manual, todos os projetos de C# entram na seleção sem acesso ao volume.
 
 ## Filtros de publicação
 
 Nos dois repositórios, uma alteração isolada em `.agents/skills/<nome>/SKILL.md` é documentação. Arquivos auxiliares executáveis continuam no cálculo.
 
-**Site.** O comando `./m preparar-site` gera a imagem local e testa a execução. Não há publicação remota do leitor. O identificador da imagem só comprova o artefato testado.
+**Site.** O comando `./m preparar-site` gera a imagem local e testa a execução. Esse comando não publica o leitor. O identificador da imagem só comprova o artefato testado.
 
-**Acervo.** Em `margem-library` use a revisão registrada em `sourceV1` no R2 como base da entrega. Para um ensaio entre commits locais, informe a revisão que representa a última entrega bem-sucedida. `HEAD^` só cobre uma mudança.
+**Acervo.** Em `margem-library` use o SHA em `ORIGEM` do pacote instalado como base da entrega. Para um ensaio entre commits locais, informe a revisão que representa a última entrega bem-sucedida. `HEAD^` só cobre uma mudança.
 
 ```sh
 anterior=SHA_DA_ENTREGA_ANTERIOR
@@ -138,37 +138,14 @@ O filtro compara commits. Arquivos locais ainda sem commit não entram. Sem base
 
 ## Acompanhar uma entrega
 
-Para o leitor, registre o resultado do ensaio e o identificador da imagem. Para os livros, [siga o fluxo autorizado](entrega-local.md) e registre as revisões, os projetos selecionados, o resultado do publicador e a página verificada. Se a entrega usou o workflow manual, inclua o link da execução do SHA exato.
+Para o leitor, registre o resultado do ensaio e o identificador da imagem. Para os livros, [siga o fluxo autorizado](entrega-local.md) e registre as revisões, os projetos selecionados, o resultado do publicador e a página verificada. A validação manual do GitHub não ativa edições.
 
 ## Consultas de produção somente para leitura
 
 Mesmo para consulta, respeite o escopo da tarefa e mantenha credenciais privadas.
 
-### R2
-
-Com Wrangler já autenticado na conta certa e `jq`, execute em `books`. Este exemplo compara o identificador do último backup com o calculado localmente, sem imprimir o catálogo ou qualquer credencial. Ele pressupõe o mesmo conteúdo, a mesma versão do gerador e ambiente compatível com o publicador.
-
-```sh
-(
-  set -eo pipefail
-  remoto=$(wrangler r2 object get margem-library/backups/v1/current.json --remote --pipe | jq -er .id)
-  node --input-type=module - "$remoto" <<'JS'
-import { buildCatalog, digest, localRoot } from './src/library/catalog.server.ts'
-import { searchIndex } from './scripts/publication-cache.mjs'
-const root = localRoot()
-const catalog = await buildCatalog(root)
-catalog.passagesV1 = (await searchIndex(null, root, catalog)).hash
-const local = digest(Buffer.from(JSON.stringify(catalog)))
-const remoto = process.argv[2]
-const projetos = Object.keys(catalog.files).filter(f => f.includes('/project/')).length
-console.log({ local, remoto, livros: catalog.books.length, projetos })
-if (local !== remoto || projetos !== 0) process.exitCode = 1
-JS
-)
-```
-
-Uma diferença pede investigação. Verifique a revisão fixa, a árvore local, o diretório configurado, a existência de publicações posteriores e a última sincronização. Uma coincidência verifica o identificador do catálogo de backup. Confira separadamente a versão na VPS com o [operador](publicacao.md#atualizar-e-reverter). Para comprovar a leitura de um objeto, abra o capítulo ou recurso publicado. Não use a diferença como instrução para sobrescrever o bucket.
+Com autorização de consulta, siga a [conferência por SSH](publicacao.md#instalar-os-livros). Compare a saída de `node operacao/scripts/volume.mjs conferir` na pasta `/app` com o ID em `acervo/VERSAO` do pacote. Uma diferença pede investigação. Confira o ambiente, o commit do leitor, a revisão do acervo e a existência de entregas posteriores.
 
 ## Teste reversível
 
-O ensaio local com `./m preparar-site` cobre a interrupção e a recuperação do armazenamento. Uma prova temporária em produção exige autorização específica para alterar e restaurar o conteúdo, registro da revisão inicial e confirmação posterior no Git e no R2.
+O ensaio local com `./m preparar-site` cobre a interrupção e a recuperação do armazenamento. Uma prova temporária em produção exige autorização específica para alterar e restaurar o conteúdo, registro da revisão inicial e confirmação posterior no Git, no volume e na página pública.

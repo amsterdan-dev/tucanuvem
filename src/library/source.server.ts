@@ -30,7 +30,7 @@ async function fromVolume(root: string, id: string) {
 export async function getSource(): Promise<Source> {
   const mode = process.env.TUCANUVEM_STORAGE
   const root = process.env.TUCANUVEM_VOLUME || '/acervo'
-  if (mode !== 'volume' && (mode || process.env.R2_ENDPOINT)) throw new Error('Modo de leitura não suportado')
+  if (mode && mode !== 'volume') throw new Error('Modo de leitura não suportado')
   // A troca de versão não espera um TTL. Uma falha nunca reabre a versão anterior.
   const id = mode === 'volume' ? await activeId(root) : 'dev'
   if (cached?.id === id) return cached.source

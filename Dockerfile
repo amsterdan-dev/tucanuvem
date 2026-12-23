@@ -11,11 +11,11 @@ RUN --network=none npm run build
 
 FROM ${NODE_IMAGE} AS leitor
 WORKDIR /app
-ENV NODE_ENV=production NITRO_HOST=0.0.0.0 NITRO_PORT=3000
+ENV NODE_ENV=production
 # O usuário node precisa ler a aplicação mesmo se a cópia local usar umask 077.
 COPY --from=build --chmod=u=rwX,go=rX /build/.output/ .output/
 COPY --chmod=u=rwX,go=rX scripts/start.mjs scripts/health.mjs scripts/
-COPY --chmod=u=rwX,go=rX scripts/volume.mjs operacao/scripts/
+COPY --chmod=u=rwX,go=rX scripts/volume.mjs scripts/receber.sh operacao/scripts/
 COPY --chmod=u=rwX,go=rX src/library/volume.server.ts operacao/src/library/
 USER node
 RUN --network=none test -r scripts/start.mjs && test -r scripts/health.mjs && test -r .output/server/index.mjs \

@@ -4,9 +4,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { confirmCatalog, credentials, currentRelease, simulateBooks } from '../scripts/entrega.mjs'
+import instalar from '../.railway/instalar.ts'
+import railway from '../.railway/railway.ts'
+import { disk, loadEdition } from '../src/library/volume.server.ts'
 import { publish } from '../scripts/publish.mjs'
-import { digest } from '../src/library/catalog.server.ts'
 
 function work(t) {
   const dir = mkdtempSync(join(tmpdir(), 'tucanuvem-'))
@@ -14,49 +15,41 @@ function work(t) {
   return dir
 }
 
-test('a publicação só aceita o arquivo de acesso do destino, sem opções extras', () => {
-  const books = 'R2_ENDPOINT=https://' + 'a'.repeat(32) + '.r2.cloudflarestorage.com\nR2_BUCKET=margem-library\nR2_ACCESS_KEY_ID=id\nR2_SECRET_ACCESS_KEY=teste'
-  assert.equal(credentials(books).R2_BUCKET, 'margem-library')
-  for (const bad of ['', books + '\nNODE_OPTIONS=opcao', books + '\nR2_ENDPOINT=duplicado',
-    books.replace('margem-library', 'outro'), books.replace('https://', 'http://')]) {
-    assert.throws(() => credentials(bad))
-  }
+test('a Railway usa o leitor público, um único volume e a sonda do catálogo', async () => {
+  const { resources } = await railway({})
+  assert.deepEqual(resources.map(r => r.type), ['service', 'volume'])
+  const [reader, volume] = resources
+  assert.equal(reader.source.repo, 'caranguejo-mg/tucanuvem')
+  assert.equal(reader.build.dockerfilePath, 'Dockerfile')
+  assert.equal(reader.deploy.healthcheckPath, '/health/ready')
+  const initial = await instalar({})
+  assert.equal(initial.resources[0].deploy.healthcheckPath, '/health/live')
+  initial.resources[0].deploy.healthcheckPath = '/health/ready'
+  assert.deepEqual(initial.resources, resources)
+  assert.equal(reader.deploy.numReplicas, 1)
+  assert.equal(reader.volumeAttachments.acervo.volume, volume.address)
+  assert.equal(reader.volumeAttachments.acervo.mountPath, '/acervo')
+  assert.deepEqual(Object.keys(reader.variables), ['RAILWAY_RUN_UID'])
 })
 
-test('o publicador exige uma base confiável e detecta trocas antes de enviar objetos', async () => {
-  const pointer = JSON.stringify({ id: 'c'.repeat(64) })
-  const store = etag => async (key, options) => {
-    assert.equal(key, 'current.json')
-    assert.equal(options.headers['accept-encoding'], 'identity')
-    return new Response(pointer, { headers: { etag } })
-  }
-  const first = await currentRelease(store('"um"'))
-  assert.equal(first.source, '0'.repeat(40))
-  await assert.rejects(currentRelease(store('W/"fraco"')), /ETag/)
-  await assert.rejects(publish(store('"dois"'), '', undefined, first.tag), /mudou durante/)
-  await assert.rejects(publish(async () => new Response(null, {status: 404}), '', undefined, first.tag), /mudou durante/)
-  await assert.rejects(publish(async () => new Response(null, {status: 403}), ''), /consultar/)
-  await assert.rejects(confirmCatalog(store('"um"'), 'd'.repeat(64)), /não está ativo/)
-})
-
-test('o ensaio verifica a busca e o catálogo ativo, inclusive na repetição sem alterações', async t => {
+test('o ensaio gera uma cópia verificável e repetível sem modificar a anterior', async t => {
   const root = work(t)
   const dir = join(root, 'csharp', 'livro')
   mkdirSync(join(dir, 'pt-br'), { recursive: true })
   writeFileSync(join(dir, 'book.json'), JSON.stringify({name:'Livro', edition:'1ª edição', publication:'2026', access:'public'}))
   writeFileSync(join(dir, 'pt-br/Sumário.md'), '# Livro\n\n[Início](01.md)')
   writeFileSync(join(dir, 'pt-br/01.md'), '# Início\n\nPrimeira página')
-  await simulateBooks(root)
-  const bytes = Buffer.from(JSON.stringify({version:1, books:[{}], files:{}, passagesV1:'0'.repeat(64)}))
-  const id = digest(bytes)
-  const broken = async key => key === 'current.json'
-    ? new Response(JSON.stringify({id}), {headers: {etag:'"um"'}})
-    : new Response(bytes)
-  await assert.rejects(confirmCatalog(broken, id), /divergente/)
+  const out = work(t)
+  const first = await publish(root, out)
+  const again = await publish(root, work(t), undefined, {dir:out, id:first.id})
+  assert.equal(again.id, first.id)
+  assert.equal(again.indexed, 0)
+  assert.equal((await loadEdition(disk(out), first.id)).catalog.books.length, 1)
+  await assert.rejects(publish(root, out), /EEXIST/)
 })
 
 test('os comandos recusam opções inválidas e o workflow público roda isolado', () => {
-  for (const args of [['publicar'], ['publicar-site'], ['publicar-site','--simula'], ['validar','--livro','../outro'], ['publicar-livros','--forcar'], ['restaurar-livros','..'], ['restaurar-livros']]) {
+  for (const args of [['publicar'], ['publicar-site'], ['publicar-site','--simula'], ['validar','--livro','../outro'], ['publicar-livros','--forcar'], ['ativar-livros'], ['publicar-livros','--base']]) {
     assert.notEqual(spawnSync('bash', ['m', ...args]).status, 0)
   }
   const workflow = readFileSync('.github/workflows/validar-margem.yml', 'utf8')
@@ -65,7 +58,7 @@ test('os comandos recusam opções inválidas e o workflow público roda isolado
   assert.match(workflow, /^  contents: read$/m)
   assert.match(workflow, /persist-credentials: false/)
   assert.match(workflow, /timeout-minutes: 5/)
-  assert.doesNotMatch(workflow, /^  (push|pull_request_target|schedule):|: write|secrets|ssh-key|tucanuvem-library|R2_|self-hosted/im)
+  assert.doesNotMatch(workflow, /^  (push|pull_request_target|schedule):|: write|secrets|ssh-key|tucanuvem-library|self-hosted/im)
   assert.deepEqual([...workflow.matchAll(/- run: (.+)$/gm)].map(m => m[1]), [
     'npm ci --ignore-scripts --no-audit --no-fund', 'npm run check:site',
   ])

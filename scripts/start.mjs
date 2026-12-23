@@ -1,13 +1,36 @@
-import { statSync } from 'node:fs'
+import { accessSync, chmodSync, constants, lstatSync } from 'node:fs'
 
 if (process.argv.includes('--volume')) {
-  if (!statSync('/acervo', { throwIfNoEntry: false })?.isDirectory() ||
-      Object.keys(process.env).some(key => key.startsWith('R2_'))) {
-    console.error('Monte /acervo para leitura e remova as variáveis R2 do leitor.')
+  const root = '/acervo'
+  const mount = process.env.RAILWAY_VOLUME_MOUNT_PATH
+  if (!lstatSync(root, { throwIfNoEntry: false })?.isDirectory() ||
+      ((mount || process.env.RAILWAY_SERVICE_ID) && mount !== root)) {
+    console.error('Monte /acervo como volume persistente do leitor.')
     process.exit(1)
   }
+
+  // Na Railway somente o operador pode escrever. No Compose o volume já é :ro.
+  if (process.getuid() === 0) {
+    if (mount !== root) throw new Error('O leitor não pode executar como root.')
+    chmodSync(root, 0o755)
+    process.setgroups([])
+    process.setgid('node')
+    process.setuid('node')
+  }
+  accessSync(root, constants.R_OK | constants.X_OK)
+  for (const path of [root, root + '/active', root + '/objects', root + '/catalogs']) {
+    try {
+      accessSync(path, constants.W_OK)
+    } catch (error) {
+      if (['EACCES', 'EROFS', 'ENOENT'].includes(error.code)) continue
+      throw error
+    }
+    throw new Error('O volume deve permitir somente leitura ao processo HTTP.')
+  }
   process.env.TUCANUVEM_STORAGE = 'volume'
-  process.env.TUCANUVEM_VOLUME = '/acervo'
+  process.env.TUCANUVEM_VOLUME = root
+  process.env.NITRO_HOST = '0.0.0.0'
+  process.env.NITRO_PORT = process.env.PORT || '3000'
 }
 process.env.HOST ??= '127.0.0.1'
 await import('../.output/server/index.mjs')

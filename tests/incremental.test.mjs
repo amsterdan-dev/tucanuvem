@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import { publish } from '../scripts/publish.mjs'
-import { digest } from '../src/library/catalog.server.ts'
+import { disk, loadEdition } from '../src/library/volume.server.ts'
 
 async function setup(t) {
   const cwd = await mkdtemp(join(tmpdir(), 'margem-incremental-'))
@@ -33,63 +33,54 @@ async function setup(t) {
     await write(name+'/pt-br/01.md', '# Início\n\nExemplo de ' + name)
     await write(name+'/pt-br/imagens/capa.webp', 'Capa de ' + name)
   }
-  const objects = new Map()
-  const reads = []
-  const storage = (objects, reads) => async (key, options) => {
-    const old = objects.get(key)
-    if (options?.method === 'PUT') {
-      if (key === 'current.json' && old) assert.equal(options.headers['if-match'], '"' + digest(old) + '"')
-      objects.set(key, Buffer.from(options.body))
-      return new Response(null)
-    }
-    reads.push(key)
-    return old ? new Response(old, {headers: {etag: '"' + digest(old) + '"'}}) : new Response(null, {status:404})
+  let base
+  let current
+  const generate = async (revision, previous) => {
+    const dir = await mkdtemp(join(cwd, 'edicao-'))
+    const result = await publish(root, dir, revision, previous)
+    const edition = await loadEdition(disk(dir), result.id)
+    return { dir, result, edition }
   }
-  const store = storage(objects, reads)
-  const pointer = () => JSON.parse(objects.get('current.json'))
-  const catalog = () => JSON.parse(objects.get('catalogs/' + pointer().id))
-  const index = () => gunzipSync(objects.get('objects/' + catalog().passagesV1)).toString()
   async function release() {
-    const result = await publish(store, root, commit())
-    // A fresh, non-Git publication must produce byte-identical catalogs and indexes.
-    const clean = new Map()
-    const fresh = await publish(storage(clean, []), root)
-    assert.equal(result.id, fresh.id)
-    assert.deepEqual(objects.get('objects/' + catalog().passagesV1), clean.get('objects/' + catalog().passagesV1))
+    const sourceV1 = commit()
+    const {dir, result, edition} = await generate(sourceV1, base)
+    // A geração do zero precisa produzir exatamente os mesmos bytes.
+    const fresh = await generate()
+    assert.equal(result.id, fresh.result.id)
+    assert.deepEqual(edition.objects, fresh.edition.objects)
+    current = edition
+    base = {dir, id:result.id, sourceV1}
     return result
   }
-  return {root, commit, add, meta, write, release, store, reads, objects, pointer, catalog, index}
+  return {root, commit, add, meta, write, release, generate, base: () => base,
+    catalog: () => current.catalog,
+    index: () => gunzipSync(current.objects.get(current.search)).toString()}
 }
 
-test('reaproveita livros, indexa só novos textos e dispensa o índice em trocas de capa', async t => {
+test('reaproveita livros e trechos e preserva o índice em trocas de capa', async t => {
   const lib = await setup(t)
   await lib.add('Radar')
   const first = await lib.release()
   assert.equal(first.indexed, 2)
-  const head = lib.pointer().sourceV1
-  assert.match(head, /^[a-f0-9]{40}$/)
-  lib.reads.length = 0
-  const same = await publish(lib.store, lib.root, head)
-  assert.deepEqual(same, {id:first.id, uploaded:0, changed:false, indexed:0, reusedBooks:1})
-  assert.deepEqual(lib.reads, ['current.json', 'catalogs/' + first.id])
-
+  const {result} = await lib.generate(lib.base().sourceV1, lib.base())
+  assert.equal(result.id, first.id)
+  assert.equal(result.indexed, 0)
+  assert.equal(result.reusedBooks, 1)
   await lib.add('Escala')
   const second = await lib.release()
   assert.equal(second.indexed, 2)
   assert.equal(second.reusedBooks, 1)
-  assert.equal(second.uploaded, 4)
+  assert.equal(second.objetos, 7)
   await lib.write('Radar/pt-br/01.md', '# Início\n\nUma correção')
   const correction = await lib.release()
   assert.equal(correction.indexed, 1)
-  assert.equal(correction.uploaded, 2)
   assert.match(lib.index(), /Uma correção/)
   assert.doesNotMatch(lib.index(), /Exemplo de Radar/)
-  lib.reads.length = 0
+  const before = lib.catalog().passagesV1
   await lib.write('Escala/pt-br/imagens/capa.webp', 'Capa alterada')
   const cover = await lib.release()
   assert.equal(cover.indexed, 0)
-  assert.equal(cover.uploaded, 1)
-  assert.equal(lib.reads.some(key => key.startsWith('objects/')), false)
+  assert.equal(lib.catalog().passagesV1, before)
 })
 
 test('retira rascunhos, exclusões e caminhos antigos do catálogo e do índice', async t => {
@@ -116,10 +107,13 @@ test('compara com a última publicação bem-sucedida e recusa reaproveitar índ
   const first = await lib.release()
   await lib.add('Escala')
   const pending = lib.commit()
-  const key = 'objects/' + lib.catalog().passagesV1
-  const broken = (path, options) => path === key ? new Response('divergente') : lib.store(path, options)
-  await assert.rejects(publish(broken, lib.root, pending), /divergente/)
-  assert.equal(lib.pointer().id, first.id)
+  const base = lib.base()
+  const key = join(base.dir, 'objects', lib.catalog().passagesV1)
+  const bytes = await disk(base.dir)('objects', lib.catalog().passagesV1)
+  await writeFile(key, 'divergente')
+  await assert.rejects(lib.generate(pending, base), /divergente/)
+  assert.equal(lib.base().id, first.id)
+  await writeFile(key, bytes)
   await lib.add('Radar')
   const result = await lib.release()
   assert.equal(result.reusedBooks, 1)
@@ -132,52 +126,13 @@ test('sem base Git confiável, confere o disco e reaproveita só os trechos com 
   const lib = await setup(t)
   await lib.add('Radar')
   await lib.release()
-  const head = lib.pointer().sourceV1
-  lib.objects.set('current.json', Buffer.from(JSON.stringify({...lib.pointer(), sourceV1:'a'.repeat(40)})))
-  const missing = await publish(lib.store, lib.root, head)
-  assert.equal(missing.reusedBooks, 0)
-  assert.equal(missing.changed, false)
-  lib.objects.set('current.json', Buffer.from(JSON.stringify({...lib.pointer(), sourceV1:head})))
+  const base = lib.base()
+  const missing = await lib.generate(base.sourceV1, {...base, sourceV1:'a'.repeat(40)})
+  assert.equal(missing.result.reusedBooks, 0)
+  assert.equal(missing.result.id, base.id)
   await lib.write('Radar/pt-br/02.md', '# Uma página\n\nTexto fora do commit')
-  const dirty = await publish(lib.store, lib.root, head)
-  assert.equal(dirty.reusedBooks, 0)
-  assert.equal(dirty.indexed, 1)
-  assert.match(lib.index(), /Texto fora do commit/)
-  assert.equal(lib.pointer().sourceV1, undefined)
-})
-
-test('após a troca de histórico, a primeira alteração cria uma nova base incremental', async t => {
-  const lib = await setup(t)
-  await lib.add('Rastro')
-  await lib.release()
-  lib.objects.set('current.json', Buffer.from(JSON.stringify({...lib.pointer(), sourceV1:'a'.repeat(40)})))
-  await lib.add('Doca')
-  const head = lib.commit()
-  const fresh = await publish(lib.store, lib.root, head)
-  assert.equal(fresh.reusedBooks, 0)
-  assert.equal(fresh.changed, true)
-  assert.equal(lib.pointer().sourceV1, head)
-  assert.equal((await publish(lib.store, lib.root, head)).reusedBooks, 2)
-})
-
-test('migra o catálogo sem referência Git e sem índice, depois reutiliza as duas informações', async t => {
-  const lib = await setup(t)
-  await lib.add('Sonda')
-  const first = await lib.release()
-  const {sourceV1} = lib.pointer()
-  const legacy = lib.catalog()
-  delete legacy.passagesV1
-  const data = Buffer.from(JSON.stringify(legacy))
-  lib.objects.set('catalogs/' + digest(data), data)
-  lib.objects.set('current.json', Buffer.from(JSON.stringify({id:digest(data)})))
-  const migrated = await publish(lib.store, lib.root, sourceV1)
-  assert.equal(migrated.id, first.id)
-  assert.equal(migrated.uploaded, 1)
-  assert.equal(migrated.indexed, 2)
-  assert.equal(migrated.reusedBooks, 0)
-  assert.equal(lib.pointer().sourceV1, sourceV1)
-  await lib.add('Radar')
-  const next = await lib.release()
-  assert.equal(next.reusedBooks, 1)
-  assert.equal(next.indexed, 2)
+  const {result, edition} = await lib.generate(base.sourceV1, base)
+  assert.equal(result.reusedBooks, 0)
+  assert.equal(result.indexed, 1)
+  assert.match(gunzipSync(edition.objects.get(edition.search)).toString(), /Texto fora do commit/)
 })

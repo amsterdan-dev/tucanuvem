@@ -2,7 +2,7 @@
 
 [Início](README.md) · [Preparar o computador](primeiros-passos.md) · [Adicionar](#1-adicionar-um-livro) · [Atualizar](#2-atualizar-um-livro) · [Restaurar](#3-restaurar-um-livro) · [Publicar](#4-validar-e-publicar)
 
-Todos os comandos desta página partem da raiz de **`margem-library`**. Escolha uma das tarefas 1, 2 ou 3 e termine na seção 4. Você pode fazer tudo com um editor e o terminal. Para livros, não precisa abrir os painéis da hospedagem ou da Cloudflare.
+Todos os comandos desta página partem da raiz de **`margem-library`**. Escolha uma das tarefas 1, 2 ou 3 e termine na seção 4. Você pode fazer tudo com um editor e o terminal. A edição local dispensa acesso à hospedagem.
 
 Uma ficha sem `"access": "public"` fica fora do índice. Use `"access": "draft"` em rascunhos locais. Confira direitos, créditos e anexos antes da publicação. O arquivo privado permanece fora do site.
 
@@ -157,7 +157,7 @@ mkdir -p "$edicao/imagens" "$edicao/arquivos"
 | Capa | `imagens/capa.webp`. O cartão a encontra pelo nome. Use WebP de verdade. |
 | Figura | `imagens/fila-01.png` e `![Ordem de entrega](imagens/fila-01.png)`. São aceitos GIF, PNG, JPG, JPEG e WebP. |
 | Download | `arquivos/exemplo-01.tar.gz` e `[Baixar código](arquivos/exemplo-01.tar.gz)`. Confira o pacote com `tar -tzf "$edicao/arquivos/exemplo-01.tar.gz"` e revise os arquivos antes de compartilhar. |
-| Projeto completo | `books/go/filas-em-go/project/` fica ao lado dos idiomas e fora do R2. Para entregar código aos leitores, prepare um anexo separado e revisado. |
+| Projeto completo | `books/go/filas-em-go/project/` fica ao lado dos idiomas e fora do volume. Para entregar código aos leitores, prepare um anexo separado e revisado. |
 
 Não use subpastas nem links simbólicos em `imagens/` ou `arquivos/`. Comece por letra ou número. Prefira letras minúsculas sem acento, números e hífen. Imagens também aceitam ponto e sublinhado. Evite arquivos ocultos. Cada recurso aceito de um livro público fica disponível a qualquer visitante, mesmo sem um link no texto. Nunca inclua senhas, arquivos `.env`, dados pessoais, a pasta `.git` ou chaves nos pacotes.
 
@@ -244,7 +244,7 @@ git revert --no-commit "$ruim"
 git diff --cached --stat
 ```
 
-Em caso de conflito, não faça o push. Resolva os trechos com atenção ou cancele a reversão em andamento com `git revert --abort`. Continue pela seção 4. Não altere `current.json` manualmente.
+Em caso de conflito, não faça o push. Resolva os trechos com atenção ou cancele a reversão em andamento com `git revert --abort`. Continue pela seção 4. Não altere `active` manualmente.
 
 ## 4. Validar e publicar
 
@@ -278,13 +278,13 @@ git status -sb
 
 1. Com autorização de publicação, execute `../books/m publicar-livros` na raiz do acervo. Consulte o [guia local](entrega-local.md) para configurar o ambiente ou fazer apenas o ensaio.
 2. Confira o SHA mostrado, os testes dos projetos selecionados e a confirmação do catálogo e do índice. A seleção inclui qualquer arquivo alterado na pasta de um livro de C# com projeto desde a publicação ativa.
-3. `changed: true` confirma que o catálogo do backup foi trocado. `uploaded` conta arquivos distintos enviados, excluindo o catálogo e o apontador. Uma alteração de metadados pode mudar o catálogo com zero envios de conteúdo. `changed: false` indica catálogo já idêntico. `skipped` no job de publicação significa que esse job nem executou.
-4. Após a [ativação na VPS](publicacao.md#atualizar-e-reverter), recarregue a Tucanuvem e verifique a página exata. Para livro novo, pesquise o título, confira a categoria, entre no primeiro capítulo e volte. Para uma restauração, confira a versão recuperada e a ausência do erro. Para imagem ou anexo, abra o recurso. Não é necessário republicar o site.
+3. Confirme a pasta local e o ID do catálogo. Use `--base PASTA` para selecionar laboratórios desde a versão anterior conferida. Sem base todos os projetos são testados.
+4. Após a [ativação na Railway](publicacao.md#atualizar-e-reverter), recarregue a Tucanuvem e verifique a página exata. Para livro novo, pesquise o título, confira a categoria, entre no primeiro capítulo e volte. Para uma restauração, confira a versão recuperada e a ausência do erro. Para imagem ou anexo, abra o recurso. Não é necessário republicar o site.
 
-Com o GitHub CLI instalado, a alternativa para localizar a execução é esta, ainda em `margem-library`.
+Se houver uma validação manual, localize a execução com o GitHub CLI em `margem-library`. Ela não envia arquivos à Railway.
 
 ```sh
 gh run list -R caranguejo-mg/tucanuvem-library -w acervo.yml --commit "$(git rev-parse HEAD)" -L 3
 ```
 
-[Início](README.md) · [Publicação falhou ou o texto não mudou](diagnostico.md#o-livro-não-mudou) · [Como o R2 funciona](operacao.md)
+[Início](README.md) · [Publicação falhou ou o texto não mudou](diagnostico.md#o-livro-não-mudou) · [Como o volume funciona](operacao.md)

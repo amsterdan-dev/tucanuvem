@@ -1,10 +1,10 @@
 # Tucanuvem · comece aqui
 
-A Tucanuvem e o código do leitor são públicos. Os originais, o histórico do acervo e o R2 são privados. Os links para o acervo exigem permissão. A partir da abertura, só entram livros com `"access": "public"`. Menções à senha e ao login em registros anteriores se referem ao leitor privado.
+A Tucanuvem e o código do leitor são públicos. Os originais, o histórico do acervo e os pacotes são privados. Os links para o acervo exigem permissão. A partir da abertura, só entram livros com `"access": "public"`. Menções à senha e ao login em registros anteriores se referem ao leitor privado.
 
 **Quero corrigir um livro.** Se você tem apenas o acervo, comece pelo [guia de edição do acervo](https://github.com/caranguejo-mg/tucanuvem-library#atualizar-um-livro). Para abrir a biblioteca no computador, siga a [preparação com os dois clones](primeiros-passos.md) e o [passo a passo de edição](livros.md#2-atualizar-um-livro). Use o [guia de entrega](entrega-local.md).
 
-[Preparar a imagem do leitor](publicacao.md) · [Ver os livros no GitHub](https://github.com/caranguejo-mg/tucanuvem-library/tree/main/books) · [Acompanhar publicações](https://github.com/caranguejo-mg/tucanuvem-library/actions/workflows/acervo.yml) · [Painéis e credenciais](operacao.md) · [Instruções para agentes](../AGENTS.md)
+[Preparar a imagem do leitor](publicacao.md) · [Ver os livros no GitHub](https://github.com/caranguejo-mg/tucanuvem-library/tree/main/books) · [Acompanhar validações](https://github.com/caranguejo-mg/tucanuvem-library/actions/workflows/acervo.yml) · [Painéis e credenciais](operacao.md) · [Instruções para agentes](../AGENTS.md)
 
 ## Escolha a tarefa
 
@@ -29,24 +29,22 @@ O leitor e o acervo têm versões independentes. `tucanuvem` fica em `books/` e 
 
 ```mermaid
 flowchart LR
-  A["Git público do leitor"] --> B["Build local da imagem"]
+  A["Git público do leitor"] --> B["Dockerfile na Railway"]
   B --> C["Tucanuvem · Node"]
   D["Acervo privado"] --> E["Publicador autorizado"]
-  E -->|backup| R[("R2 privado")]
-  R -->|cópia conferida| E
-  E -->|transferência autorizada| O["Operador na VPS"]
-  O -->|ativação| V[("Volume local")]
+  E -->|pacote verificado por SSH| O["Operador na Railway"]
+  O -->|ativação| V[("Volume persistente")]
   V -->|somente leitura| C
   N["Navegador"] --> P["Proxy HTTPS"] --> C
 ```
 
-O servidor verifica hashes, permissões e a versão do catálogo. O leitor da VPS funciona sem o R2. Depois do backup, [ative a cópia verificada](publicacao.md#atualizar-e-reverter) antes de conferir a página.
+O servidor verifica hashes, permissões e a versão do catálogo. Após a preparação local, [ative a cópia verificada](publicacao.md#atualizar-e-reverter) antes de conferir a página.
 
 ## O que um push na main aciona
 
-O GitHub verifica o código do leitor em pull requests selecionados e por solicitação manual. Um push para a main apenas registra o commit. Execute `./m validar` para a conferência geral e `./m preparar-site` para testar a aplicação empacotada. O comando não instala nada em um servidor.
+O GitHub verifica o código do leitor em pull requests selecionados e por solicitação manual. A conexão da Railway ao GitHub pode publicar a aplicação ao receber um push na main. Execute `./m validar` para a conferência geral e `./m preparar-site` para testar a aplicação empacotada. O comando não instala nada em um servidor.
 
-Para os livros, veja [quando o acervo publica](operacao.md#quando-publica). O publicador considera as diferenças desde a versão ativa, inclusive exclusões. Um arquivo Markdown de um livro é conteúdo.
+Para os livros, veja [quando o acervo publica](operacao.md#quando-publica). Com `--base`, o publicador considera as diferenças desde o pacote indicado, inclusive exclusões. Um arquivo Markdown de um livro é conteúdo.
 
 ## Consulta rápida no terminal
 
@@ -57,7 +55,7 @@ Os comandos desta tabela são lembretes para usar na pasta `margem-library`, com
 | [Adicionar](livros.md#1-adicionar-um-livro) | `mkdir -p books/go/filas-em-go/pt-br`. Prepare `book.json`, `Sumário.md` e um capítulo. Use `git add --` com os três caminhos do exemplo. O livro entra no catálogo por título. |
 | [Atualizar](livros.md#2-atualizar-um-livro) | Defina `arquivo='books/csharp/mymeetings/pt-br/Sumário.md'`, edite com `nano "$arquivo"` e confira `git diff -- "$arquivo"` antes de `git add -- "$arquivo"`. |
 | [Restaurar](livros.md#3-restaurar-um-livro) | Defina `arquivo` como acima. Consulte `git log --follow --oneline -- "$arquivo"` e `git show "SHA_BOM:$arquivo"`. Após confirmar o conteúdo, use `git restore --source=SHA_BOM --staged --worktree -- "$arquivo"`. O guia explica como recuperar o livro inteiro. |
-| [Validar e publicar](livros.md#4-validar-e-publicar) | Confira `git diff --cached` e execute `npm --prefix ../books run check`. Se passar, use `git commit -m "Descreva a mudança"` e `git push origin main`. Com autorização, rode `../books/m publicar-livros` e confira a página publicada. |
+| [Validar e publicar](livros.md#4-validar-e-publicar) | Confira `git diff --cached` e execute `npm --prefix ../books run check`. Se passar, use `git commit -m "Descreva a mudança"` e `git push origin main`. Com autorização, prepare o pacote com `../books/m publicar-livros` e siga a [ativação](publicacao.md#atualizar-e-reverter). |
 
 ### Exemplo completo de correção de um sumário
 
@@ -94,4 +92,4 @@ git push origin main
 git rev-parse --short HEAD
 ```
 
-Com autorização, execute `../books/m publicar-livros` e confira o SHA da entrega e a cópia do backup. Após a ativação autorizada na VPS, confira o resultado no leitor. A publicação dos livros é uma operação separada do Actions do site.
+Com autorização, execute `../books/m publicar-livros` e confira o SHA da entrega e a cópia do pacote. Após a ativação autorizada na Railway, confira o resultado no leitor. A publicação dos livros é uma operação separada do Actions do site.

@@ -3,7 +3,7 @@ import test from 'node:test'
 import { get, start } from './support/server.mjs'
 
 test('o processo continua vivo e a prontidão depende de um catálogo autorizado', async t => {
-  const base = await start(t, { TUCANUVEM_STORAGE: 'r2' })
+  const base = await start(t, { TUCANUVEM_STORAGE: 'volume', TUCANUVEM_VOLUME: '/volume-ausente' })
   const live = await get(base, '/health/live')
   assert.equal(live.status, 200)
   assert.deepEqual(await live.json(), {status:'ativo'})

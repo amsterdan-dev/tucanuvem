@@ -21,13 +21,8 @@ export async function search(base, data) {
 }
 
 export async function start(t, config = {}) {
-  const env = { ...process.env, NODE_ENV: 'production', NITRO_PORT: '0', NITRO_HOST: '127.0.0.1' }
-  delete env.MARGEM_PASSWORD
-  delete env.MARGEM_SESSION_SECRET
-  delete env.TUCANUVEM_STORAGE
-  if (!process.env.TEST_R2) {
-    for (const key of Object.keys(env)) if (key.startsWith('R2_')) delete env[key]
-  }
+  const env = { NODE_ENV: 'production', NITRO_PORT: '0', NITRO_HOST: '127.0.0.1' }
+  if (process.env.BIBLIOTECA_DIR) env.BIBLIOTECA_DIR = process.env.BIBLIOTECA_DIR
 
   const child = spawn(process.execPath, ['scripts/start.mjs'], {
     env: { ...env, ...config },

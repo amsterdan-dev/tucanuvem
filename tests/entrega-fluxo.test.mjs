@@ -37,11 +37,7 @@ test('o envio de livros revalida a main e para antes de enviar uma revisão supe
   writeFileSync(join(library, 'books/csharp/rastro/project/teste'), 'projeto')
   mkdirSync(join(library, 'docs/capas'), {recursive:true})
   writeFileSync(join(library, 'docs/capas/Dockerfile'), 'FROM scratch')
-  writeFileSync(join(library, '.github/precisa-publicar.sh'), 'echo false')
   const content = commit(library)
-  mkdirSync(join(root, 'tucanuvem'))
-  writeFileSync(join(root, 'tucanuvem', 'livros.env'), 'privado-livros', {mode:0o600})
-  writeFileSync(join(root, 'tucanuvem', 'restaurar.env'), 'privado-leitura', {mode:0o600})
   writeFileSync(join(root, 'git'), `#!/bin/bash
 set -eu
 if [[ " $* " == *" ls-remote "* ]]; then
@@ -54,45 +50,55 @@ fi
 `, {mode:0o700})
   writeFileSync(join(root, 'docker'), `#!/bin/bash
 set -eu
-[[ "$*" != *privado-* ]]
 case "$*" in
   build*) cat >/dev/null; echo imagem ;;
   *"npm run check") echo validar >>"$LOG" ;;
-  *"entrega.mjs base-livros") [[ $(cat) == privado-livros ]]; printf '%040s %064d\\n' "$BASE" 0; exit ;;
-  *"entrega.mjs conferir-base "*) [[ $(cat) == privado-livros ]]; echo conferir >>"$LOG" ;;
-  *"entrega.mjs restaurar "*) [[ $(cat) == privado-leitura ]]; echo restaurar >>"$LOG" ;;
-  *"entrega.mjs livros "*) [[ $(cat) == privado-livros && "$*" == *"$CONTENT"* ]]; echo livros >>"$LOG" ;;
+  *"scripts/publish.mjs "*) [[ "$*" == *"$CONTENT"* ]]; echo pacote >>"$LOG" ;;
   *) exit 0 ;;
 esac
 for arg; do
-  if [[ "$arg" == *:/saida ]]; then printf '%064d\\n' 1 > "\${arg%:/saida}/VERSAO"; fi
+  if [[ "$arg" == *:/saida ]]; then
+    dir="\${arg%:/saida}"
+    mkdir "$dir/catalogs" "$dir/objects"
+    printf '%064d\\n' 1 > "$dir/VERSAO"
+  fi
 done
 `, {mode:0o700})
+  writeFileSync(join(root, 'ssh'), `#!/bin/bash
+set -eu
+[[ "$*" == *"instancia@ssh.railway.com sh /app/operacao/scripts/receber.sh "* ]]
+tar -tf - >> "$LOG"
+echo ativado >> "$LOG"
+`, {mode:0o700})
   const log = join(root, 'log')
-  const run = (target, extra = {}) => {
+  const run = (args, extra = {}) => {
     rmSync(log, {force:true})
     const env = {
       HOME:root, XDG_CONFIG_HOME:root, PATH:root + ':' + process.env.PATH,
       GIT:execFileSync('sh',['-c','command -v git'], {encoding:'utf8'}).trim(), GIT_ALLOW_PROTOCOL:'file',
       LOG:log,
-      BASE:'0'.repeat(40), CONTENT:content, STALE:'nao', ...extra,
+      CONTENT:content, STALE:'nao', ...extra,
     }
-    const args = target === 'restaurar' ? ['restaurar-livros', '1'.repeat(64)] : ['publicar-' + target]
     return spawnSync('bash', ['m', ...args], {cwd:site, encoding:'utf8', env})
   }
-  let result = run('livros')
+  const build = ['publicar-livros']
+  let result = run(build)
   assert.equal(result.status, 0, result.stderr)
-  assert.equal(readFileSync(log, 'utf8'), 'validar\nteste rastro\nlivros\n')
-  result = run('livros', {BASE:content})
+  assert.equal(readFileSync(log, 'utf8'), 'validar\nteste rastro\npacote\n')
+  const kit = result.stdout.match(/Material local em (.+)/)[1]
+  const install = ['ativar-livros', kit, 'instancia', 'vazio']
+  assert.equal(run(install).status, 0)
+  assert.equal(readFileSync(log, 'utf8'), 'catalogs/\nobjects/\nativado\n')
+  assert.notEqual(run(['ativar-livros', kit, 'outra@instancia', 'vazio']).status, 0)
+  result = run([...build, '--base', kit])
   assert.equal(result.status, 0, result.stderr)
-  assert.equal(readFileSync(log, 'utf8'), 'validar\nconferir\n')
-  result = run('restaurar')
-  assert.equal(result.status, 0, result.stderr)
-  assert.equal(readFileSync(log, 'utf8'), 'restaurar\n')
-  assert.match(result.stdout, /recuperacao-/)
-  result = run('livros', {STALE:'sim'})
+  const next = result.stdout.match(/Material local em (.+)/)[1]
+  assert.match(run(['ativar-livros', next, 'instancia', 'vazio']).stderr, /outra base/)
+  writeFileSync(join(kit, 'acervo/objects/extra'), 'alterado')
+  assert.match(run(install).stderr, /Pacote alterado/)
+  result = run(build, {STALE:'sim'})
   assert.match(result.stderr, /diverge da remota/)
   assert.equal(readFileSync(log, 'utf8'), 'validar\nteste rastro\n')
   writeFileSync(join(site, 'novo'), 'pendente')
-  assert.match(run('livros').stderr, /alterações locais/)
+  assert.match(run(build).stderr, /alterações locais/)
 })

@@ -28,3 +28,6 @@ notas.local/
 .impeccable/review/
 
 /dados/
+/.railway/*
+!/.railway/railway.ts
+!/.railway/instalar.ts

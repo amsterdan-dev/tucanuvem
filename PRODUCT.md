@@ -24,4 +24,4 @@ Encontrar um livro pelo animal da capa, título, projeto, autor, categoria ou co
 
 ## Evidence on Hand
 
-Capas, títulos, autores e edições vêm de `margem-library/books/`. Em produção, o servidor lê o catálogo e os objetos do Cloudflare R2 privado. O catálogo e o leitor exibem esse conteúdo pelas rotas públicas de leitura. Veja o [manual da Tucanuvem](docs/README.md).
+Capas, títulos, autores e edições vêm de `margem-library/books/`. Em produção, o servidor lê o catálogo e os objetos do volume persistente da Railway. O catálogo e o leitor exibem esse conteúdo pelas rotas públicas de leitura. Veja o [manual da Tucanuvem](docs/README.md).

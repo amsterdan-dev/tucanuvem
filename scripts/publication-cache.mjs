@@ -3,7 +3,6 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { digest } from '../src/library/catalog.server.ts'
-import { checkedBytes } from '../src/library/r2.server.ts'
 import { buildPassages, chapterFiles } from '../src/library/search.server.ts'
 
 const commit = /^[0-9a-f]{40}$/
@@ -46,18 +45,19 @@ export function catalogCache(root, revision, previous, existing) {
 }
 
 // Keep one gzip object for the reader, even when only one paragraph changed.
-export async function searchIndex(store, root, catalog, existing) {
+export async function searchIndex(root, catalog, edition) {
+  const existing = edition?.catalog
   const key = existing?.passagesV1
   const files = chapterFiles(catalog)
   const same = file => catalog.files[file] === existing?.files[file]
   if (key && files.every(same)) {
     const before = chapterFiles(existing)
     if (files.length === before.length && files.every((file, i) => file === before[i])) {
-      return {hash: key, indexed: 0}
+      return {hash: key, data: edition.objects.get(key), indexed: 0}
     }
   }
   const prior = key && files.some(same)
-    ? JSON.parse(gunzipSync(await checkedBytes(store, 'objects', key)).toString('utf8'))
+    ? JSON.parse(gunzipSync(edition.objects.get(key)).toString('utf8'))
     : undefined
   let indexed = 0
   // Iterate only the new allowlist. A deleted or unpublished chapter leaves

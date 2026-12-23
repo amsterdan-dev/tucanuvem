@@ -11,6 +11,7 @@
 !scripts/start.mjs
 !scripts/health.mjs
 !scripts/volume.mjs
+!scripts/receber.sh
 **/.env*
 **/.npmrc
 **/*.pem

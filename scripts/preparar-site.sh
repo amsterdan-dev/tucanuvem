@@ -17,8 +17,14 @@ version=$(cat "$stage/acervo/VERSAO")
 export TOTAL
 TOTAL=$(docker run --rm --network none --user "$LAB_UID" -v "$stage/acervo:/entrada:ro" "$tools" \
   node -e "console.log(JSON.parse(require('node:fs').readFileSync('/entrada/catalogs/$version')).books.length)")
+network=()
+if [[ -n ${TUCANUVEM_REDE_ENSAIO:-} ]]; then
+  [[ $TUCANUVEM_REDE_ENSAIO =~ ^[0-9.]+/[0-9]+$ ]]
+  printf 'networks:\n  default:\n    ipam:\n      config:\n        - subnet: %s\n' "$TUCANUVEM_REDE_ENSAIO" > "$LAB_DIR/rede.yaml"
+  network=(-f "$LAB_DIR/rede.yaml")
+fi
 lab() {
-  docker compose -p "$project" -f "$site/compose.yaml" -f "$site/tests/vps/compose.yaml" "$@"
+  docker compose -p "$project" -f "$site/compose.yaml" -f "$site/tests/vps/compose.yaml" "${network[@]}" "$@"
 }
 cleanup() {
   local code=$?
@@ -36,6 +42,7 @@ if docker run --rm --network none "$TUCANUVEM_IMAGE" >/dev/null 2>"$LAB_DIR/erro
   echo 'A imagem precisa recusar a inicialização sem o volume.' >&2
   exit 1
 fi
+bash "$site/tests/vps/railway.sh" "$TUCANUVEM_IMAGE" "$stage/acervo"
 lab run --rm --no-deps -T --user "$LAB_UID" -v "$stage/acervo:/entrada:ro" operador ativar "$version" vazio
 lab run --rm --no-deps -T operador conferir
 lab up -d --wait --wait-timeout 150
@@ -43,7 +50,6 @@ lab exec -T leitor node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { existsSync, writeFileSync } from 'node:fs'
 assert.notEqual(process.getuid(), 0)
-assert.ok(!Object.keys(process.env).some(key => key.startsWith('R2_')))
 assert.throws(() => writeFileSync('/acervo/active', 'teste'), /EROFS|EACCES/)
 for (const path of ['.git', 'books', 'src', '.env', 'node_modules', 'scripts/publish.mjs']) assert.ok(!existsSync(path))
 assert.throws(() => writeFileSync('/app/.output/public/indevido', 'teste'), /EROFS|EACCES/)

@@ -15,7 +15,7 @@
 | `main` e `origin` | `main` é a linha de versões publicada. `origin` é o nome dado ao repositório remoto no GitHub. |
 | `pull` e `push` | `pull` traz versões do GitHub. `push` envia os commits locais. Só salvar no editor não publica nada. |
 | `add`, `diff --cached` e `commit` | Selecione o que vai entrar, confira a seleção e grave uma versão local com uma mensagem. Se editar de novo, repita `git add`. |
-| SHA | Código que identifica uma versão exata. O Git mostra identificadores curtos como `2fecb39`. O catálogo do R2 tem outro identificador, calculado sobre o conteúdo. |
+| SHA | Código que identifica uma versão exata. O Git mostra identificadores curtos como `2fecb39`. O catálogo do volume tem outro identificador, calculado sobre o conteúdo. |
 | Actions, workflow, job e step | O GitHub Actions executa uma receita automática chamada workflow. A receita contém grupos de trabalho (jobs), cada um com etapas (steps). |
 | Build e deploy | O build prepara o programa para execução. O deploy publica uma versão do programa. Testes também fazem builds locais sem publicar o site. |
 | Produção | É a Tucanuvem que os leitores usam. `127.0.0.1` aponta para a sua máquina. |
@@ -80,7 +80,7 @@ npm ci
 
 Na raiz de `books`, rode `npm run dev`. Abra [a Tucanuvem local](http://127.0.0.1:3000) e procure Radar. Não é preciso configurar senha. Use outro terminal para editar. Pare o processo com Ctrl+C. Reinicie após mudanças em sumários ou metadados.
 
-Se o leitor abrir os livros errados, verifique se o terminal ou `.env.local` define `BIBLIOTECA_DIR`, `R2_ENDPOINT` ou `TUCANUVEM_STORAGE`. A configuração normal local deixa os três ausentes. Um caminho alternativo deve apontar para a pasta das categorias. Se estiver usando testes, defina `BIBLIOTECA_DIR` no terminal, pois o comando de teste não carrega `.env.local` por padrão.
+Se o leitor abrir os livros errados, verifique se o terminal ou `.env.local` define `BIBLIOTECA_DIR` ou `TUCANUVEM_STORAGE`. A configuração normal local deixa ambos ausentes. Um caminho alternativo deve apontar para a pasta das categorias. Se estiver usando testes, defina `BIBLIOTECA_DIR` no terminal, pois o comando de teste não carrega `.env.local` por padrão.
 
 ## Ensaio local
 
