@@ -22,6 +22,16 @@ O ensaio pode conter alterações locais. A entrega usa exclusivamente uma pasta
 
 Adicione um serviço pelo **GitHub Repository** do leitor, branch `main`. Use o Dockerfile da raiz e o comando padrão da imagem. Anexe um [volume](https://docs.railway.com/volumes) chamado `acervo` em `/acervo`. Configure uma única réplica e a variável `RAILWAY_RUN_UID=0` para o inicializador e o operador. Mantenha `PORT` automático. Não configure uma etapa de pré-deploy. O volume só existe na inicialização.
 
+Em **Settings → Build → [Watch Paths](https://docs.railway.com/builds/build-configuration#configure-watch-paths)**, adicione os padrões de [railway.ts](../.railway/railway.ts) na ordem abaixo, um por linha. A primeira regra inclui tudo. As demais evitam reinícios por documentação e testes isolados. Ao alterar as exceções, confira também o [planejador do acervo](operacao.md#quando-publica).
+
+```gitignore
+**
+!/docs/**
+!/tests/**
+!/*.md
+!/.agents/skills/*/SKILL.md
+```
+
 Na primeira carga privada, selecione **Healthcheck Path** `/health/live` para que o serviço vazio fique acessível pelo Console ou por SSH. Aplique as alterações. Se houve uma tentativa anterior sem o volume, refaça o deploy com a montagem correta. Prossiga para [instalar os livros](#instalar-os-livros).
 
 ### Pelo CLI
@@ -78,6 +88,8 @@ O operador precisa de UID 0. O receptor exige a [revisão GitHub](https://docs.r
 - A Railway monta o volume como root. O [inicializador](../scripts/start.mjs) libera a leitura do diretório e abandona grupos e privilégios antes de importar o servidor. O processo HTTP roda como `node` e recusa acesso de escrita. O [Compose local](../compose.yaml) mantém a montagem somente leitura. O operador grava arquivos por hash e é o único responsável por trocar `active`.
 - `GET /health/live` indica processo ativo. `GET /health/ready` exige uma edição íntegra e autorizada. Um volume vazio ou catálogo indisponível dá 503. A falta da montagem impede iniciar.
 - O servidor confere todos os hashes e o índice gzip ao carregar uma edição, retém os bytes em memória e consulta `active` a cada pedido. Para conferir o disco novamente use `operacao/scripts/volume.mjs conferir`. Monitore a memória durante trocas de edição e o espaço livre para arquivos acumulados.
+- Ao iniciar com volume, o leitor solicita `/health/ready` localmente para começar a verificação antes da primeira sonda externa. A leitura dos arquivos e a descompactação do índice se sobrepõem. A mensagem `Catálogo pronto em … ms` mede o tempo desde o início do processo. A Railway ainda precisa confirmar a prontidão e encaminhar o tráfego.
+- Para comparar deploys, registre o horário de fechamento do HTTP antigo e o de sucesso do novo deploy. Confira também o domínio de fora, pois esse intervalo entre eventos da plataforma é apenas uma aproximação da interrupção percebida. O operador ocioso permite que o processo termine assim que o servidor fecha as conexões.
 
 ## Atualizar e reverter
 

@@ -2,10 +2,13 @@ import { createHash } from 'node:crypto'
 import { constants } from 'node:fs'
 import { lstat, open } from 'node:fs/promises'
 import { join } from 'node:path'
-import { gunzipSync } from 'node:zlib'
+import { promisify } from 'node:util'
+import { gunzip } from 'node:zlib'
 import type { Catalog } from './catalog.server.ts'
 import type { Passage } from './markdown.server.ts'
 import { collections, languages } from './model.ts'
+
+const decompress = promisify(gunzip)
 
 export function contentId(id: unknown): string {
   if (typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id)) throw new Error('Identificador de conteúdo inválido')
@@ -61,6 +64,7 @@ export async function loadEdition(load: LoadBytes, id: string) {
   const books = new Set<string>()
   const chapters = new Set<string>()
   const paths = new Set<string>()
+  const files = Object.keys(catalog.files)
   for (const book of catalog.books) {
     const {summary, editions} = book
     if (!summary || typeof summary.id !== 'string' || !/^[a-z0-9-]+$/.test(summary.id) ||
@@ -97,25 +101,37 @@ export async function loadEdition(load: LoadBytes, id: string) {
         chapters.add(file)
         paths.add(file)
       }
-      for (const file of Object.keys(catalog.files)) {
+      for (const file of files) {
         if (file.startsWith(folder + '/') && /^(imagens|arquivos)\/[^/]+$/.test(file.slice(folder.length + 1))) paths.add(file)
       }
     }
   }
-  if (paths.size !== Object.keys(catalog.files).length) throw new Error('Arquivo fora das edições autorizadas')
+  if (paths.size !== files.length) throw new Error('Arquivo fora das edições autorizadas')
   const search = contentId(catalog.passagesV1)
-  const queue = [...new Set([...Object.values(catalog.files).map(contentId), search])]
+  const keys = new Set(Object.values(catalog.files).map(contentId))
+  keys.delete(search)
+  // O primeiro dos oito leitores descompacta o índice enquanto os demais
+  // conferem os arquivos. A edição só é liberada quando todos terminam.
+  const queue = [...keys, search]
   const objects = new Map<string, Buffer>()
   async function worker() {
     while (queue.length) {
       const key = queue.pop()!
-      objects.set(key, await verified('objects', key))
+      const bytes = await verified('objects', key)
+      objects.set(key, bytes)
+      if (key === search) {
+        const index = JSON.parse((await decompress(bytes, {chunkSize: 256 * 1024})).toString())
+        if (Object.keys(index).length !== chapters.size || [...chapters].some(file => !validPassages(index[file]))) {
+          throw new Error('Índice incompatível com os capítulos autorizados')
+        }
+      }
     }
   }
-  await Promise.all(Array.from({length: 8}, worker))
-  const index = JSON.parse(gunzipSync(objects.get(search)!).toString())
-  if (Object.keys(index).length !== chapters.size || [...chapters].some(file => !validPassages(index[file]))) {
-    throw new Error('Índice incompatível com os capítulos autorizados')
+  try {
+    await Promise.all(Array.from({length: 8}, worker))
+  } catch (error) {
+    queue.length = 0
+    throw error
   }
   return { catalog, manifest, objects, search }
 }

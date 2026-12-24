@@ -1,4 +1,5 @@
 import { accessSync, chmodSync, constants, lstatSync } from 'node:fs'
+import { get } from 'node:http'
 
 if (process.argv.includes('--volume')) {
   const root = '/acervo'
@@ -36,3 +37,18 @@ if (process.argv.includes('--volume')) {
 }
 process.env.HOST ??= '127.0.0.1'
 await import('../.output/server/index.mjs')
+
+// Antecipe a primeira consulta da Railway. A própria rota compartilha a
+// carga em andamento e volta a conferir active em cada pedido, mesmo após erro.
+if (process.argv.includes('--volume')) {
+  const warmup = get({
+    hostname: '127.0.0.1', port: Number(process.env.NITRO_PORT), path: '/health/ready',
+    agent: false, signal: AbortSignal.timeout(30_000),
+  }, response => {
+    response.resume()
+    if (response.statusCode === 200) {
+      console.log(`Catálogo pronto em ${Math.round(process.uptime() * 1000)} ms desde o início do processo.`)
+    }
+  })
+  warmup.on('error', () => console.warn('Aguardando a próxima sonda do catálogo.'))
+}

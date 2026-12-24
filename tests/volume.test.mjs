@@ -3,8 +3,10 @@ import { mkdir, mkdtemp, readFile, rm, symlink, unlink, writeFile } from 'node:f
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { gzipSync } from 'node:zlib'
 import { publish } from '../scripts/publish.mjs'
 import { activate } from '../scripts/volume.mjs'
+import { digest } from '../src/library/catalog.server.ts'
 import { activeId, disk, loadEdition } from '../src/library/volume.server.ts'
 
 async function fixture(t) {
@@ -25,6 +27,29 @@ async function fixture(t) {
   await book('tres', 'draft')
   return { dir, volume, root, book }
 }
+
+test('a carga paralela só libera uma edição com índice e arquivos válidos', async t => {
+  const { root, dir } = await fixture(t)
+  const copy = join(dir, 'pacote')
+  const { id } = await publish(root, copy)
+  const read = disk(copy)
+  const catalog = JSON.parse(await read('catalogs', id))
+  const reads = new Set()
+  const edition = await loadEdition(async (prefix, key) => {
+    assert.ok(!reads.has(key))
+    reads.add(key)
+    return read(prefix, key)
+  }, id)
+  assert.deepEqual(reads, new Set([id, catalog.passagesV1, ...Object.values(catalog.files)]))
+  assert.equal(edition.objects.size, reads.size - 1)
+  // Mesmo com hashes corretos, um índice vazio não pode liberar os capítulos.
+  const index = gzipSync('{}')
+  const manifest = Buffer.from(JSON.stringify({...catalog, passagesV1:digest(index)}))
+  await assert.rejects(loadEdition(async (prefix, key) => {
+    if (prefix === 'catalogs') return manifest
+    return key === digest(index) ? index : read(prefix, key)
+  }, digest(manifest)), /Índice incompatível/)
+})
 
 test('um pacote corrompido não serve de base e a recuperação respeita a autorização atual', async t => {
   const { root, book, dir } = await fixture(t)

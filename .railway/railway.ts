@@ -5,7 +5,11 @@ export function configurar(sonda: '/health/ready' | '/health/live') {
   const acervo = volume('acervo')
   const leitor = service('tucanuvem', {
     source: github('amsterdan-dev/tucanuvem', { branch: 'main' }),
-    build: { builder: 'DOCKERFILE', dockerfilePath: 'Dockerfile' },
+    build: {
+      builder: 'DOCKERFILE', dockerfilePath: 'Dockerfile',
+      // O planejador do acervo também verifica essas exceções antes de publicar.
+      watchPatterns: ['**', '!/docs/**', '!/tests/**', '!/*.md', '!/.agents/skills/*/SKILL.md'],
+    },
     volumeMounts: { '/acervo': acervo },
     replicas: 1,
     healthcheck: sonda,

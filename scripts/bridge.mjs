@@ -17,6 +17,11 @@ export function startOperator() {
     serialization:'advanced', env:{PORT:env.PORT, RAILWAY_GIT_COMMIT_SHA:env.RAILWAY_GIT_COMMIT_SHA},
   })
   worker.on('error', () => console.error('Operador de entrega indisponível'))
+  // Ao fechar o HTTP o operador ocioso não deve reter o processo principal.
+  // Cada chamada pendente ainda mantém seu timer até a resposta ou o limite.
+  // O operador encerra ao receber disconnect do processo principal.
+  worker.unref()
+  worker.channel?.unref()
   const call = (action, args = {}) => new Promise((resolve, reject) => {
     const id = randomUUID()
     const receive = result => { if (result.id === id) finish(result) }

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { buildCatalog, localRoot, type Catalog } from './catalog.server'
+import type { Catalog } from './catalog.server'
 import { activeId, disk, loadEdition } from './volume.server'
 
 function snapshot(catalog: Catalog, load: (file: string, hash: string) => Promise<Buffer>, passages?: () => Promise<Buffer>) {
@@ -27,6 +27,13 @@ async function fromVolume(root: string, id: string) {
   return snapshot(catalog, async (_, key) => objects.get(key)!, async () => objects.get(search)!)
 }
 
+async function fromLocal() {
+  // Só a leitura dos originais precisa carregar o compilador de Markdown.
+  const { buildCatalog, localRoot } = await import('./catalog.server')
+  const root = localRoot()
+  return snapshot(await buildCatalog(root), file => readFile(join(root, file)))
+}
+
 export async function getSource(): Promise<Source> {
   const mode = process.env.TUCANUVEM_STORAGE
   const root = process.env.TUCANUVEM_VOLUME || '/acervo'
@@ -34,8 +41,7 @@ export async function getSource(): Promise<Source> {
   // A troca de versão não espera um TTL. Uma falha nunca reabre a versão anterior.
   const id = mode === 'volume' ? await activeId(root) : 'dev'
   if (cached?.id === id) return cached.source
-  const source = mode === 'volume' ? fromVolume(root, id)
-    : buildCatalog(localRoot()).then(catalog => snapshot(catalog, file => readFile(join(localRoot(), file))))
+  const source = mode === 'volume' ? fromVolume(root, id) : fromLocal()
   cached = { id, source }
   try {
     return await source

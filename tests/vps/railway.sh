@@ -7,13 +7,13 @@ image=$1
 package=$2
 version=$(cat "$package/VERSAO")
 revision=$(printf '%040d' 1)
-id=$(docker run --rm "${lab_labels[@]}" -d --network none --user 0 --volume /acervo \
+id=$(docker run "${lab_labels[@]}" -d --network none --user 0 --volume /acervo \
   -e PORT=4917 -e RAILWAY_VOLUME_MOUNT_PATH=/acervo \
   -e RAILWAY_PROJECT_ID=df202f55-92e2-4528-87e0-4c8b062adb4f \
   -e RAILWAY_ENVIRONMENT_ID=c7a4735e-3161-4050-b6d0-50f85867f008 \
   -e RAILWAY_SERVICE_ID=3c94f362-a50a-4010-b943-a34c05d8e1e2 \
   -e RAILWAY_GIT_COMMIT_SHA="$revision" "$image")
-trap 'docker stop -t 5 "$id" >/dev/null || true' EXIT
+trap 'docker rm -fv "$id" >/dev/null || true' EXIT
 run() { docker exec -i "$id" "$@"; }
 run node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
@@ -50,10 +50,18 @@ for (const path of ['', '/active', '/objects', '/catalogs']) {
   assert.throws(() => accessSync('/acervo' + path, constants.W_OK), /EACCES/)
 }
 JS
-docker restart -t 5 "$id" >/dev/null
+# Um operador ocioso não pode reter o servidor depois de SIGTERM. O restart
+# sozinho esconderia uma saída forçada pelo Docker ao esgotar o prazo.
+stop_reader() {
+  docker stop -t 5 "$id" >/dev/null
+  test "$(docker wait "$id")" = 0
+}
+stop_reader
+docker start "$id" >/dev/null
 for i in {1..30}; do
-  if run node scripts/health.mjs; then
-    echo 'Railway simulada · volume vazio, versão, interrupção, ativação, porta, permissões e reinício conferidos.'
+  if docker logs "$id" 2>&1 | grep -E '^Catálogo pronto em [0-9]+ ms' && run node scripts/health.mjs; then
+    stop_reader
+    echo 'Railway simulada · volume vazio, versão, interrupção, ativação, porta, permissões, aquecimento e desligamento conferidos.'
     exit 0
   fi
   sleep 1
