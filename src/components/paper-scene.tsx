@@ -15,15 +15,15 @@ export function PaperShapes() {
       <defs>
         <RiverShapes/>
         <g id="forest-back">
-          <use href="#stem" transform="translate(29 262) rotate(17) scale(.61)" fill="#07756e" color="#07756e"/>
-          <use href="#split-leaf" transform="translate(31 270) rotate(36) scale(.56)" fill="#08b891"/>
-          <use href="#palm" transform="translate(20 254) rotate(9) scale(.54)" fill="#2453b2"/>
+          <use href="#mata:stem" transform="translate(29 262) rotate(17) scale(.61)" fill="#07756e" color="#07756e"/>
+          <use href="#mata:split-leaf" transform="translate(31 270) rotate(36) scale(.56)" fill="#08b891"/>
+          <use href="#mata:palm" transform="translate(20 254) rotate(9) scale(.54)" fill="#2453b2"/>
         </g>
         <g id="forest-front">
-          <use href="#bloom" transform="translate(47 253) rotate(17) scale(.64)"/>
-          <use href="#palm" transform="translate(27 268) rotate(58) scale(.56)" fill="#0c8a97"/>
-          <use href="#palm" transform="translate(26 272) rotate(32) scale(.4)" fill="#16cfac"/>
-          <use href="#palm" transform="translate(30 273) rotate(87) scale(.34)" fill="#17427c"/>
+          <use href="#mata:bloom" transform="translate(47 253) rotate(17) scale(.64)"/>
+          <use href="#mata:palm" transform="translate(27 268) rotate(58) scale(.56)" fill="#0c8a97"/>
+          <use href="#mata:palm" transform="translate(26 272) rotate(32) scale(.4)" fill="#16cfac"/>
+          <use href="#mata:palm" transform="translate(30 273) rotate(87) scale(.34)" fill="#17427c"/>
         </g>
         <g id="sea-back">
           <path fill="#0676b6" d="M13 265C28 220 8 195 47 153C39 202 78 185 40 262Z"/>
@@ -46,7 +46,7 @@ export function PaperShapes() {
           <path fill="#302077" d="M61 141L58 178L79 257L90 224Z"/>
           <path fill="#bcbcff" d="M48 178L61 141L74 178L64 170L59 181L56 169Z"/>
           <path fill="#ffe7c0" d="M53 164L61 141L59 162Z"/>
-          <use href="#cloud" transform="translate(47 191) scale(.2)" fill="#e4bbfc"/>
+          <use href="#mata:cloud" transform="translate(47 191) scale(.2)" fill="#e4bbfc"/>
         </g>
         <g id="paper-pine">
           <path d="M0 0L-15 -4L-4 -21L-12 -18L-3 -38L-9 -35L0 -66L9 -35L3 -38L12 -18L4 -21L15 -4Z"/>
@@ -63,7 +63,7 @@ export function PaperShapes() {
           <path fill="#282061" d="M77 87A25 25 0 1 0 90 121Q64 119 77 87"/>
           <path fill="#ffb637" d="M70 88A22 22 0 1 0 86 123Q56 119 70 88"/>
           <path fill="#ffe375" d="M70 88A20 20 0 0 0 86 123Q56 119 70 88"/>
-          <use href="#star" x="81" y="103" fill="#ff7b39"/>
+          <use href="#mata:star" x="81" y="103" fill="#ff7b39"/>
         </g>
         <g id="paper-eye">
           <circle r="3.5" fill="#140f36"/><circle cx="1.15" cy="-1.15" r="1.23" fill="#fff"/>

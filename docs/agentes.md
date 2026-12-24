@@ -25,7 +25,7 @@ git show -s --format='%H %s' "$fixada"
 git diff --stat "$fixada" HEAD -- src/library scripts/publish.mjs scripts/publication-cache.mjs tests package.json package-lock.json
 ```
 
-A consulta à main exige acesso ao GitHub. Para repetir uma execução antiga, use o SHA que ela registrou. Se faltar o commit, confira o repositório, faça `git fetch origin main` e verifique novamente. Um SHA válido do leitor tem 40 dígitos hexadecimais. Se o diff afetar a tarefa, reproduza também com a revisão da main no início da execuçãoda. Uma edição de livro não requer atualizar o SHA. Para uma mudança de contrato siga [a sequência entre os dois repositórios](desenvolvimento.md#compatibilidade).
+A consulta à main exige acesso ao GitHub. Para repetir uma execução antiga, use o SHA que ela registrou. Se faltar o commit, confira o repositório, faça `git fetch origin main` e verifique novamente. Um SHA válido do leitor tem 40 dígitos hexadecimais. Se o diff afetar a tarefa, reproduza também com a revisão da main no início da execução. Uma edição de livro não requer atualizar o SHA. Para uma mudança de contrato siga [a sequência entre os dois repositórios](desenvolvimento.md#compatibilidade).
 
 ## Testes por área
 
@@ -38,9 +38,21 @@ Na raiz de `tucanuvem`, use `npm ci` quando necessário, depois `npm run check`.
 | Links e catálogo | `npm run build` e `node --test tests/library.test.mjs` | Páginas, âncoras, MIME e recursos. Links externos ficam fora da verificação. |
 | Publicador e cache | `npm run build` e `node --test tests/publish.test.mjs tests/incremental.test.mjs tests/volume.test.mjs` | Volume descartável, Git temporário, versão anterior, retomada após falha, retirada de rascunhos e comparação com um índice completo. Não comprova uma gravação real. |
 | Imagem do leitor | `./m preparar-site` | Saúde com e sem catálogo, leitura, busca, falha e recuperação, imagem sem originais. |
+| Fluxos no navegador | `npm run test:browser` depois do build | Chromium local com dados fictícios. Veja a preparação abaixo. |
 | Integração completa | `npm run check` | Tipos, build e todos os `tests/*.test.mjs` em série. Exija código de saída zero e confira os totais. |
 
 Os [testes de acesso](../tests/auth.test.mjs) criam um acervo temporário com livros públicos, rascunhos e fichas sem autorização. [server.mjs](../tests/support/server.mjs) isola o ambiente do build local. A suíte de catálogo percorre o acervo real.
+
+A [suíte de navegador](../tests/browser/reader.test.mjs) é opcional e fica fora da imagem e do Actions. Ela usa um perfil temporário, restringe os pedidos das páginas ao servidor local e roda verificações de acessibilidade com axe. Instale as ferramentas de teste em uma pasta à parte e ajuste o caminho de Chrome ou Chromium ao seu sistema.
+
+```sh
+ferramentas=$(mktemp -d)
+npm install --prefix "$ferramentas" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.66.1 axe-core@4.14.1
+npm run build
+NODE_PATH="$ferramentas/node_modules" CHROME_BIN=/usr/bin/google-chrome npm run test:browser
+```
+
+Para a revisão manual, use os dois temas e telas em pé e deitadas. Confira se o foco fica visível, se o leitor retoma no parágrafo esperado e se o histórico preserva a última posição após navegar para outro capítulo.
 
 Para repetir a validação do acervo com **a revisão da main no início da execução** sem trocar a branch do usuário, volte à raiz de `tucanuvem`, confira que o commit é confiável e use um diretório temporário privado. O acervo lido ainda é o do disco. Mudanças locais também entram na validação.
 

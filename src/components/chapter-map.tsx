@@ -76,8 +76,8 @@ function Path(props: { data: ReaderData; select: (event: MouseEvent, chapter: st
               <Link to={readerRoute} state={true} params={readerParams(props.data.book.id, props.data.language, chapter.id)}
                 tabIndex={(focused() ?? props.data.chapter.id) === chapter.id ? 0 : -1} onFocus={() => setFocused(chapter.id)}
                 aria-current={props.data.chapter.id === chapter.id ? 'page' : undefined} onClick={event => props.select(event, chapter.id)}>
-                <span aria-hidden="true" class="waypoint">
-                  <Show when={chapter.id !== 'sumario'} fallback={<BookOpen size={19}/>}>{waypointNumber(props.data.chapters, i())}</Show>
+                <span class="waypoint">
+                  <Show when={chapter.id !== 'sumario'} fallback={<BookOpen size={19} aria-hidden="true"/>}>{waypointNumber(props.data.chapters, i())}</Show>
                 </span>
                 <span lang={props.data.language}>{chapter.title.replace(/^(?:Capítulo )?\d+[. —–:-]+/i,'')}</span>
               </Link>
@@ -99,11 +99,30 @@ export function ChapterMap(props: { data: ReaderData }) {
   let zoom!: HTMLDivElement
   let leaving = false
   let navigating = false
+  let returnTo: HTMLElement | undefined
+  function forgetOrigin() {
+    returnTo?.removeAttribute('data-map-origin')
+    returnTo = undefined
+  }
+  onCleanup(forgetOrigin)
+
+  function buttonInView() {
+    const rect = button.getBoundingClientRect()
+    return rect.top < window.innerHeight && rect.bottom > 0
+  }
 
   async function change(next: boolean) {
     if (leaving) return
-    if (next) navigating = false
-    if (next || !moving()) return setOpen(next)
+    if (next) {
+      navigating = false
+      // The command palette can open the map far below its header button.
+      const focus = document.activeElement
+      returnTo = focus instanceof HTMLElement && (focus.closest('.book-document') || !buttonInView()) ? focus : undefined
+      // Navigation starts while Kobalte still owns focus inside the dialog.
+      returnTo?.setAttribute('data-map-origin', '')
+      return setOpen(true)
+    }
+    if (!moving() || !buttonInView()) return setOpen(false)
     // Keep the focus trap and scroll lock until the panel reaches its button.
     leaving = true
     await foldMap(button, panel, overlay, false)
@@ -150,16 +169,18 @@ export function ChapterMap(props: { data: ReaderData }) {
               event.preventDefault()
               here.focus({preventScroll: true})
             }
-            if (moving()) void foldMap(button, panel, overlay, true)
+            if (moving() && buttonInView()) void foldMap(button, panel, overlay, true)
           }}
           onCloseAutoFocus={event => {
-            if (!navigating) return
+            const target = navigating ? document.querySelector<HTMLElement>('.chapter-intro h1') : returnTo
+            forgetOrigin()
+            if (!target) return
             event.preventDefault()
             // Kobalte always restores the modal trigger after this callback.
             queueMicrotask(() => {
-              if (document.activeElement === button) {
-                document.querySelector<HTMLElement>('.chapter-intro h1')?.focus({preventScroll: true})
-              }
+              if (document.activeElement !== button) return
+              if (target === document.body || !target.isConnected) button.blur()
+              else target.focus({preventScroll: true})
             })
           }}>
           <div class="map-heading">

@@ -87,8 +87,10 @@ async function bookEdition(root: string, folder: string, language: Language, fil
     id: 'sumario', title: language === 'en' ? 'Contents' : 'Sumário', file: path,
   }]
   for (const name of orderedFiles) {
+    const id = slug(name.replace(/\.md$/i, ''))
+    if (!id) throw new Error(`Capítulo sem identificador em ${folder}/${name}`)
     chapters.push({
-      id: slug(name.replace(/\.md$/i, '')),
+      id,
       title: chapterTitle(name, toc),
       file: folder + '/' + name,
     })
@@ -120,7 +122,9 @@ async function indexCollection(root: string, collection: Collection, files: Cata
       if (only && access !== 'draft') throw new Error('Autorização inválida em ' + base)
       continue
     }
-    if (!name || !/^\d+ª edição$/.test(edition) || !/^\d{4}(?:-\d{2}){0,2}$/.test(publication)) {
+    if (typeof name !== 'string' || !name.trim() || (project !== undefined && typeof project !== 'string') ||
+        typeof edition !== 'string' || !/^\d+ª edição$/.test(edition) ||
+        typeof publication !== 'string' || !/^\d{4}(?:-\d{2}){0,2}$/.test(publication)) {
       throw new Error('Confira os metadados em ' + base)
     }
     const id = slug([name, edition, publication].join(' - '))

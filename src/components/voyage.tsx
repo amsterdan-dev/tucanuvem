@@ -7,7 +7,7 @@ import { searchBooks } from '../library/queries'
 import { searchKey, type SearchHit } from '../library/model'
 import { fauna } from './fauna'
 import { islandOffset, loopDialogTab, plainKey } from './keyboard'
-import { usePreferences } from './preferences'
+import { PreferenceNotice, usePreferences } from './preferences'
 import { easeOut } from './scene-motion'
 import { useVoyageActions, type Command } from './voyage-actions'
 import { Bank, Coast, Island, Lighthouse } from './voyage-scene'
@@ -15,7 +15,7 @@ import { Bank, Coast, Island, Lighthouse } from './voyage-scene'
 type Option = SearchHit | Command
 const optionId = (index: number) => 'voyage-result-' + index
 const bookName = (hit: SearchHit) => hit.book.project || hit.book.title
-const title = (hit: SearchHit) => hit.chapter.id === 'sumario' ? hit.book.title : hit.chapter.title.replace(/^\d+\.\s+/, '')
+const title = (hit: SearchHit) => hit.chapter.id === 'sumario' ? hit.chapter.title : hit.chapter.title.replace(/^\d+\.\s+/, '')
 function detail(hit: SearchHit) {
   const number = hit.chapter.id.match(/^(\d+[a-z]?)(?:-|$)/)?.[1]
   const chapter = hit.chapter.id === 'sumario' ? fauna(hit.book.project).animal : number ? 'Capítulo ' + number : ''
@@ -23,13 +23,15 @@ function detail(hit: SearchHit) {
 }
 
 function Highlight(props: {text: string; term: string}) {
+  const text = () => props.text.normalize('NFC')
   const range = createMemo(() => {
     const term = searchKey(props.term.trim())
-    const start = term ? searchKey(props.text).indexOf(term) : -1
-    return start < 0 ? undefined : {start, end: start + term.length}
+    const normalized = searchKey(text())
+    const start = term ? normalized.indexOf(term) : -1
+    return start < 0 || normalized.length !== text().length ? undefined : {start, end: start + term.length}
   })
   return <Show when={range()} fallback={props.text}>{r => <>
-    {props.text.slice(0, r().start)}<mark>{props.text.slice(r().start, r().end)}</mark>{props.text.slice(r().end)}
+    {text().slice(0, r().start)}<mark>{text().slice(r().start, r().end)}</mark>{text().slice(r().end)}
   </>}</Show>
 }
 
@@ -51,7 +53,10 @@ export function Voyage(props: ParentProps) {
   const [opened, setOpened] = createSignal(false)
   const [query, setQuery] = createSignal('')
   const [command, setCommand] = createSignal<string>()
-  const [asList, setAsList] = createSignal(false)
+  const [commandHit, setCommandHit] = createSignal<SearchHit>()
+  const [compact, setCompact] = createSignal(false)
+  const [listChoice, setListChoice] = createSignal<boolean>()
+  const asList = () => listChoice() ?? compact()
   const [cursor, setCursor] = createSignal(0)
   const [action, setAction] = createSignal(0)
   const [hits, setHits] = createSignal<SearchHit[]>([])
@@ -69,7 +74,7 @@ export function Voyage(props: ParentProps) {
   const options = createMemo<Option[]>(() => {
     if (!commands()) return hits()
     const needle = searchKey(command()!.trim())
-    return available(query().trim() ? selection() : undefined)
+    return available(commandHit())
       .filter(item => searchKey(item.title + ' ' + item.detail).includes(needle))
   })
   const total = () => options().length
@@ -148,6 +153,7 @@ export function Voyage(props: ParentProps) {
     dialog.close()
     setOpened(false)
     setCommand(undefined)
+    setCommandHit(undefined)
     setQuery('')
     setHits([])
     setAnnouncement('')
@@ -159,6 +165,8 @@ export function Voyage(props: ParentProps) {
   }
   function lighthouse(filter = '') {
     openFirst = false
+    // Keep the same actions under the cursor even if a search finishes while typing.
+    if (!commands()) setCommandHit(!pending() && query().trim() ? selection() : undefined)
     setCommand(filter)
     setAction(0)
     setAnnouncement('')
@@ -183,7 +191,7 @@ export function Voyage(props: ParentProps) {
     else {
       option.run()
       if (commands()) {
-        setAnnouncement('Comando executado. ' + option.title + '.')
+        setAnnouncement(prefs.temporary() ? '' : 'Comando executado. ' + option.title + '.')
         focusSearch()
       }
     }
@@ -212,6 +220,10 @@ export function Voyage(props: ParentProps) {
   }
   onMount(() => {
     setMac(/Mac|iPhone|iPad/.test(navigator.platform))
+    const shortScreen = matchMedia('(max-height: 560px)')
+    const fit = () => setCompact(shortScreen.matches)
+    fit()
+    shortScreen.addEventListener('change', fit)
     function shortcut(event: KeyboardEvent) {
       if (event.defaultPrevented || event.isComposing || event.shiftKey || event.altKey ||
           !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return
@@ -223,6 +235,7 @@ export function Voyage(props: ParentProps) {
     window.addEventListener('resize', aim)
     onCleanup(router.subscribe('onBeforeNavigate', () => { if (opened()) close() }))
     onCleanup(() => {
+      shortScreen.removeEventListener('change', fit)
       document.removeEventListener('keydown', shortcut)
       window.removeEventListener('resize', aim)
     })
@@ -246,7 +259,7 @@ export function Voyage(props: ParentProps) {
           <div class="voyage-logo">{props.children}</div>
           <div class="voyage-tools">
             <Show when={!commands()}>
-              <button type="button" onClick={() => {setAsList(!asList()); focusSearch()}}>
+              <button type="button" onClick={() => {setListChoice(!asList()); focusSearch()}}>
                 <Show when={asList()} fallback={<List size={18} aria-hidden="true"/>}><BookOpen size={18} aria-hidden="true"/></Show>
                 {asList() ? 'Ilhas' : 'Lista'}
               </button>
@@ -321,7 +334,7 @@ export function Voyage(props: ParentProps) {
           <div class="voyage-cross">
             <button type="button" aria-label="Resultado anterior" disabled={total() < 2} onClick={() => choose(current()-1)}><ChevronLeft/></button>
             <div class="voyage-page" ref={preview}>
-              <div class="voyage-meta">{detail(hit())}<svg viewBox="-10 -11 20 22" width="13" height="14" fill="currentColor" aria-hidden="true"><use href="#star"/></svg>{current()+1} de {total()}</div>
+              <div class="voyage-meta">{detail(hit())}<svg viewBox="-10 -11 20 22" width="13" height="14" fill="currentColor" aria-hidden="true"><use href="#mata:star"/></svg>{current()+1} de {total()}</div>
               <h2 classList={{long: title(hit()).length > 33}}>{title(hit())}</h2>
               <Show when={hit().excerpt || (hit().chapter.id !== 'sumario' && hit().book.title)}>{text =>
                 <p lang={hit().language}><Highlight text={text()} term={query()}/></p>}
@@ -340,6 +353,7 @@ export function Voyage(props: ParentProps) {
           </button>
         </div>
       </Show>
+      <PreferenceNotice />
     </dialog>
   </>
 }

@@ -1,4 +1,4 @@
-import { Link, useLocation } from '@tanstack/solid-router'
+import { Link, useLocation, useNavigate } from '@tanstack/solid-router'
 import { ArrowUpRight, Bookmark, BookOpen, CircleCheck, Heart } from 'lucide-solid'
 import { animate, inView } from 'motion'
 import { onCleanup, createEffect, Show } from 'solid-js'
@@ -6,6 +6,7 @@ import { categories, categoriesFor } from '../library/categories'
 import { defaultLanguage, readerParams, readerRoute, type BookSummary } from '../library/model'
 import type { CatalogSearch } from './catalog-filters'
 import { usePreferences } from './preferences'
+import { resumeFragment, shelfDestination } from './reading-state'
 import { fauna } from './fauna'
 import { PaperScene } from './paper-scene'
 import { ListLandscape } from './paper/river'
@@ -14,8 +15,9 @@ export function FavoriteBook(props: { book: BookSummary; label?: boolean; announ
   const prefs = usePreferences()
   const favorite = () => prefs.favorite(props.book.id)
   const action = () => favorite() ? 'Remover dos favoritos' : 'Adicionar aos favoritos'
+  const label = () => props.label ? (favorite() ? 'Favorito' : 'Favoritar') : action()
   return (
-    <button class="favorite-book" type="button" aria-label={action() + ' — ' + props.book.title} aria-pressed={favorite()}
+    <button class="favorite-book" type="button" aria-label={label() + ' — ' + props.book.title} aria-pressed={favorite()}
       tabIndex={!props.label && prefs.ready() ? -1 : undefined}
       title={action()} onClick={e => {
         prefs.toggleFavorite(props.book.id)
@@ -41,8 +43,23 @@ export function BookCard(props: {
   const edition = () => props.book.editions.find(({ language }) => language === (props.search.idioma ?? defaultLanguage))
     ?? props.book.editions[0]
   const progress = () => prefs.progress(props.book.id)
-  const place = () => progress()?.place
-  const language = () => place()?.language ?? edition().language
+  const destination = () => shelfDestination(props.book, props.search.idioma, progress()?.place)
+  const navigate = useNavigate()
+  const shelf = () => ({ search: props.search, key: shelfKey(), position: props.index })
+  // A new tab only receives the href. It starts at the summary and resolves
+  // its own saved place. In this tab we can go there directly with history state.
+  function openMarked(event: MouseEvent) {
+    const resume = destination()
+    if (!resume || event.defaultPrevented || event.button !== 0 ||
+      event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    void navigate({
+      to: readerRoute, params: readerParams(resume.book, resume.place.language, resume.place.chapter),
+      hash: resume.place.anchor, hashScrollIntoView: false, viewTransition: prefs.moving(),
+      state: { shelf: shelf(), resume },
+    })
+  }
+  const language = () => destination()?.place.language ?? edition().language
   const art = () => fauna(props.book.project)
   let seen = false
   createEffect(() => {
@@ -65,10 +82,11 @@ export function BookCard(props: {
 
   return (
     <div ref={item} class="volume" data-book={props.book.id} style={{'--volume': art().color, '--entry-delay': (props.index % 5) * 55 + 'ms'}}>
-      <Link to={readerRoute} params={readerParams(props.book.id, language(), place()?.chapter)}
-        hash={place()?.anchor} hashScrollIntoView={{block: 'center', behavior: 'instant'}}
+      <Link to={readerRoute} params={readerParams(props.book.id, language())}
+        hash={destination() ? resumeFragment : undefined} hashScrollIntoView={false}
+        onClick={openMarked} preload={destination() ? false : 'intent'}
         class="book-card" viewTransition={prefs.moving()}
-        state={{shelf: { search: props.search, key: shelfKey() }}}
+        state={{shelf: shelf()}}
         tabIndex={prefs.ready() ? (props.current ? 0 : -1) : undefined}
         aria-keyshortcuts="Space" aria-describedby={prefs.favorite(props.book.id) ? 'shelf-favorite' : 'shelf-not-favorite'}>
         <div class="book-card-art" data-landing={landing() ? '' : undefined}
@@ -93,7 +111,7 @@ export function BookCard(props: {
             <span>{categoriesFor(props.book).map(key => categories[key]).join(' · ')}</span>
             <span>{props.book.edition} · {props.book.publication.slice(0, 4)}</span>
             <span>{props.search.idioma ? edition().language.toUpperCase() : props.book.editions.map(({ language }) => language.toUpperCase()).join(' / ')}</span>
-            <Show when={place()}>
+            <Show when={progress()?.place}>
               <span><Bookmark size={14} fill="currentColor" aria-hidden="true" /> Lendo</span>
             </Show>
             <Show when={progress()?.completed}>
@@ -101,7 +119,7 @@ export function BookCard(props: {
             </Show>
           </div>
         </div>
-        <span class="visually-hidden">{place() ? 'Retomar leitura no marcador' : 'Abrir edição'} em {language() === 'en' ? 'inglês' : 'português'}.</span>
+        <span class="visually-hidden">{destination() ? 'Retomar leitura no marcador' : 'Abrir edição'} em {language() === 'en' ? 'inglês' : 'português'}.</span>
         <ArrowUpRight class="open-volume" aria-hidden="true"/>
         <ListLandscape/>
       </Link>

@@ -20,10 +20,8 @@
   visibility: hidden;
   user-select: none;
 }
-.markdown-body p:is(:hover, :focus-visible, :has(:focus-visible), [data-enlarged]) > .paragraph-tools { visibility: visible; }
-@media (hover: none), (any-pointer: coarse) {
-  .markdown-body p:focus-within > .paragraph-tools { visibility: visible; }
-}
+/* Keep both buttons visible while focus moves from the text into the toolbar. */
+.markdown-body p:is(:hover, :focus-within, [data-enlarged]) > .paragraph-tools { visibility: visible; }
 .paragraph-tools > div {
   display: grid;
   padding: 2px;

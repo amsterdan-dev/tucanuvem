@@ -30,8 +30,8 @@ export function Turtle() {
   return <>
     <use class="paper-back" href="#sea-back"/>
     <g class="paper-front">
-      <use href="#palm" transform="translate(36 271) rotate(50) scale(.54)" fill="#007c79"/>
-      <use href="#palm" transform="translate(39 272) rotate(31) scale(.38)" fill="#44c682"/>
+      <use href="#mata:palm" transform="translate(36 271) rotate(50) scale(.54)" fill="#007c79"/>
+      <use href="#mata:palm" transform="translate(39 272) rotate(31) scale(.38)" fill="#44c682"/>
     </g>
     <g class="paper-sky">
       <g class="turtle-glide">

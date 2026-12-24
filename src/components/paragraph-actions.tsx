@@ -4,14 +4,15 @@ import { Portal } from 'solid-js/web'
 import type { ReaderData } from '../library/model'
 import { loopDialogTab, plainKey } from './keyboard'
 import { usePreferences } from './preferences'
-import { chapterAnchor } from './reading-state'
+import { chapterAnchor, markedParagraph, paragraphSignature } from './reading-state'
 
 export function ParagraphActions(props: {body: HTMLDivElement; data: ReaderData}) {
   const prefs = usePreferences()
   const [current, setCurrent] = createSignal<HTMLParagraphElement>()
   const [notice, setNotice] = createSignal('')
-  const marked = () => chapterAnchor(props.data, prefs.progress(props.data.book.id)?.place)
-  const selected = () => !!current() && current()?.id === marked()
+  const place = () => prefs.progress(props.data.book.id)?.place
+  const [marked, setMarked] = createSignal<HTMLParagraphElement>()
+  const selected = () => !!current() && current() === marked()
   const action = () => selected() ? 'Remover marcador' : 'Marcar onde parei'
   let dialog!: HTMLDialogElement
   let enlarged!: HTMLDivElement
@@ -20,8 +21,12 @@ export function ParagraphActions(props: {body: HTMLDivElement; data: ReaderData}
 
   function bookmark(paragraph: HTMLParagraphElement) {
     const {book, chapter, language} = props.data
-    prefs.toggleProgress(book.id, {language, chapter: chapter.id, anchor: paragraph.id})
-    setNotice(selected() ? 'Última parada marcada neste parágrafo.' : 'Marcador removido.')
+    const saved = place()
+    const remove = selected() && saved
+    prefs.toggleProgress(book.id, remove || {
+      language, chapter: chapter.id, anchor: paragraph.id, signature: paragraphSignature(paragraph),
+    })
+    setNotice(remove ? 'Marcador removido.' : 'Última parada marcada neste parágrafo.')
   }
 
   function finish() {
@@ -76,9 +81,10 @@ export function ParagraphActions(props: {body: HTMLDivElement; data: ReaderData}
   })
 
   createEffect(() => {
-    const anchor = marked()
-    const paragraph = anchor && document.getElementById(anchor)
-    if (!paragraph || !props.body.contains(paragraph)) return
+    const saved = place()
+    const paragraph = saved && chapterAnchor(props.data, saved) ? markedParagraph(props.body, saved) : undefined
+    setMarked(paragraph)
+    if (!paragraph) return
     paragraph.setAttribute('data-bookmarked', '')
     onCleanup(() => paragraph.removeAttribute('data-bookmarked'))
   })
@@ -91,17 +97,31 @@ export function ParagraphActions(props: {body: HTMLDivElement; data: ReaderData}
     if (!paragraphs.length) return
     let cursor = paragraphs[0]
     cursor.tabIndex = 0
+    function setCursor(paragraph: HTMLParagraphElement) {
+      if (cursor === paragraph) return
+      cursor.tabIndex = -1
+      cursor = paragraph
+      cursor.tabIndex = 0
+    }
     function activate(event: PointerEvent | FocusEvent) {
       if (dialog.open || !(event.target instanceof Element)) return
-      if (event instanceof PointerEvent && event.type === 'pointermove' && event.buttons) return
       const p = event.target.closest('p')
       if (p === current() && event.type !== 'focusin') return
-      if (!p || !paragraphs.includes(p)) return
-      if (event.type === 'focusin' && cursor !== p) {
-        cursor.tabIndex = -1
-        cursor = p
-        cursor.tabIndex = 0
+      if (event.type === 'pointermove') {
+        if (event instanceof PointerEvent && event.buttons) return
+        // Moving the portal would detach the control being used by keyboard.
+        const focus = document.activeElement
+        if (focus?.matches(':focus-visible') && current()?.contains(focus)) return
       }
+      if (event.type === 'focusin' && event.target.matches('h1,h2,h3,h4,h5,h6')) {
+        // After a section jump, Tab should reach that section's paragraphs.
+        const heading = event.target
+        const next = paragraphs.find(p => heading.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING)
+        if (next) setCursor(next)
+        return
+      }
+      if (!p || !paragraphs.includes(p)) return
+      if (event.type === 'focusin') setCursor(p)
       setCurrent(p)
     }
     function move(event: KeyboardEvent) {

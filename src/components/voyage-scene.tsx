@@ -10,7 +10,7 @@ function grove(x: number, y: number, s: number, t = 0) {
   ][t]
   const p = (name: string, X: number, rot: number, r: number, c: number, Y = 0) => (
     <use
-      href={`#${name}`}
+      href={`#mata:${name}`}
       transform={`translate(${X} ${Y}) rotate(${rot}) scale(${r})`}
       fill={greens[c]}
       color={greens[c]}
@@ -45,7 +45,7 @@ const starry = (w: number, h: number, n: number) => (
         <use
           class="voyage-flash"
           style={`animation-delay:-${(i % 5) * 0.38}s`}
-          href="#star"
+          href="#mata:star"
           transform={`translate(${x} ${y}) scale(${0.28 + (i % 7) * 0.095})`}
         />
       ) : (
@@ -61,41 +61,41 @@ export function Coast() {
   return (
     <svg class="coast" aria-hidden="true" viewBox="0 0 1440 840" preserveAspectRatio="none">
       <defs>
-        <linearGradient id="voyage-sky" x2="0" y2="1">
+        <linearGradient id="mata:voyage-sky" x2="0" y2="1">
           <stop stop-color="var(--s1)" />
           <stop offset=".47" stop-color="var(--s2)" />
           <stop offset=".83" stop-color="var(--s3)" />
           <stop offset="1" stop-color="#ffae73" />
         </linearGradient>
-        <radialGradient id="voyage-haze" cx=".5" cy="1" r=".65">
+        <radialGradient id="mata:voyage-haze" cx=".5" cy="1" r=".65">
           <stop stop-color="#ffdd6b" stop-opacity=".8" />
           <stop offset=".6" stop-color="#ff4145" stop-opacity=".26" />
           <stop offset="1" stop-color="#ff84c9" stop-opacity="0" />
         </radialGradient>
-        <linearGradient id="voyage-ocean" x2=".08" y2="1">
+        <linearGradient id="mata:voyage-ocean" x2=".08" y2="1">
           <stop stop-color="var(--w1)" />
           <stop offset=".55" stop-color="var(--w2)" />
           <stop offset="1" stop-color="var(--w3)" />
         </linearGradient>
-        <linearGradient id="voyage-fog" x2="0" y2="1">
+        <linearGradient id="mata:voyage-fog" x2="0" y2="1">
           <stop stop-color="#fff1bb" />
           <stop offset="1" stop-color="#ffa299" />
         </linearGradient>
       </defs>
-      <path fill="url(#voyage-sky)" d="M0 0h1440v487H0z" />
-      <path fill="url(#voyage-haze)" d="M0 0h1440v486H0z" />
+      <path fill="url(#mata:voyage-sky)" d="M0 0h1440v487H0z" />
+      <path fill="url(#mata:voyage-haze)" d="M0 0h1440v486H0z" />
       {starry(1435, 390, 188)}
       <g class="lagoon-sun" fill="#ffecaf">
         <circle cx="720" cy="408" r="206" opacity=".08" />
         <circle cx="720" cy="408" r="171" opacity=".15" />
         <circle cx="720" cy="408" r="131" />
       </g>
-      <g fill="url(#voyage-fog)" opacity=".37" class="breeze">
-        <use href="#cloud" transform="translate(87 219) scale(.98)" />
-        <use href="#cloud" transform="translate(0 241) scale(.68)" />
-        <use href="#cloud" transform="translate(401 275) scale(.82)" />
-        <use href="#cloud" transform="translate(850 255) scale(.68)" />
-        <use href="#cloud" transform="translate(1090 198) scale(1.22)" />
+      <g fill="url(#mata:voyage-fog)" opacity=".37" class="breeze">
+        <use href="#mata:cloud" transform="translate(87 219) scale(.98)" />
+        <use href="#mata:cloud" transform="translate(0 241) scale(.68)" />
+        <use href="#mata:cloud" transform="translate(401 275) scale(.82)" />
+        <use href="#mata:cloud" transform="translate(850 255) scale(.68)" />
+        <use href="#mata:cloud" transform="translate(1090 198) scale(1.22)" />
       </g>
       <g fill="var(--b1)">
         {wing(334, 162, 0.94)}
@@ -114,13 +114,13 @@ export function Coast() {
         fill="var(--b3)"
       />
       <g fill="var(--b4)">
-        <use href="#tree" transform="translate(71 256) scale(.58)" />
-        <use href="#tree" transform="translate(158 346) scale(.29)" />
-        <use href="#tree" transform="translate(1261 313) scale(.47)" />
-        <use href="#tree" transform="translate(1350 218) scale(.83)" />
+        <use href="#mata:tree" transform="translate(71 256) scale(.58)" />
+        <use href="#mata:tree" transform="translate(158 346) scale(.29)" />
+        <use href="#mata:tree" transform="translate(1261 313) scale(.47)" />
+        <use href="#mata:tree" transform="translate(1350 218) scale(.83)" />
         <path d="M0 277Q86 315 149 378Q177 400 304 420T531 487H0ZM1440 274L1340 324Q1263 392 1143 409L893 492H1440Z" />
       </g>
-      <path d="M0 478h1440v362H0z" fill="url(#voyage-ocean)" />
+      <path d="M0 478h1440v362H0z" fill="url(#mata:voyage-ocean)" />
       <g fill="#ffac86" opacity=".7">
         {loop(18, (i) => (
           <ellipse
@@ -236,8 +236,8 @@ export function Bank() {
               r={1.4 + (i % 3)}
             />
           ))}
-          <use href="#star" transform="translate(115 96) scale(.74)" />
-          <use href="#star" transform="translate(1298 137) scale(.79)" />
+          <use href="#mata:star" transform="translate(115 96) scale(.74)" />
+          <use href="#mata:star" transform="translate(1298 137) scale(.79)" />
         </g>
       </svg>
     </>
@@ -247,37 +247,37 @@ export function Lighthouse() {
   return (
     <svg class="beacon" viewBox="0 0 1440 840" aria-hidden="true" preserveAspectRatio="xMinYMid slice">
       <defs>
-        <radialGradient id="voyage-flare">
+        <radialGradient id="mata:voyage-flare">
           <stop stop-color="#fffad4" offset=".12" />
           <stop stop-color="#fff47a" offset=".25" stop-opacity=".8" />
           <stop stop-color="#ff924e" offset=".65" stop-opacity=".29" />
           <stop offset="1" stop-color="#ff547a" stop-opacity="0" />
         </radialGradient>
-        <linearGradient id="voyage-beam">
+        <linearGradient id="mata:voyage-beam">
           <stop stop-color="#fffddb" stop-opacity=".98" />
           <stop offset=".52" stop-color="#ffe792" stop-opacity=".78" />
           <stop offset="1" stop-color="#ffc38b" stop-opacity=".05" />
         </linearGradient>
-        <linearGradient id="voyage-rock" x2=".22" y2="1">
+        <linearGradient id="mata:voyage-rock" x2=".22" y2="1">
           <stop stop-color="#50398b" />
           <stop offset="1" stop-color="#151340" />
         </linearGradient>
-        <linearGradient id="voyage-cliff" x2=".6" y2="1">
+        <linearGradient id="mata:voyage-cliff" x2=".6" y2="1">
           <stop stop-color="#e64f6f" />
           <stop offset="1" stop-color="#532f85" />
         </linearGradient>
-        <linearGradient id="voyage-top" x2="0" y2="1">
+        <linearGradient id="mata:voyage-top" x2="0" y2="1">
           <stop stop-color="#ffb047" />
           <stop offset="1" stop-color="#ec2448" />
         </linearGradient>
-        <linearGradient id="voyage-tide" x2="0" y2="1">
+        <linearGradient id="mata:voyage-tide" x2="0" y2="1">
           <stop stop-color="#75fff1" />
           <stop offset="1" stop-color="#12a7c0" />
         </linearGradient>
       </defs>
       <g class="beams">
-        <path d="M331 247L676 166L681 348L331 257Z" fill="url(#voyage-beam)" />
-        <path d="M330 248L664 209L670 306L330 257Z" fill="url(#voyage-beam)" opacity=".68" />
+        <path d="M331 247L676 166L681 348L331 257Z" fill="url(#mata:voyage-beam)" />
+        <path d="M330 248L664 209L670 306L330 257Z" fill="url(#mata:voyage-beam)" opacity=".68" />
         <path d="M346 248L611 241L401 257Z" fill="#fff9ce" opacity=".85" />
       </g>
       <circle cx="336" cy="251" r="189" fill="#ff8d54" opacity=".08" />
@@ -285,9 +285,9 @@ export function Lighthouse() {
       <circle cx="336" cy="251" r="122" fill="#ffbb65" opacity=".16" />
       <circle cx="336" cy="251" r="94" fill="#ffcb5f" opacity=".2" />
       <g fill="#fff2c1">
-        <use href="#star" transform="translate(172 167) scale(.85)" />
-        <use href="#star" transform="translate(424 114) scale(.73)" />
-        <use href="#star" transform="translate(149 228) scale(.45)" />
+        <use href="#mata:star" transform="translate(172 167) scale(.85)" />
+        <use href="#mata:star" transform="translate(424 114) scale(.73)" />
+        <use href="#mata:star" transform="translate(149 228) scale(.45)" />
         <path d="M61 284L187 230L80 283Z" opacity=".4" />
         <circle cx="60" cy="284" r="3" />
       </g>
@@ -310,14 +310,14 @@ export function Lighthouse() {
         ))}
       </g>
       <path d="M22 640Q176 616 304 627T629 641L563 646L604 654L461 661L444 655L334 662L182 663Z" fill="#29225e" />
-      <path d="M45 639Q231 641 407 636L577 641L428 646L467 649L315 656L357 649L253 651L139 644Z" fill="url(#voyage-tide)" />
+      <path d="M45 639Q231 641 407 636L577 641L428 646L467 649L315 656L357 649L253 651L139 644Z" fill="url(#mata:voyage-tide)" />
       <path
         d="M77 595L157 552L264 493L353 471L413 480L454 508L511 523L554 601L583 628L384 643L195 637L65 643Z"
-        fill="url(#voyage-rock)"
+        fill="url(#mata:voyage-rock)"
       />
       <path
         d="M303 540L403 493L435 526L474 521L514 538L528 585L581 629L505 628L452 607L430 568L419 564L404 627L367 620L391 539Z"
-        fill="url(#voyage-cliff)"
+        fill="url(#mata:voyage-cliff)"
       />
       <path d="M115 621L168 539L307 510L268 563L326 534L302 607L360 570L319 632L171 643Z" fill="#26225b" />
       <path fill="#110f3b" d="M344 644L384 606L409 595L441 604L454 627L489 619L506 627L521 644Z" />
@@ -327,8 +327,8 @@ export function Lighthouse() {
       <path d="M126 560L262 478L398 459L448 485L482 506L530 519L475 532L406 520L296 549Z" fill="#108687" />
       <path d="M159 541Q305 431 416 468L448 490L513 518L466 515L416 509L299 519Z" fill="#30c898" />
       <g fill="#054860">
-        <use href="#tree" transform="translate(158 380) scale(.77)" />
-        <use href="#tree" transform="translate(125 418) scale(.49)" />
+        <use href="#mata:tree" transform="translate(158 380) scale(.77)" />
+        <use href="#mata:tree" transform="translate(125 418) scale(.49)" />
       </g>
       <g transform="translate(0 -9)">
         <path d="M293 295L376 295L402 495Q348 517 267 504Z" fill="#fff1be" />
@@ -345,9 +345,9 @@ export function Lighthouse() {
         <path d="M298 233H375V287H298Z" fill="#242360" />
         <path fill="#ffab22" d="M305 236H326V282H305ZM349 236H368V282H349Z" />
         <path d="M327 236H348V282H327Z" fill="#ffe965" />
-        <circle cx="337" cy="260" r="79" fill="url(#voyage-flare)" />
+        <circle cx="337" cy="260" r="79" fill="url(#mata:voyage-flare)" />
         <circle class="lantern" cx="337" cy="260" r="14" fill="#fffde0" />
-        <path d="M288 227Q335 160 384 227Z" fill="url(#voyage-top)" />
+        <path d="M288 227Q335 160 384 227Z" fill="url(#mata:voyage-top)" />
         <path d="M288 227Q301 200 337 193Q314 199 309 227Z" fill="#b92857" />
         <path d="M335 194Q369 200 383 227H364Q357 205 335 194Z" fill="#ffcc69" />
         <path d="M336 194V161" stroke="#161343" stroke-width="5" />

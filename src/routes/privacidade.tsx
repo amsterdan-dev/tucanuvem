@@ -15,6 +15,7 @@ function Privacy() {
     <h2>Ao mudar de endereço</h2>
     <p>Cada endereço tem seu próprio armazenamento. Se você receber um link de transferência de favoritos, pode confirmar ou recusar a importação. A lista original continua disponível no endereço anterior. Os identificadores ficam temporariamente no trecho após #. Evite compartilhar esse link.</p>
     <h2>Buscas e histórico</h2>
+    <p>Para restaurar a posição ao voltar, a aba guarda referências aos livros e trechos visitados recentemente. Essas referências não incluem o texto dos parágrafos e ficam no armazenamento da sessão.</p>
     <p>A busca da estante e os filtros podem aparecer no endereço da página e no histórico do navegador. A busca no texto dos livros envia o termo ao servidor da Tucanuvem para localizar passagens. Evite pesquisar dados pessoais ou segredos. Confira o endereço antes de compartilhar um link.</p>
     <h2>Como as páginas chegam até você</h2>
     <p>Para entregar as páginas e diagnosticar falhas, o servidor de hospedagem pode processar o endereço IP, a data, o caminho solicitado e informações do navegador. O servidor lê as edições publicadas em um volume persistente da Railway. Parte dessa infraestrutura pode operar fora do Brasil.</p>

@@ -1,13 +1,13 @@
 export function Jaguar() {
   return <>
     <g class="paper-back">
-      <use href="#stem" transform="translate(40 256) rotate(21) scale(.57)" color="#43278d" fill="#6850bf"/>
+      <use href="#mata:stem" transform="translate(40 256) rotate(21) scale(.57)" color="#43278d" fill="#6850bf"/>
       <path fill="#3f247d" d="M25 160Q92 147 96 182L79 252L25 273Z"/>
       <path fill="#9065ef" d="M29 164Q93 154 96 182Q85 166 32 174M43 196L84 191L62 201Z"/>
     </g>
     <g class="paper-front">
-      <use href="#palm" transform="translate(27 267) rotate(33) scale(.42)" fill="#181447"/>
-      <use href="#palm" transform="translate(26 273) rotate(65) scale(.5)" fill="#563097"/>
+      <use href="#mata:palm" transform="translate(27 267) rotate(33) scale(.42)" fill="#181447"/>
+      <use href="#mata:palm" transform="translate(26 273) rotate(65) scale(.5)" fill="#563097"/>
     </g>
     <g class="paper-sky">
       <ellipse class="jaguar-ring" cx="68" cy="174" rx="14" ry="3" stroke="#ffb962" fill="none" stroke-width="2"/>
@@ -38,12 +38,12 @@ export function Wolf() {
   return <>
     <g class="paper-back">
       <path fill="#6e366b" d="M22 220Q60 179 96 176L78 267L30 274Z"/>
-      <use href="#stem" transform="translate(32 263) rotate(16) scale(.42)" color="#391f64" fill="#422263"/>
-      <use href="#palm" transform="translate(37 267) rotate(41) scale(.58)" fill="#cf668d"/>
+      <use href="#mata:stem" transform="translate(32 263) rotate(16) scale(.42)" color="#391f64" fill="#422263"/>
+      <use href="#mata:palm" transform="translate(37 267) rotate(41) scale(.58)" fill="#cf668d"/>
     </g>
     <g class="paper-front">
-      <use href="#palm" transform="translate(23 274) rotate(24) scale(.59)" fill="#69227b"/>
-      <use href="#palm" transform="translate(19 266) rotate(68) scale(.55)" fill="#371955"/>
+      <use href="#mata:palm" transform="translate(23 274) rotate(24) scale(.59)" fill="#69227b"/>
+      <use href="#mata:palm" transform="translate(19 266) rotate(68) scale(.55)" fill="#371955"/>
     </g>
     <g class="paper-sky">
       <path d="M67 145L63 212M78 153L75 209" stroke="#261432" stroke-width="7"/>
@@ -86,8 +86,8 @@ export function Owl() {
       </g>
     </g>
     <g class="paper-sparks">
-      <use href="#star" x="48" y="79" fill="#ffb600"/>
-      <use href="#star" x="91" y="134" fill="#ffb600"/>
+      <use href="#mata:star" x="48" y="79" fill="#ffb600"/>
+      <use href="#mata:star" x="91" y="134" fill="#ffb600"/>
     </g>
   </>
 }
@@ -100,8 +100,8 @@ export function Anteater() {
       <path fill="#39318a" d="M34 252L57 166Q73 163 93 243Z"/>
     </g>
     <g class="paper-front">
-      <use href="#palm" transform="translate(24 272) rotate(57) scale(.61)" fill="#2c2878"/>
-      <use href="#palm" transform="translate(21 270) rotate(82) scale(.49)" fill="#5638b8"/>
+      <use href="#mata:palm" transform="translate(24 272) rotate(57) scale(.61)" fill="#2c2878"/>
+      <use href="#mata:palm" transform="translate(21 270) rotate(82) scale(.49)" fill="#5638b8"/>
     </g>
     <g class="paper-sky">
       <path class="anteater-tail" fill="#28216b" d="M75 141Q76 82 99 104Q86 109 97 125Q110 153 77 153Z"/>

@@ -8,8 +8,9 @@
     "build": "vite build",
     "start": "node --env-file-if-exists=.env.local scripts/start.mjs",
     "typecheck": "tsc --noEmit",
-    "check:site": "npm run typecheck && node --test tests/entrega.test.mjs tests/metodologia.test.mjs tests/voyage.test.mjs",
+    "check:site": "npm run typecheck && node --test tests/entrega.test.mjs tests/metodologia.test.mjs tests/reading-state.test.mjs tests/search.test.mjs tests/voyage.test.mjs",
     "test:auth": "npm run build && node --test tests/auth.test.mjs",
+    "test:browser": "node --test tests/browser/*.test.mjs",
     "check": "npm run typecheck && npm run build && node --test --test-concurrency=1 tests/*.test.mjs"
   },
   "engines": {

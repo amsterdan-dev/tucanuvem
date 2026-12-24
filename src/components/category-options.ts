@@ -22,15 +22,14 @@ const portraits: Partial<Record<Category, IllustratedProject>> = {
 // Keep portraits and categories stable even when the search yields no matches.
 export function categoryOptions(books: BookSummary[], search: CatalogSearch,
   favorite: (id: string) => boolean, reading: (id: string) => boolean) {
-  const words = searchKey(search.q ?? '').split(/\s+/).filter(Boolean).map(word => word.replaceAll('-', ' '))
+  const words = searchKey(search.q ?? '').replaceAll('-', ' ').split(/\s+/).filter(Boolean)
   const matches = books.filter(book => {
     if (search.idioma && !book.editions.some(e => e.language === search.idioma)) return false
     if (!words.length) return true
-    const animal = fauna(book.project).animal.replaceAll('-', ' ')
     const fields = searchKey([
-      book.title, book.project, book.authors, collections[book.collection].name, animal,
+      book.title, book.project, book.authors, collections[book.collection].name, fauna(book.project).animal,
       ...categoriesFor(book).map(key => categories[key]),
-    ].join(' '))
+    ].join(' ')).replaceAll('-', ' ')
     return words.every(word => fields.includes(word))
   })
   // The catalog arrives in title order. Stable sorts preserve it for ties.

@@ -20,6 +20,8 @@ on:
       - '.agents/skills/**'
       - 'tests/entrega.test.mjs'
       - 'tests/metodologia.test.mjs'
+      - 'tests/reading-state.test.mjs'
+      - 'tests/search.test.mjs'
       - 'tests/voyage.test.mjs'
 
 permissions:

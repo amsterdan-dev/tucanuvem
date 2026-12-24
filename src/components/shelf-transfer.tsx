@@ -10,8 +10,9 @@ export function ShelfTransfer() {
   const [books, setBooks] = createSignal<string[]>([])
   let dialog!: HTMLDialogElement
 
-  function transfer() {
-    if (prefs.importFavorites(books())) {
+  async function transfer() {
+    setMessage('Reunindo favoritos…')
+    if (await prefs.importFavorites(books())) {
       setMessage('Favoritos reunidos nesta estante. A lista antiga continua disponível.')
     } else {
       setMessage('Não foi possível salvar neste navegador. Verifique o armazenamento do site e tente novamente pela estante antiga.')

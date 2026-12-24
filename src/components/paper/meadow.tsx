@@ -2,9 +2,9 @@ export function Hummingbird() {
   return <>
     <use class="paper-back" href="#forest-back"/>
     <g class="paper-front">
-      <use href="#palm" transform="translate(27 267) rotate(56) scale(.59)" fill="#097eb3"/>
-      <use href="#bloom" transform="translate(70 195) rotate(13) scale(.55)"/>
-      <use href="#palm" transform="translate(39 273) rotate(24) scale(.58)" fill="#075c7c"/>
+      <use href="#mata:palm" transform="translate(27 267) rotate(56) scale(.59)" fill="#097eb3"/>
+      <use href="#mata:bloom" transform="translate(70 195) rotate(13) scale(.55)"/>
+      <use href="#mata:palm" transform="translate(39 273) rotate(24) scale(.58)" fill="#075c7c"/>
     </g>
     <g class="paper-sky">
       <g class="nectar-dive">
@@ -27,14 +27,14 @@ export function Hummingbird() {
 export function Butterfly() {
   return <>
     <g class="paper-back">
-      <use href="#stem" transform="translate(47 257) rotate(8) scale(.53)" color="#820e47" fill="#ac1255"/>
-      <use href="#split-leaf" transform="translate(26 265) rotate(40) scale(.55)" fill="#e0165f"/>
+      <use href="#mata:stem" transform="translate(47 257) rotate(8) scale(.53)" color="#820e47" fill="#ac1255"/>
+      <use href="#mata:split-leaf" transform="translate(26 265) rotate(40) scale(.55)" fill="#e0165f"/>
       <path fill="#ffc029" d="M77 161Q97 170 75 196Q55 180 77 161"/>
       <path fill="#dc6905" d="M68 183Q69 173 85 170Q82 182 68 183M70 188L83 181L75 196Z"/>
     </g>
     <g class="paper-front">
-      <use href="#palm" transform="translate(40 270) rotate(17) scale(.51)" fill="#6b0c4b"/>
-      <use href="#palm" transform="translate(32 271) rotate(72) scale(.44)" fill="#ff215a"/>
+      <use href="#mata:palm" transform="translate(40 270) rotate(17) scale(.51)" fill="#6b0c4b"/>
+      <use href="#mata:palm" transform="translate(32 271) rotate(72) scale(.44)" fill="#ff215a"/>
     </g>
     <g class="paper-sky">
       <g class="butterfly-flight">
@@ -60,11 +60,11 @@ export function Flamingo() {
   return <>
     <g class="paper-back">
       <use href="#paper-pond"/>
-      <use href="#palm" transform="translate(33 193) rotate(7) scale(.55)" fill="#058452"/>
+      <use href="#mata:palm" transform="translate(33 193) rotate(7) scale(.55)" fill="#058452"/>
     </g>
     <g class="paper-front">
-      <use href="#palm" transform="translate(42 270) rotate(58) scale(.4)" fill="#07954c"/>
-      <use href="#palm" transform="translate(30 266) rotate(53) scale(.42)" fill="#1b6b41"/>
+      <use href="#mata:palm" transform="translate(42 270) rotate(58) scale(.4)" fill="#07954c"/>
+      <use href="#mata:palm" transform="translate(30 266) rotate(53) scale(.42)" fill="#1b6b41"/>
     </g>
     <g class="paper-sky">
       <ellipse class="flamingo-ring" cx="60" cy="182" rx="18" ry="4" fill="none" stroke="#8df8e4" stroke-width="2"/>
@@ -86,8 +86,8 @@ export function Flamingo() {
 export function Bee() {
   return <>
     <g class="paper-back">
-      <use href="#stem" transform="translate(32 276) rotate(23) scale(.6)" fill="#a7c900" color="#659d00"/>
-      <use href="#palm" transform="translate(55 277) rotate(32) scale(.43)" fill="#58ad28"/>
+      <use href="#mata:stem" transform="translate(32 276) rotate(23) scale(.6)" fill="#a7c900" color="#659d00"/>
+      <use href="#mata:palm" transform="translate(55 277) rotate(32) scale(.43)" fill="#58ad28"/>
     </g>
     <g class="paper-front">
       <g class="daisy-nod">
@@ -119,11 +119,11 @@ export function Bee() {
 export function Ant() {
   return <>
     <g class="paper-back">
-      <use href="#stem" transform="translate(48 278) rotate(16) scale(.6)" color="#bc244e" fill="#fa4e5c"/>
-      <use href="#split-leaf" transform="translate(39 277) rotate(25) scale(.46)" fill="#88cc28"/>
+      <use href="#mata:stem" transform="translate(48 278) rotate(16) scale(.6)" color="#bc244e" fill="#fa4e5c"/>
+      <use href="#mata:split-leaf" transform="translate(39 277) rotate(25) scale(.46)" fill="#88cc28"/>
     </g>
     <g class="paper-front">
-      <use href="#palm" transform="translate(21 266) rotate(70) scale(.48)" fill="#901247"/>
+      <use href="#mata:palm" transform="translate(21 266) rotate(70) scale(.48)" fill="#901247"/>
       <path d="M29 175L99 143L100 151L29 187Z" fill="#963053"/>
     </g>
     <g class="paper-sky">
@@ -241,8 +241,8 @@ export function Peacock() {
       </g>
     </g>
     <g class="paper-front">
-      <use href="#palm" transform="translate(29 264) rotate(55) scale(.54)" fill="#071858"/>
-      <use href="#palm" transform="translate(37 274) rotate(29) scale(.5)" fill="#008b85"/>
+      <use href="#mata:palm" transform="translate(29 264) rotate(55) scale(.54)" fill="#071858"/>
+      <use href="#mata:palm" transform="translate(37 274) rotate(29) scale(.5)" fill="#008b85"/>
     </g>
   </>
 }
@@ -270,8 +270,8 @@ export function Elephant() {
       </g>
     </g>
     <g class="paper-front">
-      <use href="#palm" transform="translate(37 274) rotate(26) scale(.55)" fill="#101343"/>
-      <use href="#palm" transform="translate(52 275) rotate(58) scale(.7)" fill="#3044a9"/>
+      <use href="#mata:palm" transform="translate(37 274) rotate(26) scale(.55)" fill="#101343"/>
+      <use href="#mata:palm" transform="translate(52 275) rotate(58) scale(.7)" fill="#3044a9"/>
     </g>
   </>
 }

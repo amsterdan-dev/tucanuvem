@@ -31,7 +31,7 @@ export function useVoyageActions(close: () => void, resume: () => void) {
       viewTransition: prefs.moving(),
     })
     // Also handle a second visit to the same URL and jumps within one chapter.
-    const target = hit.anchor && document.getElementById(hit.anchor)
+    const target = hit.anchor && document.querySelector<HTMLElement>(`article .markdown-body #${CSS.escape(hit.anchor)}`)
     if (target) {
       target.focus({preventScroll: true})
       target.setAttribute('data-search-hit', '')

@@ -2,11 +2,12 @@ import { gunzipSync } from 'node:zlib'
 import { fauna } from '../components/fauna.ts'
 import { categories, categoriesFor } from './categories.ts'
 import { collections, searchKey, type SearchHit } from './model.ts'
-import { markdownPassages, type Passage } from './markdown.server.ts'
+import { markdownPassages, readTitle, type Passage } from './markdown.server.ts'
 import type { Catalog } from './catalog.server.ts'
 import type { Source } from './source.server.ts'
 
 type Passages = Record<string, Passage[]>
+const nameKey = (text: string) => searchKey(text).replace(/[-\s]+/g, ' ').trim()
 
 export function chapterFiles(catalog: Catalog) {
   return catalog.books.flatMap(book => Object.values(book.editions)
@@ -31,18 +32,45 @@ export async function buildPassages(
 }
 
 async function prepare(source: Source) {
-  const blocks: Passages = source.passages
-    ? JSON.parse(gunzipSync(await source.passages()).toString('utf8'))
-    : await buildPassages(source.catalog, source.read)
+  // O H1 exibido pode diferir do rótulo do sumário. O índice V1 omite esse
+  // título, por isso o lemos uma vez por revisão, dos mesmos bytes do leitor.
+  const titles = new Map<string, string>()
+  const read = async (file: string) => {
+    const text = await source.read(file)
+    titles.set(file, readTitle(text))
+    return text
+  }
+  let blocks: Passages
+  if (source.passages) {
+    blocks = JSON.parse(gunzipSync(await source.passages()).toString('utf8'))
+    for (const file of chapterFiles(source.catalog)) {
+      const text = await read(file)
+      // V1 omite os H1, então uma colisão pode parecer única. Só o sufixo
+      // numérico de uma seção repetida pode disputar uma âncora antiga.
+      if (blocks[file].some(p => /-\d+$/.test(p.anchor))) {
+        blocks[file] = markdownPassages(text)
+      }
+    }
+  } else {
+    blocks = await buildPassages(source.catalog, read)
+  }
   return source.catalog.books.flatMap(({ summary: book, editions }) => {
-    const fields = searchKey([book.title, book.project, book.authors, fauna(book.project).animal,
-      collections[book.collection].name, ...categoriesFor(book).map(key => categories[key])].join(' ')).replaceAll('-', ' ')
-    return Object.values(editions).map(({language, chapters}) => ({
-      book, fields, language, chapters: chapters.map(({file, id, title}) => ({
-        chapter: {id, title}, key: searchKey(title),
-        paragraphs: blocks[file].map(p => ({...p, key: searchKey(p.text)})),
-      })),
-    }))
+    const shared = [book.title, book.project || '', fauna(book.project).animal]
+    return Object.values(editions).map(({language, chapters}) => {
+      const editionTitle = titles.get(chapters[0].file) || book.title
+      const names = [...shared, editionTitle].map(nameKey).filter(Boolean)
+      const fields = nameKey([...names, book.authors,
+        collections[book.collection].name, ...categoriesFor(book).map(key => categories[key])].join(' '))
+      const pages = chapters.map(({file, id, title}) => {
+        const label = id === 'sumario' ? editionTitle : title
+        const heading = titles.get(file) || label
+        return {
+          chapter: {id, title: label}, key: searchKey(label), heading, headingKey: searchKey(heading),
+          paragraphs: blocks[file].map(p => ({...p, key: searchKey(p.text)})),
+        }
+      })
+      return {book, fields, names, language, chapters: pages}
+    })
   })
 }
 
@@ -85,17 +113,30 @@ export async function searchLibrary(source: Source, query: string): Promise<Sear
   const needle = searchKey(query.trim().slice(0, 120))
   if (!needle) return source.catalog.books.map(({summary: book, editions}) => {
     const language = book.editions[0].language
-    const {id, title} = editions[language]!.chapters[0]
-    return {book, language, chapter: {id, title}}
+    const {id} = editions[language]!.chapters[0]
+    return {book, language, chapter: {id, title: book.title}}
   })
-  const words = needle.replaceAll('-', ' ').split(/\s+/).filter(Boolean)
+  const name = nameKey(needle)
+  const words = name.split(' ').filter(Boolean)
   const hits: {hit: SearchHit; score: number}[] = []
-  for (const {book, language, fields, chapters} of await index(source)) {
+  for (const {book, language, fields, names, chapters} of await index(source)) {
     const metadata = words.length > 0 && words.every(word => fields.includes(word))
     const subject = metadata && searchKey(book.title).includes(needle) && needle.length > 2
-    for (const [index, {chapter, key, paragraphs}] of chapters.entries()) {
+    for (const [index, {chapter, key, heading, headingKey, paragraphs}] of chapters.entries()) {
       const summary = chapter.id === 'sumario'
-      const title = !summary && key.includes(needle)
+      const byHeading = !summary && headingKey.includes(needle)
+      const title = byHeading || (!summary && key.includes(needle))
+      const target = byHeading ? {id: chapter.id, title: heading} : chapter
+      const hit = {book, language, chapter: target, next: chapters[index + 1]?.chapter}
+      // Um nome exato abre o sumário. Um título exato abre o início do capítulo.
+      if (summary && names.includes(name)) {
+        hits.push({hit, score: 200})
+        continue
+      }
+      if (!summary && (headingKey === needle || key === needle)) {
+        hits.push({hit, score: 150})
+        continue
+      }
       let score = summary && metadata ? 60 : title ? 50 : 0
       let match
       let best = 0
@@ -111,7 +152,7 @@ export async function searchLibrary(source: Source, query: string): Promise<Sear
       if (!score && !match) continue
       // Prefer a matching passage from the relevant book over its table of contents.
       if (!summary) score += best + (subject ? 55 : metadata ? 15 : 0)
-      hits.push({hit: {book, language, chapter, next: chapters[index + 1]?.chapter, ...match}, score})
+      hits.push({hit: {...hit, ...match}, score})
     }
   }
   // First visit each island, then offer the remaining chapters in relevance order.

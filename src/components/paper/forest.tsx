@@ -32,8 +32,8 @@ export function Frog() {
   return <>
     <use class="paper-back" href="#paper-pond"/>
     <g class="paper-front">
-      <use href="#palm" transform="translate(25 266) rotate(57) scale(.55)" fill="#084498"/>
-      <use href="#palm" transform="translate(28 275) rotate(40) scale(.45)" fill="#075440"/>
+      <use href="#mata:palm" transform="translate(25 266) rotate(57) scale(.55)" fill="#084498"/>
+      <use href="#mata:palm" transform="translate(28 275) rotate(40) scale(.45)" fill="#075440"/>
       <path fill="#29bc39" d="M23 161Q58 127 99 159Q86 179 25 169Z"/>
       <path fill="#086d4e" d="M23 161Q62 151 99 159Q86 179 25 169Z"/>
       <g class="frog-drop">
@@ -63,13 +63,13 @@ export function Frog() {
 export function Squirrel() {
   return <>
     <g class="paper-back">
-      <use href="#stem" transform="translate(43 261) rotate(11) scale(.49)" color="#984029" fill="#df5a14"/>
+      <use href="#mata:stem" transform="translate(43 261) rotate(11) scale(.49)" color="#984029" fill="#df5a14"/>
       <use href="#paper-leaf" transform="translate(57 257) scale(1.6)" color="#ffa721"/>
       <use href="#paper-leaf" transform="translate(70 217) rotate(42)" color="#ffca29"/>
     </g>
     <g class="paper-front">
-      <use href="#palm" transform="translate(24 267) rotate(27) scale(.63)" fill="#ff9b1d"/>
-      <use href="#palm" transform="translate(31 271) rotate(71) scale(.4)" fill="#b23a27"/>
+      <use href="#mata:palm" transform="translate(24 267) rotate(27) scale(.63)" fill="#ff9b1d"/>
+      <use href="#mata:palm" transform="translate(31 271) rotate(71) scale(.4)" fill="#b23a27"/>
     </g>
     <g class="paper-sky">
       <use href="#paper-branch"/>
@@ -121,8 +121,8 @@ export function Sloth() {
   return <>
     <use class="paper-back" href="#forest-back"/>
     <g class="paper-front">
-      <use href="#palm" transform="translate(32 267) rotate(36) scale(.58)" fill="#09483e"/>
-      <use href="#split-leaf" transform="translate(22 272) rotate(64) scale(.42)" fill="#4dac39"/>
+      <use href="#mata:palm" transform="translate(32 267) rotate(36) scale(.58)" fill="#09483e"/>
+      <use href="#mata:split-leaf" transform="translate(22 272) rotate(64) scale(.42)" fill="#4dac39"/>
     </g>
     <g class="paper-sky">
       <use href="#paper-branch" x="-2" y="-49"/>
@@ -146,12 +146,12 @@ export function Sloth() {
 export function Armadillo() {
   return <>
     <g class="paper-back">
-      <use href="#stem" transform="translate(33 264) rotate(15) scale(.5)" fill="#008d80" color="#06594f"/>
-      <use href="#split-leaf" transform="translate(25 274) rotate(45) scale(.52)" fill="#009c8a"/>
+      <use href="#mata:stem" transform="translate(33 264) rotate(15) scale(.5)" fill="#008d80" color="#06594f"/>
+      <use href="#mata:split-leaf" transform="translate(25 274) rotate(45) scale(.52)" fill="#009c8a"/>
     </g>
     <g class="paper-front">
-      <use href="#palm" transform="translate(31 272) rotate(57) scale(.49)" fill="#09584f"/>
-      <use href="#palm" transform="translate(28 275) rotate(28) scale(.38)" fill="#19b698"/>
+      <use href="#mata:palm" transform="translate(31 272) rotate(57) scale(.49)" fill="#09584f"/>
+      <use href="#mata:palm" transform="translate(28 275) rotate(28) scale(.38)" fill="#19b698"/>
     </g>
     <g class="paper-sky">
       <path fill="#009789" d="M87 84Q48 87 42 54Q78 45 87 84"/>
@@ -224,8 +224,8 @@ export function Chameleon() {
       </g>
     </g>
     <g class="paper-front">
-      <use href="#palm" transform="translate(25 251) rotate(40) scale(.56)" fill="#008f98"/>
-      <use href="#palm" transform="translate(42 254) rotate(62) scale(.38)" fill="#16cfac"/>
+      <use href="#mata:palm" transform="translate(25 251) rotate(40) scale(.56)" fill="#008f98"/>
+      <use href="#mata:palm" transform="translate(42 254) rotate(62) scale(.38)" fill="#16cfac"/>
     </g>
   </>
 }
@@ -254,7 +254,7 @@ export function RedPanda() {
       <path class="ginkgo-fall" d="M52 162Q56 168 46 168L51 174L55 171L57 175L62 169Q56 169 52 162" fill="#ffdb27"/>
     </g>
     <g class="paper-front">
-      <use href="#palm" transform="translate(22 266) rotate(56) scale(.6)" fill="#36145d"/>
+      <use href="#mata:palm" transform="translate(22 266) rotate(56) scale(.6)" fill="#36145d"/>
     </g>
   </>
 }

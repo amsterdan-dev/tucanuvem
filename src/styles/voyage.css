@@ -277,6 +277,10 @@ html:has(#voyage[open]) { overflow: hidden; }
 @media (max-width: 380px) {
   .voyage-logo { font-size: 1.23rem; }
   .voyage-field input { font-size: 1.05rem; }
+  #voyage:not(.command-mode) .voyage-logo { font-size: 1rem; }
+  #voyage:not(.command-mode) .voyage-logo svg { width: 24px; }
+  .voyage-hud { gap: 8px; }
+  .voyage-tools { flex: none; }
 }
 @media (max-height: 735px) {
   #voyage .voyage-go { margin-top: 1.7dvh; padding-block: 8px; }

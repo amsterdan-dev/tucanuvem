@@ -12,8 +12,10 @@ export function useForestMotion(getSvg: () => SVGSVGElement, reader: boolean) {
     const svg = getSvg()
     const find = (selector: string) => svg.querySelector<SVGElement>(selector)!
     const loops: AnimationPlaybackControls[] = []
+    // A restored reading position can leave the header offscreen from the start.
+    const loop = { autoplay: false, repeat: Infinity }
     const wave = (duration: number, delay = 0) => ({
-      duration, delay, ease: 'easeInOut' as const, repeat: Infinity, repeatType: 'mirror' as const,
+      ...loop, duration, delay, ease: 'easeInOut' as const, repeatType: 'mirror' as const,
     })
     svg.querySelectorAll<SVGElement>('.frond').forEach((el, i) => {
       loops.push(animate(el, { rotate: [0, (i % 2 ? 1 : -1) * (3 + i % 5)] }, wave(2.3 + i % 6 * .27)))
@@ -34,9 +36,9 @@ export function useForestMotion(getSvg: () => SVGSVGElement, reader: boolean) {
       // Close the aperture over the moving pupil without flattening the eye.
       loops.push(
         animate(lids, { d: [open, closed, open, open, closed, open] },
-          { duration: 4.6, times: [0, .022, .055, .945, .967, 1], delay: 2.3, repeatDelay: 3.5, repeat: Infinity }),
+          { ...loop, duration: 4.6, times: [0, .022, .055, .945, .967, 1], delay: 2.3, repeatDelay: 3.5 }),
         animate(find('.toucan .wing'), { rotate: [0, -5, .7, 0] },
-          { duration: 2.6, times: [0, .39, .83, 1], ease: 'easeInOut', repeatDelay: 2.3, repeat: Infinity }),
+          { ...loop, duration: 2.6, times: [0, .39, .83, 1], ease: 'easeInOut', repeatDelay: 2.3 }),
         animate(find('.toucan .tail'), { rotate: [0, -7] }, wave(3.6, .45)),
       )
       const frame = svg.closest('header')!

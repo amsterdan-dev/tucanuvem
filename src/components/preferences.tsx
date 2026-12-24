@@ -1,7 +1,6 @@
 import { createContext, createEffect, createSignal, onCleanup, onMount, useContext, type ParentProps } from 'solid-js'
 import { createForestAudio, type ForestState } from './forest-audio'
-import { readProgress, toggleProgress, type ReadingPlace } from './reading-state'
-import { preferencePrefix, readPreference, savePreference, storage } from './preference-storage'
+import { bookPreferences, preferencePrefix, storage } from './preference-storage'
 
 export { restorePreferencesScript } from './preference-storage'
 
@@ -11,20 +10,33 @@ function preferences() {
   const [sound, setSound] = createSignal(true)
   const [soundState, setSoundState] = createSignal<ForestState>('off')
   const [reduced, setReduced] = createSignal(false)
-  const [shelf, setShelf] = createSignal<string[]>([])
-  const [progress, setProgress] = createSignal(readProgress(null))
+  const {syncFavorites, syncProgress, ...books} = bookPreferences(report)
   const [searchShortcut, setSearchShortcut] = createSignal(true)
   const [ready, setReady] = createSignal(false)
+  const [temporary, setTemporary] = createSignal(false)
+  const unsaved = new Set<string>()
+  let timeout: ReturnType<typeof setTimeout> | undefined
+  onCleanup(() => clearTimeout(timeout))
+
+  function save(key: string, value: string) {
+    report(key, storage.set(key, value))
+  }
+
+  function report(key: string, saved: boolean) {
+    if (saved) {
+      unsaved.delete(key)
+      if (!unsaved.size) setTemporary(false)
+      return
+    }
+    unsaved.add(key)
+    setTemporary(true)
+    clearTimeout(timeout)
+    timeout = setTimeout(() => setTemporary(false), 6500)
+  }
 
   function applySound(enabled: boolean) {
     document.documentElement.toggleAttribute('data-muted', !enabled)
     setSound(enabled)
-  }
-  function restoreBooks() {
-    try {
-      const ids: unknown = JSON.parse(storage.get('shelf') ?? '[]')
-      if (Array.isArray(ids)) setShelf(ids.filter(id => typeof id === 'string'))
-    } catch { setShelf([]) }
   }
   onMount(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)')
@@ -35,22 +47,29 @@ function preferences() {
       setReduced(media.matches)
       setMoving(!media.matches && !document.documentElement.hasAttribute('data-paused'))
     }
-    function syncStorage(event: StorageEvent) {
-      if (event.key === preferencePrefix + 'shelf' || !event.key) restoreBooks()
-      if (event.key === preferencePrefix + 'reading' || !event.key) setProgress(readProgress(storage.get('reading')))
-      if (event.key === preferencePrefix + 'sound' || !event.key) applySound(storage.get('sound') !== 'off')
+    function syncStorage(event?: StorageEvent) {
+      if (event?.storageArea && event.storageArea !== localStorage) return
+      const changed = (key: string) => event?.key == null || event.key === preferencePrefix + key
+      if (changed('shelf')) syncFavorites(event?.key === null)
+      if (changed('reading')) syncProgress(event?.key === null)
+      if (changed('sound')) applySound(storage.get('sound') !== 'off')
+      if (changed('search-shortcut')) setSearchShortcut(storage.get('search-shortcut') !== 'off')
+      if (changed('theme')) {
+        const isLight = storage.get('theme') === 'light'
+        document.documentElement.dataset.theme = isLight ? 'light' : 'dark'
+        setLight(isLight)
+      }
+      if (changed('motion')) {
+        document.documentElement.toggleAttribute('data-paused', storage.get('motion') === 'off')
+        sync()
+      }
     }
-    setLight(document.documentElement.dataset.theme === 'light')
-    applySound(storage.get('sound') !== 'off')
+    syncStorage()
     const forest = createForestAudio(setSoundState)
     createEffect(() => forest.set(sound(), light()))
-    setSearchShortcut(storage.get('search-shortcut') !== 'off')
-    restoreBooks()
-    setProgress(readProgress(storage.get('reading')))
     // The reactive controls take over from the initial local preferences.
     delete document.documentElement.dataset.readerFavorite
     delete document.documentElement.dataset.readerCompleted
-    sync()
     media.addEventListener('change', sync)
     window.addEventListener('storage', syncStorage)
     onCleanup(() => {
@@ -61,21 +80,21 @@ function preferences() {
     setReady(true)
   })
   return {
-    light, moving, reduced, ready, searchShortcut, sound, soundState,
+    ...books, light, moving, reduced, ready, searchShortcut, sound, soundState, temporary,
     soundLabel: () => sound() ? 'Desligar sons da mata' : 'Ligar sons da mata',
     toggleSound() {
       const enabled = !sound()
       applySound(enabled)
-      storage.set('sound', enabled ? 'on' : 'off')
+      save('sound', enabled ? 'on' : 'off')
     },
     toggleSearchShortcut() {
-      storage.set('search-shortcut', setSearchShortcut(value => !value) ? 'on' : 'off')
+      save('search-shortcut', setSearchShortcut(value => !value) ? 'on' : 'off')
     },
     toggleTheme() {
       const change = () => {
         const next = setLight(v => !v) ? 'light' : 'dark'
         document.documentElement.dataset.theme = next
-        storage.set('theme', next)
+        save('theme', next)
       }
       if (!moving() || !document.startViewTransition) return change()
       document.documentElement.classList.add('changing-light')
@@ -86,33 +105,24 @@ function preferences() {
     toggleMotion() {
       const enabled = setMoving(v => !v)
       document.documentElement.toggleAttribute('data-paused', !enabled)
-      storage.set('motion', enabled ? 'on' : 'off')
-    },
-    favorite: (id: string) => shelf().includes(id),
-    progress: (id: string) => progress().get(id),
-    toggleProgress(id: string, action: 'completed' | ReadingPlace) {
-      const next = setProgress(books => toggleProgress(books, id, action))
-      storage.set('reading', JSON.stringify(Object.fromEntries(next)))
-    },
-    importFavorites(ids: string[]) {
-      try {
-        const previous: unknown = JSON.parse(readPreference('shelf') ?? '[]')
-        if (!Array.isArray(previous) || !previous.every(id => typeof id === 'string')) return false
-        const merged = [...new Set([...previous, ...shelf(), ...ids])]
-        savePreference('shelf', JSON.stringify(merged))
-        setShelf(merged)
-        return true
-      } catch { return false }
-    },
-    toggleFavorite(id: string) {
-      const next = setShelf(list => list.includes(id) ? list.filter(item => item !== id) : [...list, id])
-      storage.set('shelf', JSON.stringify(next))
+      save('motion', enabled ? 'on' : 'off')
     },
   }
 }
 
 const Preferences = createContext<ReturnType<typeof preferences>>()
 export const usePreferences = () => useContext(Preferences)!
+export function PreferenceNotice() {
+  const prefs = usePreferences()
+  return <span role="status" class="preference-notice">
+    {prefs.temporary() && 'O navegador não conseguiu salvar. Esta mudança vale só até recarregar a página.'}
+  </span>
+}
+
 export function PreferenceProvider(props: ParentProps) {
-  return <Preferences.Provider value={preferences()}>{props.children}</Preferences.Provider>
+  const prefs = preferences()
+  return <Preferences.Provider value={prefs}>
+    {props.children}
+    <PreferenceNotice />
+  </Preferences.Provider>
 }

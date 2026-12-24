@@ -12,8 +12,8 @@ const pages = [
 // Apenas informações explicitamente autorizadas para exibição pública.
 const contato = { responsavel: 'Amsterdan Vasconcelos', email: 'amsterdan.email@gmail.com' }
 
-function Links() {
-  return <nav aria-label="Informações da biblioteca">
+function Links(props: { label: string }) {
+  return <nav aria-label={props.label}>
     <For each={pages}>{page => <Link to={page.path} activeOptions={{ exact: true }}>{page.title}</Link>}</For>
   </nav>
 }
@@ -21,7 +21,7 @@ function Links() {
 export function SiteFooter() {
   return <footer class="site-footer page-width">
     <Link to="/" class="footer-brand">Tucanuvem</Link>
-    <Links />
+    <Links label="Rodapé da biblioteca" />
   </footer>
 }
 
@@ -35,7 +35,7 @@ export function InfoPage(props: ParentProps<{ title: string }>) {
       </div>
     </header>
     <div class="info-layout page-width">
-      <aside><Links /></aside>
+      <aside><Links label="Informações da biblioteca" /></aside>
       <article>
         {props.children}
         <h2 id="contato">Contato</h2>

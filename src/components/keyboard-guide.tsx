@@ -2,7 +2,7 @@ import { useLocation } from '@tanstack/solid-router'
 import { Keyboard, X } from 'lucide-solid'
 import { For, Show } from 'solid-js'
 import { loopDialogTab } from './keyboard'
-import { usePreferences } from './preferences'
+import { PreferenceNotice, usePreferences } from './preferences'
 
 const shelf = [
   ['↓ ou Enter', 'Sair da busca e ir aos resultados'],
@@ -67,6 +67,7 @@ export function KeyboardGuide() {
             <small>Na estante, a barra leva à busca de livros. Na Órbita, abre o Índice de categorias.</small>
           </Show>
         </div>
+        <PreferenceNotice />
       </dialog>
     </>
   )

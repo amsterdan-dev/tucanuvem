@@ -4,6 +4,8 @@ import { lstat, open } from 'node:fs/promises'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import type { Catalog } from './catalog.server.ts'
+import type { Passage } from './markdown.server.ts'
+import { collections, languages } from './model.ts'
 
 export function contentId(id: unknown): string {
   if (typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id)) throw new Error('Identificador de conteúdo inválido')
@@ -35,6 +37,13 @@ export function disk(root: string): LoadBytes {
   }
 }
 
+function validPassages(entries: unknown) {
+  return Array.isArray(entries) && entries.every((entry: Partial<Passage> | null) =>
+    typeof entry?.text === 'string' && typeof entry.anchor === 'string' && entry.anchor.length > 0 &&
+    (entry.heading === undefined || typeof entry.heading === 'boolean') &&
+    (entry.code === undefined || typeof entry.code === 'boolean'))
+}
+
 // Um catálogo só entra em uso depois que todos os seus bytes foram conferidos.
 // O leitor conserva a versão em memória enquanto houver requisições usando-a.
 export async function loadEdition(load: LoadBytes, id: string) {
@@ -46,16 +55,43 @@ export async function loadEdition(load: LoadBytes, id: string) {
   const manifest = await verified('catalogs', id)
   const catalog: Catalog = JSON.parse(manifest.toString())
   if (catalog.version !== 1 || !Array.isArray(catalog.books) || !catalog.books.length ||
-      !catalog.files || catalog.books.some(book => book.access !== 'public')) {
+      !catalog.files || catalog.books.some(book => book?.access !== 'public')) {
     throw new Error('Catálogo incompatível ou sem autorização pública')
   }
+  const books = new Set<string>()
   const chapters = new Set<string>()
   const paths = new Set<string>()
   for (const book of catalog.books) {
-    const editions = Object.values(book.editions)
-    if (!book.summary.id || !editions.length) throw new Error('Livro sem edição')
-    for (const { folder, chapters: pages } of editions) {
-      if (!pages.length) throw new Error('Edição sem páginas')
+    const {summary, editions} = book
+    if (!summary || typeof summary.id !== 'string' || !/^[a-z0-9-]+$/.test(summary.id) ||
+        typeof summary.title !== 'string' || !summary.title.trim() || typeof summary.authors !== 'string' ||
+        typeof summary.edition !== 'string' || typeof summary.publication !== 'string' ||
+        (summary.project !== undefined && typeof summary.project !== 'string') ||
+        (summary.cover !== undefined && typeof summary.cover !== 'string') ||
+        typeof summary.collection !== 'string' || !Object.hasOwn(collections, summary.collection)) {
+      throw new Error('Ficha de livro inválida')
+    }
+    const {id} = summary
+    if (books.has(id)) throw new Error('Livro duplicado no catálogo')
+    books.add(id)
+    // A estante usa o resumo e o leitor usa o mapa de edições. Ambos
+    // precisam apontar para os mesmos idiomas e o mesmo número de capítulos.
+    if (!editions || !Array.isArray(summary.editions) || !summary.editions.length ||
+        summary.editions.length !== Object.keys(editions).length ||
+        new Set(summary.editions.map(item => item?.language)).size !== summary.editions.length) {
+      throw new Error('Edições incompatíveis com a ficha')
+    }
+    for (const item of summary.editions) {
+      if (typeof item?.language !== 'string' || !Object.hasOwn(languages, item.language) ||
+          editions[item.language]?.language !== item.language) throw new Error('Idioma de edição inválido')
+      const { folder, chapters: pages } = editions[item.language]!
+      if (typeof folder !== 'string' || !folder || !Array.isArray(pages) || pages.length < 2 ||
+          pages[0]?.id !== 'sumario' || pages.some(page => typeof page?.id !== 'string' ||
+            !/^[a-z0-9-]+$/.test(page.id) || typeof page.title !== 'string' || typeof page.file !== 'string')) {
+        throw new Error('Capítulos inválidos na edição')
+      }
+      if (new Set(pages.map(page => page.id)).size !== pages.length) throw new Error('Capítulo duplicado na edição')
+      if (item.sections !== pages.length - 1) throw new Error('Contagem de capítulos incompatível com a ficha')
       for (const { file } of pages) {
         if (!file.startsWith(folder + '/') || !Object.hasOwn(catalog.files, file)) throw new Error('Capítulo ausente')
         chapters.add(file)
@@ -78,7 +114,7 @@ export async function loadEdition(load: LoadBytes, id: string) {
   }
   await Promise.all(Array.from({length: 8}, worker))
   const index = JSON.parse(gunzipSync(objects.get(search)!).toString())
-  if (Object.keys(index).length !== chapters.size || [...chapters].some(file => !Array.isArray(index[file]))) {
+  if (Object.keys(index).length !== chapters.size || [...chapters].some(file => !validPassages(index[file]))) {
     throw new Error('Índice incompatível com os capítulos autorizados')
   }
   return { catalog, manifest, objects, search }

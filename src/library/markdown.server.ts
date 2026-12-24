@@ -114,20 +114,34 @@ markdown.use(links)
 function indexHeadings(tokens: Token[]): MarkdownHeadings {
   const headings: MarkdownHeadings = { outline: [], aliases: new Map() }
   const counts = new Map<string, number>()
-  tokens.forEach((token, index) => {
-    if (token.type !== 'heading_open') return
+  const sections = tokens.flatMap((token, index) => {
+    if (token.type !== 'heading_open') return []
     const title = inlineText(tokens[index + 1]?.children)
     const depth = Number(token.tag[1])
     const base = slug(title) || 'secao'
     const count = (counts.get(base) ?? 0) + 1
     counts.set(base, count)
-    const id = count === 1 ? base : `${base}-${count}`
+    return [{token, title, depth, base, original: count === 1 ? base : `${base}-${count}`}]
+  })
+  // "Uso 2" e a segunda seção "Uso" disputam o mesmo endereço. Reserve
+  // todos os destinos antigos antes de atribuir outro ID à segunda ocorrência.
+  const reserved = new Set(sections.map(section => section.original))
+  const used = new Set<string>()
+  for (const {token, title, depth, base, original} of sections) {
+    let id = original
+    if (used.has(id)) {
+      let count = counts.get(base)!
+      do { id = `${base}-${++count}` } while (reserved.has(id))
+      counts.set(base, count)
+      reserved.add(id)
+    }
+    used.add(id)
     token.attrSet('id', id)
     token.attrSet('tabindex', '-1')
     const nativeSlug = title.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s+/g, '-')
-    if (!headings.aliases.has(nativeSlug)) headings.aliases.set(nativeSlug, id)
+    if (!reserved.has(nativeSlug) && !headings.aliases.has(nativeSlug)) headings.aliases.set(nativeSlug, id)
     if (depth >= 2 && depth <= 3 && title) headings.outline.push({ id, title, depth })
-  })
+  }
   return headings
 }
 
@@ -200,6 +214,10 @@ export function decoded(value: string) {
 }
 
 export function readTitle(source: string) {
-  const first = source.match(/^\s*#[ \t]+(.*)$/m)?.[1] ?? ''
-  return inlineText(markdown.parseInline(first, {})[0]?.children)
+  // A abertura habitual pode ser lida isoladamente. Referências, títulos
+  // sublinhados e preâmbulos precisam do contexto completo do Markdown.
+  const opening = source.match(/^(?:[ \t]*\r?\n)* {0,3}#[ \t]+[^\r\n]*/)?.[0]
+  const tokens = markdown.parse(opening && !opening.includes('[') ? opening : source, {})
+  const first = tokens.findIndex(token => token.type === 'heading_open' && token.tag === 'h1')
+  return first < 0 ? '' : inlineText(tokens[first + 1]?.children)
 }

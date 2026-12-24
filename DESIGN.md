@@ -275,7 +275,7 @@ Na paisagem da [Travessia](src/components/voyage-scene.tsx), mostre até cinco i
 
 O campo mantém o foco enquanto ↑ e ↓ percorrem os resultados. ← e → continuam editando o texto. “Lista” e “Ilhas” conservam a seleção. Use `aria-activedescendant` para anunciar o item ativo, mantenha Tab dentro do painel e ofereça botões para quem usa toque. Ao digitar `>` ou escolher “Comandos”, o farol surge e o feixe acompanha a ação selecionada. A lista de ações fica utilizável mesmo sem a ilustração. Escape volta à consulta no mesmo resultado e, na busca, fecha o painel e devolve o foco à origem.
 
-Com pausa ou movimento reduzido, apresente as ilhas, o grifo e o feixe já em posição. Em telas baixas, dê prioridade ao campo e à lista. Confira as duas aparências, um título longo, ausência de resultados, troca rápida de consulta e abertura de um trecho do capítulo atual.
+Com pausa ou movimento reduzido, apresente as ilhas, o grifo e o feixe já em posição. Até 560 px de altura, abra em Lista e respeite a troca manual de visualização. Se a busca estiver em andamento, os comandos da estante não devem atuar sobre um resultado da consulta anterior. Confira as duas aparências, um título longo, ausência de resultados, troca rápida de consulta e abertura de um trecho do capítulo atual.
 
 ### Capas e paisagem de leitura
 

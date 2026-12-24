@@ -1,3 +1,9 @@
+// A chapter heading can already own the public fragment used by a skip link.
+// Keep that heading's URL, disambiguating only the reader's control.
+export function skipId(name: 'conteudo' | 'navegacao', html?: string) {
+  return html?.includes(` id="${name}"`) ? 'leitor:' + name : name
+}
+
 // Leave browser shortcuts, selection, composition and native field editing alone.
 export function plainKey(event: KeyboardEvent) {
   return !event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.metaKey &&

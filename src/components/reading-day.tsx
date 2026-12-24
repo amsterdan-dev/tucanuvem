@@ -19,15 +19,15 @@ export function ReadingDay() {
   return (
     <svg viewBox="0 0 220 60" aria-hidden="true" class="reading-day">
       <defs>
-        <linearGradient id="noon" x2="0" y2="1">
+        <linearGradient id="mata:noon" x2="0" y2="1">
           <stop stop-color="var(--sky-tint)"/><stop offset=".97" stop-color="#ffbc88"/>
         </linearGradient>
-        <linearGradient id="dusk" x2="0" y2="1">
+        <linearGradient id="mata:dusk" x2="0" y2="1">
           <stop stop-color="var(--ridge-near)"/><stop offset=".52" stop-color="var(--sky-tint)"/><stop offset="1" stop-color="#ff996c"/>
         </linearGradient>
       </defs>
-      <rect fill="url(#noon)" width="220" height="60"/>
-      <rect ref={sky} class="day-dusk" opacity="0" fill="url(#dusk)" width="220" height="60"/>
+      <rect fill="url(#mata:noon)" width="220" height="60"/>
+      <rect ref={sky} class="day-dusk" opacity="0" fill="url(#mata:dusk)" width="220" height="60"/>
       <g ref={sun} class="day-sun">
         <circle fill="#ffefa5" opacity=".35" cx="24" cy="43" r="23"/>
         <circle fill="#fff9bc" cx="24" cy="43" r="14"/>
