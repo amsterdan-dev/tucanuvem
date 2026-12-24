@@ -472,3 +472,23 @@
   59% { opacity: .35; }
   75% { opacity: 1; }
 }
+
+@container style(--book-open: 1) {
+  .zebra-ear { transform-origin: 56px 119px; animation: zebra-listen 2.2s ease-in-out .43s; }
+  .zebra-graze { transform-origin: 36px 165px; animation: zebra-nod 2.2s ease-in-out .43s; }
+  .zebra-grain { transform-origin: 86px 168px; animation: zebra-tug 2.2s ease-in-out .43s; }
+}
+@keyframes zebra-listen {
+  14% { transform: rotate(-26deg); }
+  29%, 60% { transform: rotate(8deg); }
+}
+@keyframes zebra-nod {
+  18% { transform: rotate(-4deg); }
+  49%, 55% { transform: rotate(15deg); }
+  76% { transform: rotate(-7deg); }
+}
+@keyframes zebra-tug {
+  0%, 48% { transform: translate(-3px,7px) rotate(-20deg); }
+  58% { transform: rotate(-16deg); }
+  78% { transform: rotate(18deg); }
+}

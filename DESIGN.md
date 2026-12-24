@@ -347,6 +347,7 @@ Ao mudar de obra, a luz da paisagem acompanha a nova cor em 550 ms. Preserve a c
 | Legado | Garça-branca | A garça-branca abre a asa e apoia a outra pata na estaca. |
 | Doca | Pelicano-branco | Freia no ar, pousa no poste e abre o papo enquanto a espuma sobe. |
 | Rastro | Lagartixa | Sobe em dois impulsos, curva a cauda e deixa pegadas na duna. |
+| Resma | Zebra-das-planícies | Ergue a orelha, abaixa a cabeça e puxa uma espiga dourada. |
 
 ### Mapa e índices
 

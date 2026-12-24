@@ -13,7 +13,7 @@ export const readingStages = [
   },
   {
     topic: 'Concorrência e segurança',
-    projects: ['Radar', 'Escala', 'Arquivo', 'Cofre', 'Balcão'],
+    projects: ['Radar', 'Escala', 'Arquivo', 'Cofre', 'Balcão', 'Resma'],
   },
   {
     topic: 'Domínio e operação',

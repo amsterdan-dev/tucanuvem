@@ -24,6 +24,7 @@ const animals = {
   Legado: ['Garça-branca', '#018745'],
   Doca: ['Pelicano-branco', '#5669fe'],
   Rastro: ['Lagartixa', '#661651'],
+  Resma: ['Zebra-das-planícies', '#a7982e'],
 } as const
 
 export type IllustratedProject = keyof typeof animals

@@ -28,6 +28,7 @@ const topics: Record<string, Category[]> = {
   Vitrine: ['infraestrutura', 'apis'],
   Ingressos: ['arquitetura', 'banco-de-dados'],
   Balcão: ['arquitetura', 'apis'],
+  Resma: ['ia', 'apis', 'banco-de-dados'],
   Encontros: ['arquitetura'],
   Sonda: ['apis', 'infraestrutura'],
   Radar: ['csharp'],

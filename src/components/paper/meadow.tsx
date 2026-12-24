@@ -275,3 +275,32 @@ export function Elephant() {
     </g>
   </>
 }
+
+export function Zebra() {
+  return <>
+    <g class="paper-back">
+      <circle cx="69" cy="141" r="31" fill="#a7982e"/>
+      <path fill="#ffbf31" d="M21 168Q55 151 98 173V212H21Z"/>
+      <path fill="#9e550f" d="M44 184Q62 160 95 166V216H44Z"/>
+    </g>
+    <g class="paper-sky">
+      <g class="zebra-graze">
+        <path fill="#201e30" d="M25 139Q36 97 60 110L70 125L40 158Z"/>
+        <path fill="#ffeac4" d="M24 158Q37 115 59 116Q75 113 81 138L93 158Q97 175 81 171L52 153L43 204H24Z"/>
+        <path fill="#201e30" d="M29 144Q39 152 47 184L43 200Q35 158 25 156ZM38 127Q40 140 51 161L49 171Q33 139 33 133ZM55 116Q44 133 56 156Q38 143 45 120ZM61 116Q51 142 65 161Q43 141 61 116M65 116Q68 125 61 134Q60 124 65 116M70 118Q77 129 73 136ZM76 121L86 150Q75 137 76 121M61 139Q64 155 76 168Q59 164 61 139M64 138Q68 149 88 153Q73 141 64 138M67 151Q79 154 85 163Q74 159 67 151"/>
+        <g class="zebra-ear">
+          <path fill="#ffeac4" d="M55 121Q47 108 62 92Q69 108 55 121"/>
+          <path fill="#302337" d="M56 115Q54 108 62 98Q63 108 56 115"/>
+        </g>
+        <path fill="#342434" d="M81 157Q85 149 92 155Q101 169 90 173Q73 173 81 157"/>
+        <ellipse cx="91" cy="161" rx="2" ry="3" fill="#131324"/>
+        <use href="#paper-eye" x="69" y="134"/>
+        <g class="zebra-grain">
+          <path d="M69 183Q85 160 99 168" fill="none" stroke="#ffd24a" stroke-width="2"/>
+          <path fill="#ffdb49" d="M86 167L91 160L91 166L98 162L96 167L100 171L93 169L88 171Z"/>
+        </g>
+      </g>
+    </g>
+    <path class="paper-front" fill="#ffc638" d="M37 216L32 182L46 203Q46 183 59 173L54 205L72 184L58 217Z"/>
+  </>
+}

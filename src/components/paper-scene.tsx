@@ -2,7 +2,7 @@ import { Dynamic } from 'solid-js/web'
 import type { JSX } from 'solid-js'
 import type { IllustratedProject } from './fauna'
 import { Toucan, Frog, Squirrel, Woodpecker, Sloth, Armadillo, Chameleon, RedPanda } from './paper/forest'
-import { Hummingbird, Butterfly, Flamingo, Bee, Ant, Swallow, Hare, Peacock, Elephant } from './paper/meadow'
+import { Hummingbird, Butterfly, Flamingo, Bee, Ant, Swallow, Hare, Peacock, Elephant, Zebra } from './paper/meadow'
 import { Jaguar, Wolf, Owl, Anteater, Fox } from './paper/night'
 import { Penguin, Turtle, Crab, Whale, Octopus, Salmon, Beaver, Dolphin, Capybara, Egret } from './paper/water'
 import { Pelican, Gecko } from './paper/terminal'
@@ -112,6 +112,7 @@ const scenes = {
   Legado: Egret,
   Doca: Pelican,
   Rastro: Gecko,
+  Resma: Zebra,
 } satisfies Record<IllustratedProject, () => JSX.Element>
 
 function Sapling() {
