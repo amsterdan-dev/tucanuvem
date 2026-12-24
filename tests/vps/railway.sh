@@ -8,8 +8,10 @@ package=$2
 version=$(cat "$package/VERSAO")
 revision=$(printf '%040d' 1)
 id=$(docker run --rm "${lab_labels[@]}" -d --network none --user 0 --volume /acervo \
-  -e PORT=4917 -e RAILWAY_SERVICE_ID=teste -e RAILWAY_VOLUME_MOUNT_PATH=/acervo \
-  -e RAILWAY_PROJECT_NAME=accomplished-hope -e RAILWAY_ENVIRONMENT_NAME=production -e RAILWAY_SERVICE_NAME=tucanuvem \
+  -e PORT=4917 -e RAILWAY_VOLUME_MOUNT_PATH=/acervo \
+  -e RAILWAY_PROJECT_ID=df202f55-92e2-4528-87e0-4c8b062adb4f \
+  -e RAILWAY_ENVIRONMENT_ID=c7a4735e-3161-4050-b6d0-50f85867f008 \
+  -e RAILWAY_SERVICE_ID=3c94f362-a50a-4010-b943-a34c05d8e1e2 \
   -e RAILWAY_GIT_COMMIT_SHA="$revision" "$image")
 trap 'docker stop -t 5 "$id" >/dev/null || true' EXIT
 run() { docker exec -i "$id" "$@"; }

@@ -9,11 +9,28 @@ import { applyDelta, status } from '../scripts/delta.mjs'
 import { publish } from '../scripts/publish.mjs'
 import { activate } from '../scripts/volume.mjs'
 import { authorize } from '../scripts/operator.mjs'
-import { bridge } from '../scripts/bridge.mjs'
+import { bridge, isProduction } from '../scripts/bridge.mjs'
 
 const reader = 'a'.repeat(40)
 const revision = i => String(i).repeat(40)
 const ready = async () => {}
+
+test('o operador acompanha renomeações e recusa destinos com os mesmos nomes e IDs diferentes', () => {
+  const env = {
+    RAILWAY_PROJECT_ID: 'df202f55-92e2-4528-87e0-4c8b062adb4f',
+    RAILWAY_ENVIRONMENT_ID: 'c7a4735e-3161-4050-b6d0-50f85867f008',
+    RAILWAY_SERVICE_ID: '3c94f362-a50a-4010-b943-a34c05d8e1e2',
+    RAILWAY_VOLUME_MOUNT_PATH: '/acervo',
+    RAILWAY_GIT_COMMIT_SHA: reader,
+  }
+  assert.equal(isProduction(env), true)
+  const renamed = {...env, RAILWAY_PROJECT_NAME:'Tucanuvem', RAILWAY_ENVIRONMENT_NAME:'production', RAILWAY_SERVICE_NAME:'tucanuvem'}
+  assert.equal(isProduction(renamed), true)
+  for (const key of Object.keys(env)) {
+    assert.equal(isProduction({...renamed, [key]:undefined}), false, key)
+    assert.equal(isProduction({...renamed, [key]:'outra-instancia'}), false, key)
+  }
+})
 
 async function setup(t) {
   const temp = await mkdtemp(join(tmpdir(), 'entrega-'))

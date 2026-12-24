@@ -1,12 +1,18 @@
 import { fork } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 
-// Só a instância de produção cria o operador. O leitor permanece sem escrita.
+// O painel permite renomear os recursos. Só os IDs de produção habilitam o operador.
+export function isProduction(env) {
+  return env.RAILWAY_PROJECT_ID === 'df202f55-92e2-4528-87e0-4c8b062adb4f' &&
+    env.RAILWAY_ENVIRONMENT_ID === 'c7a4735e-3161-4050-b6d0-50f85867f008' &&
+    env.RAILWAY_SERVICE_ID === '3c94f362-a50a-4010-b943-a34c05d8e1e2' &&
+    env.RAILWAY_VOLUME_MOUNT_PATH === '/acervo' &&
+    /^[a-f0-9]{40}$/.test(env.RAILWAY_GIT_COMMIT_SHA)
+}
+
 export function startOperator() {
   const env = process.env
-  if (env.RAILWAY_PROJECT_NAME !== 'accomplished-hope' || env.RAILWAY_ENVIRONMENT_NAME !== 'production' ||
-      env.RAILWAY_SERVICE_NAME !== 'tucanuvem' || env.RAILWAY_VOLUME_MOUNT_PATH !== '/acervo' ||
-      !/^[a-f0-9]{40}$/.test(env.RAILWAY_GIT_COMMIT_SHA)) return
+  if (!isProduction(env)) return
   const worker = fork('/app/operacao/scripts/operator.mjs', [], {
     serialization:'advanced', env:{PORT:env.PORT, RAILWAY_GIT_COMMIT_SHA:env.RAILWAY_GIT_COMMIT_SHA},
   })
